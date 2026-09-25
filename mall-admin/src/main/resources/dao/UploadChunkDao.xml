@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.macro.mall.dao.UploadChunkDao">
+
+    <resultMap id="BaseResultMap" type="com.macro.mall.model.UploadChunk">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="chunk_index" property="chunkIndex" jdbcType="INTEGER"/>
+        <result column="chunk_md5" property="chunkMd5" jdbcType="VARCHAR"/>
+        <result column="chunk_size" property="chunkSize" jdbcType="INTEGER"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="etag" property="etag" jdbcType="VARCHAR"/>
+        <result column="upload_time" property="uploadTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_id, chunk_index, chunk_md5, chunk_size, status, etag, upload_time
+    </sql>
+
+    <insert id="insertBatch">
+        INSERT INTO t_file_upload_chunk (task_id, chunk_index, chunk_size, status)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.taskId}, #{item.chunkIndex}, #{item.chunkSize}, #{item.status})
+        </foreach>
+    </insert>
+
+    <select id="selectByTaskId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_file_upload_chunk
+        WHERE task_id = #{taskId}
+        ORDER BY chunk_index
+    </select>
+
+    <select id="selectByTaskAndIndex" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_file_upload_chunk
+        WHERE task_id = #{taskId} AND chunk_index = #{chunkIndex}
+    </select>
+
+    <select id="countUploaded" resultType="int">
+        SELECT COUNT(*)
+        FROM t_file_upload_chunk
+        WHERE task_id = #{taskId} AND status = 1
+    </select>
+
+    <update id="updateUploaded">
+        UPDATE t_file_upload_chunk
+        SET status = 1,
+            etag = #{etag},
+            chunk_md5 = #{chunkMd5},
+            upload_time = NOW()
+        WHERE task_id = #{taskId}
+          AND chunk_index = #{chunkIndex}
+          AND status = 0
+    </update>
+
+    <delete id="deleteByTaskId">
+        DELETE FROM t_file_upload_chunk WHERE task_id = #{taskId}
+    </delete>
+
+</mapper>

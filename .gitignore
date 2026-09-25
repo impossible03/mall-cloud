@@ -1,0 +1,47 @@
+# ===== Maven 构建产物 =====
+target/
+*.jar
+*.war
+*.ear
+*.class
+bin/
+out/
+
+# ===== 个人笔记（面试备考，不提交） =====
+笔记/
+
+# ===== IDE 配置 =====
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+# Eclipse
+.classpath
+.project
+.settings/
+.factorypath
+# VSCode
+.vscode/
+*.code-workspace
+# Trae 本地工具配置
+.trae/
+
+# ===== 系统/临时文件 =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+*.tmp
+
+# ===== 日志 =====
+logs/
+*.log
+
+# ===== 环境配置（含数据库/OSS/MinIO 密钥，禁止提交） =====
+**/application-dev.yml
+**/application-prod.yml
+
+# ===== 个人笔记（面试备考资料，不提交） =====
+笔记/

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.macro.mall.portal.dao.DemoUserDao">
+
+    <resultMap id="BaseResultMap" type="com.macro.mall.portal.domain.DemoUser">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <!-- ✅ 通过 typeHandler 指定 phone 字段：读库时自动解密 -->
+        <result column="phone" property="phone"
+                typeHandler="com.macro.mall.portal.handler.AesTypeHandler"/>
+    </resultMap>
+
+    <!-- ✅ 写库时对 #{phone} 指定 typeHandler：写入时自动加密 -->
+    <insert id="insert" parameterType="com.macro.mall.portal.domain.DemoUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO demo_user (name, phone)
+        VALUES (#{name}, #{phone, typeHandler=com.macro.mall.portal.handler.AesTypeHandler})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT id, name, phone FROM demo_user WHERE id = #{id}
+    </select>
+</mapper>

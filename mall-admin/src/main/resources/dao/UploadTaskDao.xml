@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.macro.mall.dao.UploadTaskDao">
+
+    <resultMap id="BaseResultMap" type="com.macro.mall.model.UploadTask">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
+        <result column="file_md5" property="fileMd5" jdbcType="VARCHAR"/>
+        <result column="file_name" property="fileName" jdbcType="VARCHAR"/>
+        <result column="total_size" property="totalSize" jdbcType="BIGINT"/>
+        <result column="chunk_size" property="chunkSize" jdbcType="INTEGER"/>
+        <result column="total_chunks" property="totalChunks" jdbcType="INTEGER"/>
+        <result column="object_name" property="objectName" jdbcType="VARCHAR"/>
+        <result column="upload_id" property="uploadId" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="error_msg" property="errorMsg" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, task_id, file_md5, file_name, total_size, chunk_size, total_chunks,
+        object_name, upload_id, status, error_msg, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.macro.mall.model.UploadTask">
+        INSERT INTO t_file_upload_task
+        (task_id, file_md5, file_name, total_size, chunk_size, total_chunks,
+         object_name, upload_id, status)
+        VALUES
+        (#{taskId}, #{fileMd5}, #{fileName}, #{totalSize}, #{chunkSize}, #{totalChunks},
+         #{objectName}, #{uploadId}, #{status})
+    </insert>
+
+    <select id="selectByTaskId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_file_upload_task
+        WHERE task_id = #{taskId}
+    </select>
+
+    <select id="selectByMd5" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_file_upload_task
+        WHERE file_md5 = #{fileMd5}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE t_file_upload_task
+        SET status = #{status},
+            error_msg = #{errorMsg}
+        WHERE task_id = #{taskId}
+    </update>
+
+</mapper>
