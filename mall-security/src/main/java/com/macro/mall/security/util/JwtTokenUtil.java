@@ -5,14 +5,19 @@ import cn.hutool.core.util.StrUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+
+import javax.crypto.SecretKey;
 
 /**
  * JwtToken生成的工具类
@@ -36,16 +41,20 @@ public class JwtTokenUtil {
     @Value("${jwt.tokenHead}")
     private String tokenHead;
 
+    private SecretKey getSecretKey() {
+        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
+
     /**
      * 根据负责生成JWT的token
      */
-    private String generateToken(Map<String, Object> claims) {
+    private String generateToken (Map<String, Object> claims) { 
         return Jwts.builder()
-                .setClaims(claims)
-                .setExpiration(generateExpirationDate())
-                .signWith(SignatureAlgorithm.HS512, secret)
-                .compact();
-    }
+            .claims(claims) // setClaims → claims 
+            .expiration(generateExpirationDate()) // setExpiration → expiration 
+            .signWith(getSecretKey(), Jwts.SIG.HS512) // signWith(算法, 字符串密钥) → signWith(密钥, 算法) 
+            .compact();
+}
 
     /**
      * 从token中获取JWT中的负载
@@ -54,9 +63,10 @@ public class JwtTokenUtil {
         Claims claims = null;
         try {
             claims = Jwts.parser()
-                    .setSigningKey(secret)
-                    .parseClaimsJws(token)
-                    .getBody();
+                    .verifyWith(getSecretKey()) // setSigningKey → verifyWith
+                    .build() // 0.12 起必须显式 build()
+                    .parseSignedClaims(token) // parseClaimsJws → parseSignedClaims
+                    .getPayload(); // getBody → getPayload
         } catch (Exception e) {
             LOGGER.info("JWT格式验证失败:{}", token);
         }
