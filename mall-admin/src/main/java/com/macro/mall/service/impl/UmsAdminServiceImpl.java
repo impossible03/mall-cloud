@@ -33,7 +33,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -73,8 +73,7 @@ public class UmsAdminServiceImpl implements UmsAdminService {
                     List<UmsAdmin> adminList = adminMapper.selectByExample(example);
                     return (adminList != null && !adminList.isEmpty()) ? adminList.get(0) : null;
                 },
-                getCacheService()::setAdmin
-        );
+                getCacheService()::setAdmin);
     }
 
     @Override
@@ -109,10 +108,11 @@ public class UmsAdminServiceImpl implements UmsAdminService {
             if (!userDetails.isEnabled()) {
                 Asserts.fail("帐号已被禁用");
             }
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails,
+                    null, userDetails.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
             token = jwtTokenUtil.generateToken(userDetails);
-//            updateLoginTimeByUsername(username);
+            // updateLoginTimeByUsername(username);
             insertLoginLog(username);
         } catch (AuthenticationException e) {
             LOGGER.warn("登录异常:{}", e.getMessage());
@@ -122,6 +122,7 @@ public class UmsAdminServiceImpl implements UmsAdminService {
 
     /**
      * 添加登录记录
+     * 
      * @param username 用户名
      */
     private void insertLoginLog(String username) {
@@ -231,19 +232,19 @@ public class UmsAdminServiceImpl implements UmsAdminService {
                 cacheKey,
                 () -> getCacheService().getResourceList(adminId),
                 () -> adminRoleRelationDao.getResourceList(adminId),
-                list -> getCacheService().setResourceList(adminId, list)
-        );
+                list -> getCacheService().setResourceList(adminId, list));
     }
 
     @Override
     public int updatePassword(UpdateAdminPasswordParam param) {
-        /* 重复多余
-        if(StrUtil.isEmpty(param.getUsername())
-                ||StrUtil.isEmpty(param.getOldPassword())
-                ||StrUtil.isEmpty(param.getNewPassword())){
-            return -1;
-        }
-        */
+        /*
+         * 重复多余
+         * if(StrUtil.isEmpty(param.getUsername())
+         * ||StrUtil.isEmpty(param.getOldPassword())
+         * ||StrUtil.isEmpty(param.getNewPassword())){
+         * return -1;
+         * }
+         */
         UmsAdminExample example = new UmsAdminExample();
         example.createCriteria().andUsernameEqualTo(param.getUsername());
         List<UmsAdmin> adminList = adminMapper.selectByExample(example);
@@ -261,8 +262,8 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username){
-        //获取用户信息
+    public UserDetails loadUserByUsername(String username) {
+        // 获取用户信息
         UmsAdmin admin = getAdminByUsername(username);
         if (admin != null) {
             List<UmsResource> resourceList = getResourceList(admin.getId());

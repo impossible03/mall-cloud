@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -60,7 +60,8 @@ public class OssServiceImpl implements OssService {
 		// 回调
 		OssCallbackParam callback = new OssCallbackParam();
 		callback.setCallbackUrl(ALIYUN_OSS_CALLBACK);
-		callback.setCallbackBody("filename=${object}&size=${size}&mimeType=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}");
+		callback.setCallbackBody(
+				"filename=${object}&size=${size}&mimeType=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}");
 		callback.setCallbackBodyType("application/x-www-form-urlencoded");
 		// 提交节点
 		String action = "http://" + ALIYUN_OSS_BUCKET_NAME + "." + ALIYUN_OSS_ENDPOINT;
@@ -88,7 +89,7 @@ public class OssServiceImpl implements OssService {
 
 	@Override
 	public OssCallbackResult callback(HttpServletRequest request) {
-		OssCallbackResult result= new OssCallbackResult();
+		OssCallbackResult result = new OssCallbackResult();
 		String filename = request.getParameter("filename");
 		filename = "http://"
 				.concat(ALIYUN_OSS_BUCKET_NAME)
