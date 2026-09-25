@@ -22,37 +22,37 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.7.18</version>
+        <version>3.5.14</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>1.8</java.version>
+        <java.version>17</java.version>
         <skipTests>true</skipTests>
-        <docker.host>http://192.168.3.101:2375</docker.host>
-        <docker.maven.plugin.version>0.40.2</docker.maven.plugin.version>
-        <pagehelper-starter.version>1.4.7</pagehelper-starter.version>
-        <pagehelper.version>5.3.3</pagehelper.version>
-        <druid.version>1.2.28</druid.version>
+        <pagehelper-starter.version>2.1.1</pagehelper-starter.version>
+        <pagehelper.version>6.1.1</pagehelper.version>
+        <druid.version>1.2.24</druid.version>
         <hutool.version>5.8.47</hutool.version>
-        <springfox-swagger.version>3.0.0</springfox-swagger.version>
         <swagger-models.version>1.6.0</swagger-models.version>
         <swagger-annotations.version>1.6.0</swagger-annotations.version>
         <mybatis-generator.version>1.4.2</mybatis-generator.version>
         <mybatis.version>3.5.19</mybatis.version>
-        <mysql-connector.version>8.0.33</mysql-connector.version>
-        <spring-data-commons.version>2.7.18</spring-data-commons.version>
+        <mysql-connector.version>9.3.0</mysql-connector.version>
+        <spring-data-commons.version>3.5.11</spring-data-commons.version>
         <jjwt.version>0.9.1</jjwt.version>
-        <aliyun-oss.version>2.5.0</aliyun-oss.version>
-        <alipay-sdk.version>4.38.61.ALL</alipay-sdk.version>
-        <logstash-logback.version>7.4</logstash-logback.version>
+        <aliyun-oss.version>3.18.5</aliyun-oss.version>
+        <alipay-sdk.version>4.40.630.ALL</alipay-sdk.version>
+        <logstash-logback.version>8.0</logstash-logback.version>
         <minio.version>8.6.0</minio.version>
-        <jaxb-api.version>2.3.1</jaxb-api.version>
         <mall-common.version>1.0-SNAPSHOT</mall-common.version>
         <mall-mbg.version>1.0-SNAPSHOT</mall-mbg.version>
         <mall-security.version>1.0-SNAPSHOT</mall-security.version>
+        <spring-cloud.version>2025.0.2</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
+        <mybatis-spring-boot-starter.version>3.0.4</mybatis-spring-boot-starter.version>
+        <springdoc-openapi.version>2.8.17</springdoc-openapi.version>
     </properties>
 
     <dependencies>
@@ -82,11 +82,10 @@
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
-        <!--解决JDK 11 兼容性问题-->
         <dependency>
-            <groupId>javax.xml.bind</groupId>
-            <artifactId>jaxb-api</artifactId>
-            <version>${jaxb-api.version}</version>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>1.6.0</version>
         </dependency>
     </dependencies>
 
@@ -110,6 +109,22 @@
                 <artifactId>mall-security</artifactId>
                 <version>${mall-security.version}</version>
             </dependency>
+            <!--Spring Cloud 相关依赖-->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!--Spring Cloud Alibaba 相关依赖-->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!--MyBatis分页插件starter-->
             <dependency>
                 <groupId>com.github.pagehelper</groupId>
@@ -125,7 +140,7 @@
             <!--集成druid连接池-->
             <dependency>
                 <groupId>com.alibaba</groupId>
-                <artifactId>druid-spring-boot-starter</artifactId>
+                <artifactId>druid-spring-boot-3-starter</artifactId>
                 <version>${druid.version}</version>
             </dependency>
             <!--Hutool Java工具包-->
@@ -136,9 +151,9 @@
             </dependency>
             <!--Swagger-UI API文档生产工具-->
             <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-boot-starter</artifactId>
-                <version>${springfox-swagger.version}</version>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc-openapi.version}</version>
             </dependency>
             <!--解决Swagger访问主页时的NumberFormatException问题-->
             <dependency>
@@ -163,9 +178,14 @@
                 <artifactId>mybatis</artifactId>
                 <version>${mybatis.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.mybatis.spring.boot</groupId>
+                <artifactId>mybatis-spring-boot-starter</artifactId>
+                <version>${mybatis-spring-boot-starter.version}</version>
+            </dependency>
             <!--Mysql数据库驱动-->
             <dependency>
-                <groupId>mysql</groupId>
+                <groupId>com.mysql</groupId>
                 <artifactId>mysql-connector-java</artifactId>
                 <version>${mysql-connector.version}</version>
             </dependency>
@@ -213,19 +233,9 @@
                     <groupId>io.fabric8</groupId>
                     <artifactId>docker-maven-plugin</artifactId>
                     <version>${docker.maven.plugin.version}</version>
-                        <executions>
-                            <!--如果想在项目打包时构建镜像添加-->
-                            <execution>
-                                <id>build-image</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>build</goal>
-                                </goals>
-                            </execution>
-                        </executions>
                     <configuration>
                         <!-- Docker 远程管理地址-->
-                        <dockerHost>${docker.host}</dockerHost>
+                        <!-- <dockerHost>${docker.host}</dockerHost> -->
                         <images>
                             <image>
                                 <!--定义镜像名称-->
