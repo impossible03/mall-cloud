@@ -37,9 +37,12 @@ public class BaseRedisConfig {
 
     @Bean
     public RedisSerializer<Object> redisSerializer() {
-        // GenericJackson2JsonRedisSerializer 自动处理类型信息，不需要手动配置 activateDefaultTyping
+        // 注意：GenericJackson2JsonRedisSerializer 只有在「无参构造」时才会自动注册 default typing；
+        // 一旦传入自定义 ObjectMapper，就必须手动开启 activateDefaultTyping。
+        // 否则序列化出的 JSON 不含 @class 类型信息，反序列化会退化成 LinkedHashMap（无法还原成原类型）。
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
+        objectMapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL);
         return new GenericJackson2JsonRedisSerializer(objectMapper);
     }
 
