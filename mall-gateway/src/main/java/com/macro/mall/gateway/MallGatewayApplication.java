@@ -11,7 +11,10 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * 它的转发靠 lb:// + LoadBalancer 的运行时解析。
  */
 @EnableDiscoveryClient
-@SpringBootApplication
+// ★ scanBasePackages 必须显式写成 com.macro.mall：
+//   启动类在 com.macro.mall.gateway 下，默认只扫这个子包，
+//   mall-common-core 里的 @Configuration / @Component（BaseRedisConfig、JwtProperties…）就都不会生效
+@SpringBootApplication(scanBasePackages = "com.macro.mall")
 public class MallGatewayApplication {
 
     public static void main(String[] args) {

@@ -4,15 +4,73 @@ server:
 spring:
   application:
     name: mall-gateway
+  profiles:
+    active: dev        # 敏感配置（jwt.secrets）在 application-dev.yml —— 已被 .gitignore 排除
   cloud:
     nacos:
       discovery:
         server-addr: localhost:8848
-        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致 lb:// 转发失败
+        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致转发失败
         ip: 127.0.0.1
     gateway:
       # ★ SC 2025 起配置前缀变了：spring.cloud.gateway.server.webflux（不再是 spring.cloud.gateway）
       server:
         webflux:
-          # 第 2 步在这里加 routes（R1 方案：按一级路径列举，不配 StripPrefix）
-          routes: []
+          routes:
+            # ── R1 方案：按一级路径列举，不配 StripPrefix（服务内 Controller 路径零改动）──
+            # 归属见《改造方案》：/sku/** 跟订单走（库存），其余 Pms/Sms/Cms 归商品服务
+            - id: mall-product
+              uri: lb://mall-product
+              predicates:
+                - Path=/product/**,/productCategory/**,/productAttribute/**,/brand/**,/coupon/**,/couponHistory/**,/flash/**,/flashSession/**,/flashProductRelation/**,/home/**,/subject/**,/prefrenceArea/**,/minio/**,/aliyun/oss/**,/search/**
+            - id: mall-order
+              uri: lb://mall-order
+              predicates:
+                - Path=/order/**,/cart/**,/returnApply/**,/returnReason/**,/orderSetting/**,/companyAddress/**,/sso/**,/member/**,/alipay/**,/admin/**,/role/**,/menu/**,/resource/**,/resourceCategory/**,/memberLevel/**,/sku/**
+  data:
+    redis:
+      # 与单体保持一致的开发环境配置（SB 3 起属性名是 spring.data.redis.*）。
+      # 网关本身暂时不读写 Redis，但 mall-common-core 的 BaseRedisConfig 会被扫描到，
+      # 不写清楚会「静默连默认端口 6379」—— 那是个很难发现的问题。
+      host: localhost
+      port: 6380
+      database: 0
+      timeout: 300ms
+
+jwt:
+  # 密钥列表在 application-dev.yml（jwt.secrets）
+  expiration: 604800     # token 有效期：7 天（秒）
+  tokenHead: 'Bearer '   # Authorization 头里的前缀
+
+secure:
+  ignored:
+    urls: # 白名单 = 原 mall-admin + mall-portal 两份配置的并集（Ant 风格）
+      # —— 文档 / 静态资源 ——
+      - /swagger-ui/**
+      - /swagger-ui.html
+      - /swagger-resources/**
+      - /v3/api-docs/**
+      - /**/v2/api-docs
+      - /**/*.html
+      - /**/*.js
+      - /**/*.css
+      - /**/*.png
+      - /**/*.map
+      - /favicon.ico
+      - /actuator/**
+      - /druid/**
+      # —— 登录 / 注册（登录本身当然不能要求先登录）——
+      - /admin/login
+      - /admin/register
+      - /admin/logout
+      - /sso/**
+      # —— 前台免登录浏览 ——
+      - /home/**
+      - /product/**
+      - /brand/**
+      - /alipay/**
+      # —— 文件上传（前端直传）——
+      - /minio/upload
+      - /minio/upload/**
+      # 注：原 mall-admin 白名单里的 /admin/info 故意「不放行」——
+      #     网关模式下它必须带 token，网关才能注入用户信息头；第 4 步迁 mall-order 时再确认前端行为。

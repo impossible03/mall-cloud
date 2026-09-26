@@ -31,6 +31,12 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
+        <!-- 公共模块（★ 只能用 core，它不含 spring-boot-starter-web）：
+             CommonResult（401 响应体）+ JwtUtil（验签） -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-common-core</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

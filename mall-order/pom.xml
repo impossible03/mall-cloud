@@ -24,6 +24,14 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+        <!-- 公共模块（无 web 部分）：CommonResult 等。
+             ⚠️ 注意：Java 包名仍是 com.macro.mall.common.* —— 但启动类在 com.macro.mall.order，
+             默认扫不到 common 里的 @Component/@Configuration，
+             等第 4 步迁业务代码时需要在启动类上补 scanBasePackages = "com.macro.mall" -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-common-core</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
