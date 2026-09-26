@@ -5,7 +5,7 @@ spring:
   application:
     name: mall-gateway
   profiles:
-    active: dev        # 敏感配置（jwt.secrets）在 application-dev.yml —— 已被 .gitignore 排除
+    active: dev # 敏感配置（jwt.secrets）在 application-dev.yml —— 已被 .gitignore 排除
   cloud:
     nacos:
       discovery:
@@ -39,8 +39,8 @@ spring:
 
 jwt:
   # 密钥列表在 application-dev.yml（jwt.secrets）
-  expiration: 604800     # token 有效期：7 天（秒）
-  tokenHead: 'Bearer '   # Authorization 头里的前缀
+  expiration: 604800 # token 有效期：7 天（秒）
+  tokenHead: "Bearer " # Authorization 头里的前缀
 
 secure:
   ignored:
@@ -64,10 +64,22 @@ secure:
       - /admin/register
       - /admin/logout
       - /sso/**
-      # —— 前台免登录浏览 ——
-      - /home/**
-      - /product/**
-      - /brand/**
+      # —— 前台免登录浏览（★ 必须精确到接口，不能用 /home/** 这类粗通配）——
+      #     原因：网关同时接待后台与前台。粗通配会把「后台管理接口」也放行 ——
+      #     实测过：/product/list、/product/create、/brand/delete/**、/home/advertise/** 都会被放行。
+      - /product/search
+      - /product/categoryTreeList
+      - /product/detail/*
+      - /brand/recommendList
+      - /brand/detail/*
+      - /brand/productList
+      - /home/content
+      - /home/recommendProductList
+      - /home/productCateList/*
+      - /home/subjectList
+      - /home/hotProductList
+      - /home/newProductList
+      # /alipay/** 暂时保留通配（支付回调必须公开）；第 4 步迁 mall-order 时再收窄到具体接口
       - /alipay/**
       # —— 文件上传（前端直传）——
       - /minio/upload
