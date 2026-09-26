@@ -1,0 +1,137 @@
+# ============================================================================
+# mall-cloud 本地开发环境（Docker Compose）
+# ----------------------------------------------------------------------------
+# 用途：本地开发/学习，配合各服务的 application-dev.yml
+#
+# 启动：cd "document/docker"
+#       docker compose -f docker-compose-dev.yml up -d
+# 停止：docker compose -f docker-compose-dev.yml down
+# 查看：docker compose -f docker-compose-dev.yml ps
+#
+# ⚠️ 与 docker-compose-env.yml 的区别（两个文件定位不同，别混用）：
+#    本文件      = 本地开发（自定义端口 3308/6380/9201...，配合 application-dev.yml）
+#    env 文件    = 服务器部署参考（标准端口 3306/6379/9200...，配合 application-prod.yml）
+#
+# ⚠️ 端口必须与 application-dev.yml 严格一致，否则会出现「配了却不生效」：
+#    MySQL 3308 / Redis 6380 / RabbitMQ 5673 / MongoDB 27018 / MinIO 9001 / ES 9201
+# ============================================================================
+
+name: mall-dev
+
+services:
+  # ---------------------------------------------------------------- MySQL
+  mysql:
+    image: mysql:5.7
+    container_name: mall-dev-mysql
+    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mall          # 自动建库（mall.sql 里没有 CREATE DATABASE）
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动自动导入基础数据（仅当数据目录为空时执行）
+      - ../sql/mall.sql:/docker-entrypoint-initdb.d/mall.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ---------------------------------------------------------------- Redis
+  redis:
+    image: redis:7.4.11-alpine
+    container_name: mall-dev-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+
+  # ------------------------------------------------- Nacos（注册中心 + 配置中心）
+  nacos:
+    image: nacos/nacos-server:v3.0.3
+    container_name: mall-dev-nacos
+    environment:
+      MODE: standalone
+      # Nacos 3.x 起这三项「无默认值、必填」，否则容器无限重启（exit 255）
+      # 要求：NACOS_AUTH_TOKEN 必须是 Base64，且解码后 >= 32 字节
+      NACOS_AUTH_TOKEN: bWFsbC1jbG91ZC1kZXYtb25seS1uYWNvcy1pbm5lci1hdXRoLXNlY3JldC0yMDI2
+      NACOS_AUTH_IDENTITY_KEY: mall-cloud-dev
+      NACOS_AUTH_IDENTITY_VALUE: mall-cloud-dev
+      # 本地学习关掉鉴权，省掉「登录 + 取 accessToken」的步骤（生产必须开）
+      NACOS_AUTH_ENABLE: "false"
+      NACOS_AUTH_ADMIN_ENABLE: "false"
+      NACOS_AUTH_CONSOLE_ENABLE: "false"
+    ports:
+      - "8848:8848"     # 主端口（客户端连这个）
+      - "9848:9848"     # gRPC —— Nacos 2.x+ 客户端通信必需，少了会连不上
+      - "8849:8080"     # 控制台（Nacos 3.x 起独立端口，映射到 8849 避开 mall-admin 的 8080）
+    volumes:
+      # ⚠️ 必须挂 data：只挂 logs 的话，容器一重建配置全丢
+      - nacos-data:/home/nacos/data
+      - nacos-logs:/home/nacos/logs
+
+  # ---------------------------------------------------------------- RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3.10.5-management
+    container_name: mall-dev-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: mall    # 对齐 mall-portal 的 application-dev.yml
+      RABBITMQ_DEFAULT_PASS: mall
+    ports:
+      - "5673:5672"
+      - "15673:15672"                # 管理台 http://localhost:15673
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  # ---------------------------------------------------------------- MongoDB
+  mongodb:
+    image: mongo:latest
+    container_name: mall-dev-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  # ---------------------------------------------------------------- MinIO
+  minio:
+    image: minio/minio:latest
+    container_name: mall-dev-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin    # 对齐 application-dev.yml 的 minio.accessKey
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9001:9000"                  # API（minio.endpoint 指向这里）
+      - "9002:9001"                  # 控制台 http://localhost:9002
+    volumes:
+      - minio-data:/data
+
+  # ---------------------------------------------------------------- Elasticsearch
+  elasticsearch:
+    image: elasticsearch:8.18.8
+    container_name: mall-dev-es
+    environment:
+      discovery.type: single-node
+      # ⚠️ 开发环境必须关掉安全认证，否则客户端裸连会 401
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx1024m"
+    ports:
+      - "9201:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    # ⚠️ 若启动报 vm.max_map_count 相关错误，在 WSL2 里执行：
+    #    wsl -d docker-desktop sysctl -w vm.max_map_count=262144
+
+volumes:
+  mysql-data:
+  redis-data:
+  nacos-data:
+  nacos-logs:
+  rabbitmq-data:
+  mongo-data:
+  minio-data:
+  es-data:
