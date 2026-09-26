@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mall-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致 lb:// 转发失败
+        ip: 127.0.0.1
+    gateway:
+      # ★ SC 2025 起配置前缀变了：spring.cloud.gateway.server.webflux（不再是 spring.cloud.gateway）
+      server:
+        webflux:
+          # 第 2 步在这里加 routes（R1 方案：按一级路径列举，不配 StripPrefix）
+          routes: []

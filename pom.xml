@@ -17,6 +17,10 @@
         <module>mall-admin</module>
         <module>mall-search</module>
         <module>mall-portal</module>
+        <!-- 以下三个为第二阶段拆出的微服务模块（原单体模块保持不变） -->
+        <module>mall-gateway</module>
+        <module>mall-product</module>
+        <module>mall-order</module>
     </modules>
 
     <parent>

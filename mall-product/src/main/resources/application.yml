@@ -1,0 +1,13 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    # ★ 服务名：网关路由 lb://mall-product 和 Feign 的 @FeignClient 都用这个名字
+    name: mall-product
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致网关转发失败
+        ip: 127.0.0.1
