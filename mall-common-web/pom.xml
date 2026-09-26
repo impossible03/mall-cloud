@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.macro.mall</groupId>
+        <artifactId>mall</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>mall-common-web</artifactId>
+    <name>mall-common-web</name>
+    <description>通用模块 · Servlet/Web 栈：Web 日志切面 / 请求工具 / 全局异常处理（网关不能依赖本模块）</description>
+
+    <dependencies>
+        <!-- 依赖 core：用 web 模块的消费者自动获得 core 的全部内容 -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-common-core</artifactId>
+        </dependency>
+        <!-- ★ Servlet 栈的分界线：网关（WebFlux）绝不能依赖本模块 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- WebLogAspect 用的 net.logstash.logback.marker.Markers -->
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+        </dependency>
+        <!-- Swagger / OpenAPI UI：各服务的 SpringDocConfig 与运行时文档需要。
+             注意：这是「为下游提供」的传递依赖（原先由 mall-common 承载） -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>
