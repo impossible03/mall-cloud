@@ -12,26 +12,58 @@
 
     <artifactId>mall-order</artifactId>
     <name>mall-order</name>
-    <description>订单服务：订单/购物车/库存/会员/支付/MQ</description>
+    <description>订单服务：订单/购物车/库存/会员/支付/MQ + RBAC 数据维护</description>
 
     <dependencies>
+        <!-- 公共模块（Servlet 栈）：CommonResult / 全局异常处理 / Web 日志切面 / springdoc … -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-common-web</artifactId>
+        </dependency>
+        <!-- MBG 生成物：实体 + Mapper 接口 + XML；并传递 mybatis / druid / mysql / pagehelper -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-mbg</artifactId>
+        </dependency>
+        <!-- MongoDB：会员收藏 / 浏览历史 / 品牌关注 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-data-mongodb</artifactId>
         </dependency>
-        <!-- 注册到 Nacos 全靠这一个 starter -->
+        <!-- RabbitMQ：订单超时自动取消 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+        <!-- Redis：购物车 / 防超卖预扣 / RBAC 权限缓存（core 已传递，这里显式声明以对齐单体） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <!-- 支付宝支付 SDK -->
+        <dependency>
+            <groupId>com.alipay.sdk</groupId>
+            <artifactId>alipay-sdk-java</artifactId>
+            <version>${alipay-sdk.version}</version>
+        </dependency>
+        <!-- ★ 只为 BCryptPasswordEncoder / PasswordEncoder 引入（登录、注册、改密用）。
+             绝不能引 spring-boot-starter-security —— 它会带出整套过滤器链自动配置，
+             让服务变成"默认所有接口都要登录"，与「鉴权在网关」的架构冲突。 -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <!-- 注册到 Nacos -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
-        <!-- 公共模块（无 web 部分）：CommonResult 等。
-             ⚠️ 注意：Java 包名仍是 com.macro.mall.common.* —— 但启动类在 com.macro.mall.order，
-             默认扫不到 common 里的 @Component/@Configuration，
-             等第 4 步迁业务代码时需要在启动类上补 scanBasePackages = "com.macro.mall" -->
-        <dependency>
-            <groupId>com.macro.mall</groupId>
-            <artifactId>mall-common-core</artifactId>
-        </dependency>
+        <!-- ⚠️ 故意不引 mall-security（Spring Security 的 Servlet 过滤器链）：
+             鉴权已在网关统一做，本服务只需：
+               · 登录时用 mall-common-core 的 JwtUtil 签发 token
+               · 从网关注入的 X-User-Name 头识别当前用户
+             RBAC 权限缓存所需的 3 个类（RedisCacheAspect / CacheException / RedisConfig）
+             已随代码一起从 mall-security 搬过来。 -->
     </dependencies>
 
     <build>

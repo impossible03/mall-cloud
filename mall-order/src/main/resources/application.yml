@@ -3,11 +3,54 @@ server:
 
 spring:
   application:
-    # ★ 服务名：网关路由 lb://mall-order 和 Feign 的 @FeignClient 都用这个名字
     name: mall-order
+  profiles:
+    active: dev # 敏感配置（数据库 / MongoDB / RabbitMQ / 支付宝密钥）在 application-dev.yml —— 已被 gitignore
+  data:
+    redis:
+      # 与单体一致的开发环境配置（SB 3 起属性名是 spring.data.redis.*）
+      host: localhost
+      port: 6380
+      database: 0
+      timeout: 300ms
   cloud:
     nacos:
       discovery:
         server-addr: localhost:8848
-        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致网关转发失败
+        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址
         ip: 127.0.0.1
+
+mybatis:
+  mapper-locations:
+    - classpath:dao/*.xml # 本服务自己的 dao xml（订单后台 + portal 侧）
+    - classpath*:com/**/mapper/*.xml # mall-mbg 自带的 mapper xml
+
+jwt:
+  # ★ 本服务是「签发方」：登录接口（/admin/login、/sso/login）在这里，签出来的 token 由网关验签。
+  #   密钥列表在 application-dev.yml；签发用第一个（★ 必须与网关认可的一致）
+  tokenHeader: Authorization   # token 存放的请求头名（/refreshToken 从这里取）
+  expiration: 604800     # 7 天（秒）
+  tokenHead: 'Bearer '
+
+# 自定义 redis key（沿用单体的语义，被购物车/验证码/订单号/RBAC 缓存等逻辑使用）
+redis:
+  database: mall
+  key:
+    admin: 'ums:admin'
+    resourceList: 'ums:resourceList'
+    authCode: "ums:authCode"
+    orderId: "oms:orderId"
+    member: "ums:member"
+  expire:
+    authCode: 90         # 验证码超期时间（秒）
+    common: 86400        # 24 小时
+
+mongo:
+  insert:
+    sqlEnable: true # 控制是否通过数据库数据来插入 mongo
+
+# 消息队列定义（订单超时取消）
+rabbitmq:
+  queue:
+    name:
+      cancelOrder: cancelOrderQueue
