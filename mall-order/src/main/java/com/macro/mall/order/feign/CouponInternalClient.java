@@ -1,0 +1,52 @@
+package com.macro.mall.order.feign;
+
+import com.macro.mall.model.SmsCoupon;
+import com.macro.mall.model.SmsCouponProductCategoryRelation;
+import com.macro.mall.model.SmsCouponProductRelation;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+
+/**
+ * 优惠券模板域内部接口客户端（券模板在商品库，领券记录在本服务）。
+ *
+ * <p>
+ * 归属划分见 {@code CouponInternalController} 注释：
+ * 模板随商品域、领券记录随会员域；领券时的计数扣减走
+ * {@link #decreaseCount(Long)}（商品库侧的一条原子 UPDATE）。
+ */
+@FeignClient(name = "mall-product", path = "/internal/coupon", contextId = "couponInternalClient")
+public interface CouponInternalClient {
+    /**
+     * 按 id 批量取券模板
+     */
+    @PostMapping("/listByIds")
+    List<SmsCoupon> listByIds(@RequestBody List<Long> ids);
+
+    /**
+     * 按券 id 批量取「指定商品」关联
+     */
+    @PostMapping("/listProductRelationByCouponIds")
+    List<SmsCouponProductRelation> listProductRelationByCouponIds(@RequestBody List<Long> couponIds);
+
+    /**
+     * 按券 id 批量取「指定分类」关联
+     */
+    @PostMapping("/listCategoryRelationByCouponIds")
+    List<SmsCouponProductCategoryRelation> listCategoryRelationByCouponIds(@RequestBody List<Long> couponIds);
+
+    /**
+     * 原子扣减券数量；返回 0 表示券已领完
+     */
+    @PostMapping("/decreaseCount")
+    Integer decreaseCount(@RequestParam("couponId") Long couponId);
+
+    /**
+     * 获取某商品可领取的优惠券（实现整体在商品服务侧）
+     */
+    @PostMapping("/listByProduct")
+    List<SmsCoupon> listByProduct(@RequestParam("productId") Long productId);
+}

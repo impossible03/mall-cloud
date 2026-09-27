@@ -9,6 +9,7 @@ import com.macro.mall.dto.PmsProductQueryParam;
 import com.macro.mall.dto.PmsProductResult;
 import com.macro.mall.mapper.*;
 import com.macro.mall.model.*;
+import com.macro.mall.product.feign.OrderSkuClient;
 import com.macro.mall.service.PmsProductService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,10 +45,13 @@ public class PmsProductServiceImpl implements PmsProductService {
     private PmsProductFullReductionDao productFullReductionDao;
     @Autowired
     private PmsProductFullReductionMapper productFullReductionMapper;
+    /**
+     * ★ sku 库存改走 Feign：[拆库] 后 pms_sku_stock 在**订单库**（决策 6），
+     * 本服务不能再直接读写它 —— 这里注入的客户端即"请订单服务代写"的入口。
+     * （原先的 PmsSkuStockDao / PmsSkuStockMapper 已随之移除）
+     */
     @Autowired
-    private PmsSkuStockDao skuStockDao;
-    @Autowired
-    private PmsSkuStockMapper skuStockMapper;
+    private OrderSkuClient orderSkuClient;
     @Autowired
     private PmsProductAttributeValueDao productAttributeValueDao;
     @Autowired
@@ -82,31 +86,33 @@ public class PmsProductServiceImpl implements PmsProductService {
         relateAndInsertList(productFullReductionDao, productParam.getProductFullReductionList(), productId);
         // 处理sku的编码
         handleSkuStockCode(productParam.getSkuStockList(), productId);
-        // 添加sku库存信息
-        relateAndInsertList(skuStockDao, productParam.getSkuStockList(), productId);
+        // 添加sku库存信息（★ 表在订单库 → 走 Feign，不再用本地 DAO）
+        saveSkuStockList(productParam.getSkuStockList(), productId);
         // 添加商品参数,添加自定义商品规格
         relateAndInsertList(productAttributeValueDao, productParam.getProductAttributeValueList(), productId);
         // 关联专题
         relateAndInsertList(subjectProductRelationDao, productParam.getSubjectProductRelationList(), productId);
         // 关联优选
-        relateAndInsertList(prefrenceAreaProductRelationDao, productParam.getPrefrenceAreaProductRelationList(), productId);
+        relateAndInsertList(prefrenceAreaProductRelationDao, productParam.getPrefrenceAreaProductRelationList(),
+                productId);
         count = 1;
         return count;
     }
 
     private void handleSkuStockCode(List<PmsSkuStock> skuStockList, Long productId) {
-        if(CollectionUtils.isEmpty(skuStockList))return;
-        for(int i=0;i<skuStockList.size();i++){
+        if (CollectionUtils.isEmpty(skuStockList))
+            return;
+        for (int i = 0; i < skuStockList.size(); i++) {
             PmsSkuStock skuStock = skuStockList.get(i);
-            if(StrUtil.isEmpty(skuStock.getSkuCode())){
+            if (StrUtil.isEmpty(skuStock.getSkuCode())) {
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
                 StringBuilder sb = new StringBuilder();
-                //日期
+                // 日期
                 sb.append(sdf.format(new Date()));
-                //四位商品id
+                // 四位商品id
                 sb.append(String.format("%04d", productId));
-                //三位索引id
-                sb.append(String.format("%03d", i+1));
+                // 三位索引id
+                sb.append(String.format("%03d", i + 1));
                 skuStock.setSkuCode(sb.toString());
             }
         }
@@ -114,7 +120,13 @@ public class PmsProductServiceImpl implements PmsProductService {
 
     @Override
     public PmsProductResult getUpdateInfo(Long id) {
-        return productDao.getUpdateInfo(id);
+        PmsProductResult result = productDao.getUpdateInfo(id);
+        // ★ sku 库存在订单库（拆库后本服务不能跨库直连）：
+        //   原 SQL 里的 LEFT JOIN pms_sku_stock 已移除，这里补一次 Feign 查询
+        if (result != null) {
+            result.setSkuStockList(orderSkuClient.listByProductId(id));
+        }
+        return result;
     }
 
     @Override
@@ -163,44 +175,58 @@ public class PmsProductServiceImpl implements PmsProductService {
     private void handleUpdateSkuStockList(Long id, PmsProductParam productParam) {
         // 当前的sku信息
         List<PmsSkuStock> currSkuList = productParam.getSkuStockList();
-        // 当前没有sku直接删除
+        // 当前没有sku直接删除（★ 走 Feign：表在订单库）
         if (CollUtil.isEmpty(currSkuList)) {
-            PmsSkuStockExample skuStockExample = new PmsSkuStockExample();
-            skuStockExample.createCriteria().andProductIdEqualTo(id);
-            skuStockMapper.deleteByExample(skuStockExample);
+            orderSkuClient.deleteByProductId(id);
             return;
         }
-        // 获取初始sku信息
-        PmsSkuStockExample skuStockExample = new PmsSkuStockExample();
-        skuStockExample.createCriteria().andProductIdEqualTo(id);
-        List<PmsSkuStock> oriStuList = skuStockMapper.selectByExample(skuStockExample);
+        // 获取初始sku信息（★ 走 Feign）
+        List<PmsSkuStock> oriStuList = orderSkuClient.listByProductId(id);
         // 获取新增sku信息
-        List<PmsSkuStock> insertSkuList = currSkuList.stream().filter(item -> item.getId() == null).collect(Collectors.toList());
+        List<PmsSkuStock> insertSkuList = currSkuList.stream().filter(item -> item.getId() == null)
+                .collect(Collectors.toList());
         // 获取需要更新的sku信息
-        List<PmsSkuStock> updateSkuList = currSkuList.stream().filter(item -> item.getId() != null).collect(Collectors.toList());
+        List<PmsSkuStock> updateSkuList = currSkuList.stream().filter(item -> item.getId() != null)
+                .collect(Collectors.toList());
         List<Long> updateSkuIds = updateSkuList.stream().map(PmsSkuStock::getId).collect(Collectors.toList());
         // 获取需要删除的sku信息
-        List<PmsSkuStock> removeSkuList = oriStuList.stream().filter(item -> !updateSkuIds.contains(item.getId())).collect(Collectors.toList());
+        List<PmsSkuStock> removeSkuList = oriStuList.stream().filter(item -> !updateSkuIds.contains(item.getId()))
+                .collect(Collectors.toList());
         handleSkuStockCode(insertSkuList, id);
         handleSkuStockCode(updateSkuList, id);
         // 新增sku
         if (CollUtil.isNotEmpty(insertSkuList)) {
-            relateAndInsertList(skuStockDao, insertSkuList, id);
+            saveSkuStockList(insertSkuList, id);
         }
         // 删除sku
         if (CollUtil.isNotEmpty(removeSkuList)) {
             List<Long> removeSkuIds = removeSkuList.stream().map(PmsSkuStock::getId).collect(Collectors.toList());
-            PmsSkuStockExample removeExample = new PmsSkuStockExample();
-            removeExample.createCriteria().andIdIn(removeSkuIds);
-            skuStockMapper.deleteByExample(removeExample);
+            orderSkuClient.batchDelete(removeSkuIds);
         }
         // 修改sku
         if (CollUtil.isNotEmpty(updateSkuList)) {
-            for (PmsSkuStock pmsSkuStock : updateSkuList) {
-                skuStockMapper.updateByPrimaryKeySelective(pmsSkuStock);
-            }
+            orderSkuClient.batchUpdate(updateSkuList);
         }
 
+    }
+
+    /**
+     * 把 sku 列表写入**订单库**。
+     * <p>
+     * 与原先 {@code relateAndInsertList(skuStockDao, ...)} 的行为对齐：
+     * 先清空主键、再设置所属商品 ID，最后批量插入。
+     * （原实现用反射赋值并调用 DAO 的 {@code insertList}；这里显式赋值 + Feign 调用，
+     * 语义相同，但不再需要商品服务能访问库存表）
+     */
+    private void saveSkuStockList(List<PmsSkuStock> skuStockList, Long productId) {
+        if (CollectionUtils.isEmpty(skuStockList)) {
+            return;
+        }
+        for (PmsSkuStock skuStock : skuStockList) {
+            skuStock.setId(null);
+            skuStock.setProductId(productId);
+        }
+        orderSkuClient.batchInsert(skuStockList);
     }
 
     @Override
@@ -293,7 +319,7 @@ public class PmsProductServiceImpl implements PmsProductService {
         PmsProductExample productExample = new PmsProductExample();
         PmsProductExample.Criteria criteria = productExample.createCriteria();
         criteria.andDeleteStatusEqualTo(0);
-        if(!StrUtil.isEmpty(keyword)){
+        if (!StrUtil.isEmpty(keyword)) {
             criteria.andNameLike("%" + keyword + "%");
             productExample.or().andDeleteStatusEqualTo(0).andProductSnLike("%" + keyword + "%");
         }

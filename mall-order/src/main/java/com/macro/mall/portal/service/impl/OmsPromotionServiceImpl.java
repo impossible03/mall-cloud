@@ -1,10 +1,13 @@
 package com.macro.mall.portal.service.impl;
 
+import com.macro.mall.mapper.PmsSkuStockMapper;
 import com.macro.mall.model.OmsCartItem;
+import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.PmsProductFullReduction;
 import com.macro.mall.model.PmsProductLadder;
 import com.macro.mall.model.PmsSkuStock;
-import com.macro.mall.portal.dao.PortalProductDao;
+import com.macro.mall.model.PmsSkuStockExample;
+import com.macro.mall.order.feign.ProductInternalClient;
 import com.macro.mall.portal.domain.CartPromotionItem;
 import com.macro.mall.portal.domain.PromotionProduct;
 import com.macro.mall.portal.service.OmsPromotionService;
@@ -23,8 +26,16 @@ import java.util.stream.Collectors;
  */
 @Service
 public class OmsPromotionServiceImpl implements OmsPromotionService {
+    /**
+     * ★ 商品 / 阶梯促销 / 满减促销都在商品库 → Feign 读
+     */
     @Autowired
-    private PortalProductDao portalProductDao;
+    private ProductInternalClient productInternalClient;
+    /**
+     * ★ sku 在订单库 → 本地读
+     */
+    @Autowired
+    private PmsSkuStockMapper skuStockMapper;
 
     @Override
     public List<CartPromotionItem> calcCartPromotion(List<OmsCartItem> cartItemList) {
@@ -85,7 +96,8 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
             } else if (promotionType == 4) {
                 // 满减
                 BigDecimal totalAmount = getCartItemAmount(itemList, promotionProductList);
-                PmsProductFullReduction fullReduction = getProductFullReduction(totalAmount, promotionProduct.getProductFullReductionList());
+                PmsProductFullReduction fullReduction = getProductFullReduction(totalAmount,
+                        promotionProduct.getProductFullReductionList());
                 if (fullReduction != null) {
                     for (OmsCartItem item : itemList) {
                         CartPromotionItem cartPromotionItem = new CartPromotionItem();
@@ -95,7 +107,8 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
                         // (商品原价 / 总价) * 满减金额
                         PmsSkuStock skuStock = getOriginalPrice(promotionProduct, item.getProductSkuId());
                         BigDecimal originalPrice = skuStock.getPrice();
-                        BigDecimal reduceAmount = originalPrice.divide(totalAmount, RoundingMode.HALF_EVEN).multiply(fullReduction.getReducePrice());
+                        BigDecimal reduceAmount = originalPrice.divide(totalAmount, RoundingMode.HALF_EVEN)
+                                .multiply(fullReduction.getReducePrice());
                         cartPromotionItem.setReduceAmount(reduceAmount);
                         cartPromotionItem.setRealStock(skuStock.getStock() - skuStock.getLockStock());
                         cartPromotionItem.setIntegration(promotionProduct.getGiftPoint());
@@ -114,16 +127,52 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
     }
 
     /**
-     * 查询所有商品的优惠相关信息
+     * 查询所有商品的优惠相关信息。
+     *
+     * <p>
+     * ★ 拆库改造点：单体里这是一条四表 JOIN（pms_product + pms_sku_stock + pms_product_ladder
+     * + pms_product_full_reduction），拆库后 sku 在订单库、其余三张在商品库 → 无法跨库 JOIN。
+     * 改为「两次 Feign 批量取（商品/阶梯/满减）+ 一次本地批量取（sku）」，
+     * 再在应用层按 productId 分组拼装 —— 这正是拆库最典型的代价：
+     * **把数据库的 JOIN 能力换成了应用层的组装能力**。
+     *
+     * <p>
+     * 注意每个商品的三个集合都必须给空集合而不是 null：
+     * 下游 {@code getProductLadder / getProductFullReduction} 会直接对集合排序。
      */
     private List<PromotionProduct> getPromotionProductList(List<OmsCartItem> cartItemList) {
-
         List<Long> productIdList = cartItemList.stream()
                 .map(OmsCartItem::getProductId)
                 .distinct()
                 .collect(Collectors.toList());
-
-        return portalProductDao.getPromotionProductList(productIdList);
+        if (productIdList.isEmpty()) {
+            return new ArrayList<>();
+        }
+        // 1. 商品 + 阶梯 + 满减：商品库
+        List<PmsProduct> productList = productInternalClient.listByIds(productIdList);
+        List<PmsProductLadder> ladderList = productInternalClient.listLadderByProductIds(productIdList);
+        List<PmsProductFullReduction> fullReductionList = productInternalClient
+                .listFullReductionByProductIds(productIdList);
+        // 2. sku：订单库（本地）
+        PmsSkuStockExample skuExample = new PmsSkuStockExample();
+        skuExample.createCriteria().andProductIdIn(productIdList);
+        List<PmsSkuStock> skuList = skuStockMapper.selectByExample(skuExample);
+        // 3. 应用层组装
+        return productList.stream().map(product -> {
+            PromotionProduct promotionProduct = new PromotionProduct();
+            BeanUtils.copyProperties(product, promotionProduct);
+            Long productId = product.getId();
+            promotionProduct.setSkuStockList(skuList.stream()
+                    .filter(sku -> productId.equals(sku.getProductId()))
+                    .collect(Collectors.toList()));
+            promotionProduct.setProductLadderList(ladderList.stream()
+                    .filter(ladder -> productId.equals(ladder.getProductId()))
+                    .collect(Collectors.toList()));
+            promotionProduct.setProductFullReductionList(fullReductionList.stream()
+                    .filter(full -> productId.equals(full.getProductId()))
+                    .collect(Collectors.toList()));
+            return promotionProduct;
+        }).collect(Collectors.toList());
     }
 
     /**
@@ -162,7 +211,8 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
     /**
      * 对没满足优惠条件的商品进行处理
      */
-    private void handleNoReduce(List<CartPromotionItem> cartPromotionItemList, List<OmsCartItem> itemList, PromotionProduct promotionProduct) {
+    private void handleNoReduce(List<CartPromotionItem> cartPromotionItemList, List<OmsCartItem> itemList,
+            PromotionProduct promotionProduct) {
         for (OmsCartItem item : itemList) {
             CartPromotionItem cartPromotionItem = new CartPromotionItem();
             BeanUtils.copyProperties(item, cartPromotionItem);
@@ -178,7 +228,8 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
         }
     }
 
-    private PmsProductFullReduction getProductFullReduction(BigDecimal totalAmount, List<PmsProductFullReduction> fullReductionList) {
+    private PmsProductFullReduction getProductFullReduction(BigDecimal totalAmount,
+            List<PmsProductFullReduction> fullReductionList) {
         // 按条件从高到低排序
         fullReductionList.sort(new Comparator<PmsProductFullReduction>() {
             @Override
@@ -233,12 +284,12 @@ public class OmsPromotionServiceImpl implements OmsPromotionService {
      */
     private int getCartItemCount(List<OmsCartItem> itemList) {
         /*
-        int count = 0;
-        for (OmsCartItem item : itemList) {
-            count += item.getQuantity();
-        }
-        return count;
-        */
+         * int count = 0;
+         * for (OmsCartItem item : itemList) {
+         * count += item.getQuantity();
+         * }
+         * return count;
+         */
 
         return itemList.stream()
                 .mapToInt(OmsCartItem::getQuantity)

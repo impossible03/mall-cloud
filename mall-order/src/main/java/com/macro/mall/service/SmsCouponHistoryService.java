@@ -7,6 +7,9 @@ import java.util.List;
 /**
  * 优惠券领取记录管理Service
  * Created by macro on 2018/11/6.
+ *
+ * <p>★ 从 mall-product 迁到 mall-order：{@code sms_coupon_history} 归订单库
+ * （会员领券记录，与下单核销处于同一事务边界），归属服务必须跟着表走。
  */
 public interface SmsCouponHistoryService {
     /**

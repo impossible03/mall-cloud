@@ -1,27 +1,20 @@
 package com.macro.mall.portal.dao;
 
 import com.macro.mall.model.SmsCoupon;
-import com.macro.mall.portal.domain.CartProduct;
-import com.macro.mall.portal.domain.PromotionProduct;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 /**
- * 前台购物车商品管理自定义Dao
+ * 前台商品相关自定义Dao
  * Created by macro on 2018/8/2.
+ *
+ * <p>★ 拆库后的收敛：只剩 {@link #getAvailableCouponList}（只查商品库的 sms_coupon 系列表）。
+ * 原来的 {@code getCartProduct / getPromotionProductList} 都 JOIN 了 {@code pms_sku_stock}
+ * （订单库），已随购物车 / 促销算价一起迁到 mall-order ——
+ * **SQL 跟着它依赖的表走，才能保证永远不跨库**。
  */
 public interface PortalProductDao {
-    /**
-     * 获取购物车商品信息
-     */
-    CartProduct getCartProduct(@Param("id") Long id);
-
-    /**
-     * 获取促销商品信息列表
-     */
-    List<PromotionProduct> getPromotionProductList(@Param("ids") List<Long> ids);
-
     /**
      * 获取可用优惠券列表
      */

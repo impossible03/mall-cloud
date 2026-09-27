@@ -19,6 +19,11 @@ import java.util.List;
 /**
  * 优惠券领取记录管理Controller
  * Created by macro on 2018/11/6.
+ *
+ * <p>★ 从 mall-product 迁到 mall-order：本接口只查 {@code sms_coupon_history}，
+ * 而该表随「会员领券 / 下单核销」落在订单库 —— 表在哪个库，接口就放在哪个服务，
+ * 这样既不产生 product → order 的反向依赖，也不需要任何 Feign。
+ * 网关侧的 {@code /couponHistory/**} 路由已同步改指向 mall-order。
  */
 @Controller
 @Api(tags = "SmsCouponHistoryController")

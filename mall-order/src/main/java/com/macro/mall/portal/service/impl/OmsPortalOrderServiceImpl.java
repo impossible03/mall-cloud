@@ -12,7 +12,6 @@ import com.macro.mall.model.*;
 import com.macro.mall.portal.component.CancelOrderSender;
 import com.macro.mall.portal.dao.PortalOrderDao;
 import com.macro.mall.portal.dao.PortalOrderItemDao;
-import com.macro.mall.portal.dao.SmsCouponHistoryDao;
 import com.macro.mall.portal.domain.*;
 import com.macro.mall.portal.service.*;
 import lombok.extern.slf4j.Slf4j;
@@ -56,8 +55,15 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
             "redis.call('decrby', KEYS[1], ARGV[1]) " +
             "return 1";
 
-    // 回补：下单失败 / 取消订单时加回
-    private static final String REVERT_STOCK_SCRIPT = "redis.call('incrby', KEYS[1], ARGV[1]) return 1";
+    // 回补：下单失败 / 取消订单时加回。
+    // ⚠️ 必须先判断 key 是否存在 —— INCRBY 作用在**不存在的 key** 上会创建一个值为 ARGV[1] 的
+    // **永久 key**（TTL=-1）；而 deductRedisStock 的懒加载判定是 `if (get(key) == null)`，
+    // 永久 key 会被当成"有效缓存"，于是这个凭空造出来的错误值**再也不会被 DB 刷新** →
+    // 持续性的「超卖」或「误判库存不足」。
+    // key 不存在时的正确语义是「什么都不做」：下次下单懒加载会以 DB 为准重建，自动纠正。
+    private static final String REVERT_STOCK_SCRIPT = "if redis.call('exists', KEYS[1]) == 1 then "
+            + "return redis.call('incrby', KEYS[1], ARGV[1]) end "
+            + "return 0";
 
     // 库存 key
     private static final String STOCK_KEY_PREFIX = "pms:stock:";
@@ -78,8 +84,6 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     private UmsIntegrationConsumeSettingMapper integrationConsumeSettingMapper;
     @Autowired
     private PmsSkuStockMapper skuStockMapper;
-    @Autowired
-    private SmsCouponHistoryDao couponHistoryDao;
     @Autowired
     private OmsOrderMapper orderMapper;
     @Autowired

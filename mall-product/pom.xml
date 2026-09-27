@@ -41,6 +41,19 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+        <!-- ★ OpenFeign：调用 mall-order 的内部接口读写 sku 库存。
+             为什么必须走远程调用：pms_sku_stock 归**订单库**（决策 6 —— 库存跟订单走，
+             才能让下单的「扣库存 + 写订单」在同一个本地事务里，从而不需要 Seata）。
+             而「保存商品」要维护 sku → 商品服务只能通过接口请订单服务代写。 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <!-- Feign 的 lb://mall-order 靠它解析实例（starter 不自带，与网关同理，缺了会报无可用实例） -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
         <!-- ⚠️ 故意不引 mall-security：
              鉴权已上移到网关（Spring Security 的 Servlet 过滤器链在微服务里既不需要、也不该有） -->
     </dependencies>

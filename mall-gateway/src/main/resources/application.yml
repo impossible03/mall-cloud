@@ -19,19 +19,28 @@ spring:
           routes:
             # ── R1 方案：按一级路径列举，不配 StripPrefix（服务内 Controller 路径零改动）──
             # 归属见《改造方案》：/sku/** 跟订单走（库存），其余 Pms/Sms/Cms 归商品服务
+            # ★ /couponHistory/** 归 mall-order：sms_coupon_history（会员领券记录）在订单库，
+            #   与 sms_coupon（券模板，在商品库）分属两库 —— 按「表在哪个库，接口放哪个服务」切
             - id: mall-product
               uri: lb://mall-product
               predicates:
-                - Path=/product/**,/productCategory/**,/productAttribute/**,/brand/**,/coupon/**,/couponHistory/**,/flash/**,/flashSession/**,/flashProductRelation/**,/home/**,/subject/**,/prefrenceArea/**,/minio/**,/aliyun/oss/**,/search/**
+                - Path=/product/**,/productCategory/**,/productAttribute/**,/brand/**,/coupon/**,/flash/**,/flashSession/**,/flashProductRelation/**,/home/**,/subject/**,/prefrenceArea/**,/minio/**,/aliyun/oss/**,/search/**
             - id: mall-order
               uri: lb://mall-order
               predicates:
-                - Path=/order/**,/cart/**,/returnApply/**,/returnReason/**,/orderSetting/**,/companyAddress/**,/sso/**,/member/**,/alipay/**,/admin/**,/role/**,/menu/**,/resource/**,/resourceCategory/**,/memberLevel/**,/sku/**
+                - Path=/order/**,/cart/**,/returnApply/**,/returnReason/**,/orderSetting/**,/companyAddress/**,/sso/**,/member/**,/alipay/**,/admin/**,/role/**,/menu/**,/resource/**,/resourceCategory/**,/memberLevel/**,/sku/**,/couponHistory/**
   data:
     redis:
-      # 与单体保持一致的开发环境配置（SB 3 起属性名是 spring.data.redis.*）。
-      # 网关本身暂时不读写 Redis，但 mall-common-core 的 BaseRedisConfig 会被扫描到，
-      # 不写清楚会「静默连默认端口 6379」—— 那是个很难发现的问题。
+      # ★ 网关**真的在读写 Redis**：RbacGlobalFilter 读 ums:rbac:resourceMap（Hash）
+      #   与 ums:rbac:perm:{username}（Set）做动态鉴权 —— 数据由 mall-order 的
+      #   RbacDataPublisher 写入，这是**两个服务之间的共享数据契约**。
+      #
+      # ⚠️ 由此推出一条硬约束：本服务的 database 必须与 mall-order **保持一致**，
+      #    否则网关读不到 order 写的鉴权数据 → 所有后台接口会「无权限」。
+      #    —— 这也是「Redis 不能按服务拆库」的根本原因（见实施日志 5-E）。
+      #
+      # 注：这里用 Spring Boot 自动配置的 StringRedisTemplate，不依赖 mall-common-core 的
+      #    BaseRedisConfig（那是个没有 @Configuration 的基类，在本服务**不会生效**）。
       host: localhost
       port: 6380
       database: 0

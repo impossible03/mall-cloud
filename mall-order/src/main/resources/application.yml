@@ -8,7 +8,14 @@ spring:
     active: dev # 敏感配置（数据库 / MongoDB / RabbitMQ / 支付宝密钥）在 application-dev.yml —— 已被 gitignore
   data:
     redis:
-      # 与单体一致的开发环境配置（SB 3 起属性名是 spring.data.redis.*）
+      # ★ 本服务是 RBAC 数据的**生产者**：RbacDataPublisher 把资源表/用户权限写入
+      #   ums:rbac:resourceMap 与 ums:rbac:perm:{username}，由 mall-gateway 读取鉴权。
+      #
+      # ⚠️ 因此 database 必须与 mall-gateway **保持一致**（两边都用 0）——
+      #    这是跨服务的共享数据契约，「Redis 按服务拆库」在这里行不通。
+      #
+      # 本服务还用 Redis 做：库存预扣（pms:stock:*）、订单号自增（mall:oms:orderId*）、
+      # 下单幂等（portal:order:token:*）、管理员/会员缓存与验证码（mall:ums:*）。
       host: localhost
       port: 6380
       database: 0
@@ -28,22 +35,22 @@ mybatis:
 jwt:
   # ★ 本服务是「签发方」：登录接口（/admin/login、/sso/login）在这里，签出来的 token 由网关验签。
   #   密钥列表在 application-dev.yml；签发用第一个（★ 必须与网关认可的一致）
-  tokenHeader: Authorization   # token 存放的请求头名（/refreshToken 从这里取）
-  expiration: 604800     # 7 天（秒）
-  tokenHead: 'Bearer '
+  tokenHeader: Authorization # token 存放的请求头名（/refreshToken 从这里取）
+  expiration: 604800 # 7 天（秒）
+  tokenHead: "Bearer "
 
 # 自定义 redis key（沿用单体的语义，被购物车/验证码/订单号/RBAC 缓存等逻辑使用）
 redis:
   database: mall
   key:
-    admin: 'ums:admin'
-    resourceList: 'ums:resourceList'
+    admin: "ums:admin"
+    resourceList: "ums:resourceList"
     authCode: "ums:authCode"
     orderId: "oms:orderId"
     member: "ums:member"
   expire:
-    authCode: 90         # 验证码超期时间（秒）
-    common: 86400        # 24 小时
+    authCode: 90 # 验证码超期时间（秒）
+    common: 86400 # 24 小时
 
 mongo:
   insert:

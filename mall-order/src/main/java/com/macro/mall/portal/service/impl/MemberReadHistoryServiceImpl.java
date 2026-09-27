@@ -1,8 +1,8 @@
 package com.macro.mall.portal.service.impl;
 
-import com.macro.mall.mapper.PmsProductMapper;
 import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.UmsMember;
+import com.macro.mall.order.feign.ProductInternalClient;
 import com.macro.mall.portal.domain.MemberReadHistory;
 import com.macro.mall.portal.repository.MemberReadHistoryRepository;
 import com.macro.mall.portal.service.MemberReadHistoryService;
@@ -27,12 +27,16 @@ public class MemberReadHistoryServiceImpl implements MemberReadHistoryService {
 
     @Value("${mongo.insert.sqlEnable}")
     private Boolean sqlEnable;
+    /**
+     * ★ 商品表在商品库 → 走 Feign 读
+     */
     @Autowired
-    private PmsProductMapper productMapper;
+    private ProductInternalClient productInternalClient;
     @Autowired
     private MemberReadHistoryRepository memberReadHistoryRepository;
     @Autowired
     private UmsMemberService memberService;
+
     @Override
     public int create(MemberReadHistory memberReadHistory) {
         if (memberReadHistory.getProductId() == null) {
@@ -45,7 +49,7 @@ public class MemberReadHistoryServiceImpl implements MemberReadHistoryService {
         memberReadHistory.setId(null);
         memberReadHistory.setCreateTime(new Date());
         if (sqlEnable) {
-            PmsProduct product = productMapper.selectByPrimaryKey(memberReadHistory.getProductId());
+            PmsProduct product = productInternalClient.getById(memberReadHistory.getProductId());
             if (product == null || product.getDeleteStatus() == 1) {
                 return 0;
             }
@@ -61,7 +65,7 @@ public class MemberReadHistoryServiceImpl implements MemberReadHistoryService {
     @Override
     public int delete(List<String> ids) {
         List<MemberReadHistory> deleteList = new ArrayList<>();
-        for(String id:ids){
+        for (String id : ids) {
             MemberReadHistory memberReadHistory = new MemberReadHistory();
             memberReadHistory.setId(id);
             deleteList.add(memberReadHistory);
@@ -73,8 +77,8 @@ public class MemberReadHistoryServiceImpl implements MemberReadHistoryService {
     @Override
     public Page<MemberReadHistory> list(Integer pageNum, Integer pageSize) {
         UmsMember member = memberService.getCurrentMember();
-        Pageable pageable = PageRequest.of(pageNum-1, pageSize);
-        return memberReadHistoryRepository.findByMemberIdOrderByCreateTimeDesc(member.getId(),pageable);
+        Pageable pageable = PageRequest.of(pageNum - 1, pageSize);
+        return memberReadHistoryRepository.findByMemberIdOrderByCreateTimeDesc(member.getId(), pageable);
     }
 
     @Override

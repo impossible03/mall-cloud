@@ -58,6 +58,19 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+        <!-- ★ OpenFeign：调用 mall-product 的内部接口取「商品/促销/优惠券」数据。
+             为什么必须走远程调用：这些表（pms_product / pms_product_ladder /
+             pms_product_full_reduction / sms_coupon…）拆库后归**商品库**，
+             而购物车与确认单算价需要它们 → 只能通过接口取。 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <!-- Feign 的 lb://mall-product 靠它解析实例（starter 不自带，与网关同理） -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
         <!-- ⚠️ 故意不引 mall-security（Spring Security 的 Servlet 过滤器链）：
              鉴权已在网关统一做，本服务只需：
                · 登录时用 mall-common-core 的 JwtUtil 签发 token

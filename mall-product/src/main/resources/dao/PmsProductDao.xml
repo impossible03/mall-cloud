@@ -9,8 +9,8 @@
         </collection>
         <collection property="memberPriceList" columnPrefix="member_" resultMap="com.macro.mall.mapper.PmsMemberPriceMapper.BaseResultMap">
         </collection>
-        <collection property="skuStockList" columnPrefix="sku_" resultMap="com.macro.mall.mapper.PmsSkuStockMapper.BaseResultMap">
-        </collection>
+        <!-- ★ skuStockList 已移除：pms_sku_stock 在订单库（拆库），
+             原 LEFT JOIN 无法跨库执行，改由 PmsProductServiceImpl.getUpdateInfo 走 Feign 补齐 -->
         <collection property="productAttributeValueList" columnPrefix="attribute_" resultMap="com.macro.mall.mapper.PmsProductAttributeValueMapper.BaseResultMap">
         </collection>
         <collection property="subjectProductRelationList" column="{productId=id}" select="selectSubjectProductRelationByProductId"/>
@@ -35,16 +35,6 @@
                m.member_level_id      member_member_level_id,
                m.member_price         member_member_price,
                m.member_level_name    member_member_level_name,
-               s.id                   sku_id,
-               s.product_id           sku_product_id,
-               s.price                sku_price,
-               s.promotion_price      sku_promotion_price,
-               s.low_stock            sku_low_stock,
-               s.pic                  sku_pic,
-               s.sale                 sku_sale,
-               s.sku_code             sku_sku_code,
-               s.stock                sku_stock,
-               s.sp_data              sku_sp_data,
                a.id                   attribute_id,
                a.product_id           attribute_product_id,
                a.product_attribute_id attribute_product_attribute_id,
@@ -54,7 +44,6 @@
                  LEFT JOIN pms_product_ladder l ON p.id = l.product_id
                  LEFT JOIN pms_product_full_reduction pf ON pf.product_id = p.id
                  LEFT JOIN pms_member_price m ON m.product_id = p.id
-                 LEFT JOIN pms_sku_stock s ON s.product_id = p.id
                  LEFT JOIN pms_product_attribute_value a ON a.product_id = p.id
         WHERE p.id = #{id};
     </select>

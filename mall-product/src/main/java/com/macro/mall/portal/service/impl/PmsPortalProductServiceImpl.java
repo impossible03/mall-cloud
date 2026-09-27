@@ -9,6 +9,7 @@ import com.macro.mall.portal.dao.PortalProductDao;
 import com.macro.mall.portal.domain.PmsPortalProductDetail;
 import com.macro.mall.portal.domain.PmsProductCategoryNode;
 import com.macro.mall.portal.service.PmsPortalProductService;
+import com.macro.mall.product.feign.OrderSkuClient;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,8 +33,9 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
     private PmsProductAttributeMapper productAttributeMapper;
     @Autowired
     private PmsProductAttributeValueMapper productAttributeValueMapper;
+    /** ★ sku 库存表在订单库（决策 6）→ 读 sku 也要走 Feign */
     @Autowired
-    private PmsSkuStockMapper skuStockMapper;
+    private OrderSkuClient orderSkuClient;
     @Autowired
     private PmsProductLadderMapper productLadderMapper;
     @Autowired
@@ -42,7 +44,8 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
     private PortalProductDao portalProductDao;
 
     @Override
-    public List<PmsProduct> search(String keyword, Long brandId, Long productCategoryId, Integer pageNum, Integer pageSize, Integer sort) {
+    public List<PmsProduct> search(String keyword, Long brandId, Long productCategoryId, Integer pageNum,
+            Integer pageSize, Integer sort) {
         PageHelper.startPage(pageNum, pageSize);
         PmsProductExample example = new PmsProductExample();
         PmsProductExample.Criteria criteria = example.createCriteria();
@@ -104,17 +107,17 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
         result.setProductAttributeList(productAttributeList);
         // 获取商品属性值信息
         if (CollUtil.isNotEmpty(productAttributeList)) {
-            List<Long> attributeIds = productAttributeList.stream().map(PmsProductAttribute::getId).collect(Collectors.toList());
+            List<Long> attributeIds = productAttributeList.stream().map(PmsProductAttribute::getId)
+                    .collect(Collectors.toList());
             PmsProductAttributeValueExample attributeValueExample = new PmsProductAttributeValueExample();
             attributeValueExample.createCriteria().andProductIdEqualTo(product.getId())
                     .andProductAttributeIdIn(attributeIds);
-            List<PmsProductAttributeValue> productAttributeValueList = productAttributeValueMapper.selectByExample(attributeValueExample);
+            List<PmsProductAttributeValue> productAttributeValueList = productAttributeValueMapper
+                    .selectByExample(attributeValueExample);
             result.setProductAttributeValueList(productAttributeValueList);
         }
-        // 获取商品SKU库存信息
-        PmsSkuStockExample skuExample = new PmsSkuStockExample();
-        skuExample.createCriteria().andProductIdEqualTo(product.getId());
-        List<PmsSkuStock> skuStockList = skuStockMapper.selectByExample(skuExample);
+        // 获取商品SKU库存信息（★ 走 Feign：表在订单库）
+        List<PmsSkuStock> skuStockList = orderSkuClient.listByProductId(product.getId());
         result.setSkuStockList(skuStockList);
         // 商品阶梯价格设置
         if (product.getPromotionType() == 3) {
@@ -127,14 +130,14 @@ public class PmsPortalProductServiceImpl implements PmsPortalProductService {
         if (product.getPromotionType() == 4) {
             PmsProductFullReductionExample fullReductionExample = new PmsProductFullReductionExample();
             fullReductionExample.createCriteria().andProductIdEqualTo(product.getId());
-            List<PmsProductFullReduction> productFullReductionList = productFullReductionMapper.selectByExample(fullReductionExample);
+            List<PmsProductFullReduction> productFullReductionList = productFullReductionMapper
+                    .selectByExample(fullReductionExample);
             result.setProductFullReductionList(productFullReductionList);
         }
         // 商品可用优惠券
         result.setCouponList(portalProductDao.getAvailableCouponList(product.getId(), product.getProductCategoryId()));
         return result;
     }
-
 
     /**
      * 初始对象转化为节点对象

@@ -6,17 +6,18 @@ spring:
     name: mall-product
   profiles:
     active: dev # 敏感配置（数据库 / MinIO 密钥）在 application-dev.yml —— 已被 .gitignore 排除
+  # ★ 本服务**不使用 Redis**（商品域没有缓存 / 分布式锁需求）。
+  #   但 mall-common-core 传递依赖了 spring-boot-starter-data-redis，若不排除，
+  #   Spring Boot 会照样装配 RedisConnectionFactory 并连默认端口 6379 —— 不可见、易误判。
+  #   这里显式排除，让「不使用」成为**事实**而不是「没人调用所以侥幸没连上」。
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisReactiveAutoConfiguration
   servlet:
     multipart:
       enabled: true
       max-file-size: 10MB
-  data:
-    redis:
-      # 与单体一致的开发环境配置（SB 3 起属性名是 spring.data.redis.*）
-      host: localhost
-      port: 6380
-      database: 0
-      timeout: 300ms
   cloud:
     nacos:
       discovery:

@@ -1,8 +1,8 @@
 package com.macro.mall.portal.service.impl;
 
-import com.macro.mall.mapper.PmsProductMapper;
 import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.UmsMember;
+import com.macro.mall.order.feign.ProductInternalClient;
 import com.macro.mall.portal.domain.MemberProductCollection;
 import com.macro.mall.portal.repository.MemberProductCollectionRepository;
 import com.macro.mall.portal.service.MemberCollectionService;
@@ -22,8 +22,11 @@ import org.springframework.stereotype.Service;
 public class MemberCollectionServiceImpl implements MemberCollectionService {
     @Value("${mongo.insert.sqlEnable}")
     private Boolean sqlEnable;
+    /**
+     * ★ 商品表在商品库 → 走 Feign 读
+     */
     @Autowired
-    private PmsProductMapper productMapper;
+    private ProductInternalClient productInternalClient;
     @Autowired
     private MemberProductCollectionRepository productCollectionRepository;
     @Autowired
@@ -39,10 +42,11 @@ public class MemberCollectionServiceImpl implements MemberCollectionService {
         productCollection.setMemberId(member.getId());
         productCollection.setMemberNickname(member.getNickname());
         productCollection.setMemberIcon(member.getIcon());
-        MemberProductCollection findCollection = productCollectionRepository.findByMemberIdAndProductId(productCollection.getMemberId(), productCollection.getProductId());
+        MemberProductCollection findCollection = productCollectionRepository
+                .findByMemberIdAndProductId(productCollection.getMemberId(), productCollection.getProductId());
         if (findCollection == null) {
             if (sqlEnable) {
-                PmsProduct product = productMapper.selectByPrimaryKey(productCollection.getProductId());
+                PmsProduct product = productInternalClient.getById(productCollection.getProductId());
                 if (product == null || product.getDeleteStatus() == 1) {
                     return 0;
                 }
