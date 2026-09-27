@@ -76,4 +76,71 @@ public class RabbitMqConfig {
                 .with(QueueEnum.QUEUE_TTL_ORDER_CANCEL.getRouteKey());
     }
 
+    // ==================== ★ 容错：重试队列 + 死信队列 ====================
+
+    /**
+     * 重试队列所绑定的交换机
+     */
+    @Bean
+    DirectExchange orderRetryDirect() {
+        return ExchangeBuilder
+                .directExchange(QueueEnum.QUEUE_ORDER_CANCEL_RETRY.getExchange())
+                .durable(true)
+                .build();
+    }
+
+    /**
+     * 死信（失败）队列所绑定的交换机
+     */
+    @Bean
+    DirectExchange orderFailedDirect() {
+        return ExchangeBuilder
+                .directExchange(QueueEnum.QUEUE_ORDER_CANCEL_FAILED.getExchange())
+                .durable(true)
+                .build();
+    }
+
+    /**
+     * ★ 重试队列：**延迟重试**的关键 —— 消费失败的消息搬到这里，
+     * TTL（x-message-ttl）到期后由死信机制退回到**主交换机 + 主路由键**，
+     * 也就是「隔一段时间再消费一次」。
+     */
+    @Bean
+    public Queue orderRetryQueue() {
+        return QueueBuilder
+                .durable(QueueEnum.QUEUE_ORDER_CANCEL_RETRY.getName())
+                // 重试间隔 —— 开发环境用 10 秒便于观察；生产建议改成更长的退避时间（或者用多级队列做指数退避）
+                .withArgument("x-message-ttl", 10000)
+                // 到期后回到主队列（注意：是「主交换机 + 主路由键」，不是重试自己）
+                .withArgument("x-dead-letter-exchange", QueueEnum.QUEUE_ORDER_CANCEL.getExchange())
+                .withArgument("x-dead-letter-routing-key", QueueEnum.QUEUE_ORDER_CANCEL.getRouteKey())
+                .build();
+    }
+
+    /**
+     * ★ 死信（失败）队列：不设 TTL，消息长期保留
+     */
+    @Bean
+    public Queue orderFailedQueue() {
+        return QueueBuilder
+                .durable(QueueEnum.QUEUE_ORDER_CANCEL_FAILED.getName())
+                .build();
+    }
+
+    @Bean
+    Binding orderRetryBinding(DirectExchange orderRetryDirect, Queue orderRetryQueue) {
+        return BindingBuilder
+                .bind(orderRetryQueue)
+                .to(orderRetryDirect)
+                .with(QueueEnum.QUEUE_ORDER_CANCEL_RETRY.getRouteKey());
+    }
+
+    @Bean
+    Binding orderFailedBinding(DirectExchange orderFailedDirect, Queue orderFailedQueue) {
+        return BindingBuilder
+                .bind(orderFailedQueue)
+                .to(orderFailedDirect)
+                .with(QueueEnum.QUEUE_ORDER_CANCEL_FAILED.getRouteKey());
+    }
+
 }

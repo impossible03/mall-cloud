@@ -46,6 +46,15 @@ spring:
         # ★ 与 product 不同端口（原因见 mall-product 的 yml 注释）：同机多客户端不能都占 8719
         port: 8721
       eager: true
+  rabbitmq:
+    listener:
+      simple:
+        # ★ 消费端不要「拒绝后重新入队」：默认值 true 会把处理失败的消息**立刻回投**，
+        #   一旦异常逃出监听方法就变成无限重投（教训二十八）。
+        #   本项目的失败消息由 CancelOrderReceiver 主动搬到「重试 / 死信队列」，
+        #   这里的 false 只是兜底 —— 防止漏网的异常造成死循环。
+        #   （⚠️ 这是 Spring Boot 原生属性，必须在 spring.* 下，放项目自定义的 rabbitmq.* 下不会生效）
+        default-requeue-rejected: false
 
 mybatis:
   mapper-locations:
