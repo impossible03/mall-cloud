@@ -49,10 +49,30 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
         </dependency>
+        <!-- ★★ 链路追踪的「跨进程传播器」——缺了它 Feign 调用会断链，
+             详细原理见 mall-order 的同名注释（MicrometerObservationCapability 负责写/读 trace 头） -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-micrometer</artifactId>
+        </dependency>
         <!-- Feign 的 lb://mall-order 靠它解析实例（starter 不自带，与网关同理，缺了会报无可用实例） -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <!-- ===== 链路追踪（Micrometer Tracing + Zipkin）见 mall-gateway 的同名注释 =====
+             actuator 是前置条件，缺了追踪会静默不生效 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.zipkin.reporter2</groupId>
+            <artifactId>zipkin-reporter-brave</artifactId>
         </dependency>
         <!-- ⚠️ 故意不引 mall-security：
              鉴权已上移到网关（Spring Security 的 Servlet 过滤器链在微服务里既不需要、也不该有） -->

@@ -52,3 +52,17 @@ aliyun:
     callback: http://39.98.190.128:8080/aliyun/oss/callback
     dir:
       prefix: mall/images/
+
+# ===== 链路追踪（Micrometer Tracing → Zipkin）见 mall-gateway 的同名注释 =====
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# 日志格式带 traceId/spanId —— 原因见 mall-gateway 的同名注释
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"

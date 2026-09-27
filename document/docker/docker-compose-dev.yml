@@ -126,6 +126,17 @@ services:
     # ⚠️ 若启动报 vm.max_map_count 相关错误，在 WSL2 里执行：
     #    wsl -d docker-desktop sysctl -w vm.max_map_count=262144
 
+  # ---------------------------------------------------------------- Zipkin（链路追踪服务端）
+  zipkin:
+    image: openzipkin/zipkin:3
+    container_name: mall-dev-zipkin
+    ports:
+      - "9411:9411"                  # UI + 上报入口 http://localhost:9411
+    environment:
+      # 开发环境用**内存存储**（重启丢数据，够用）。要持久化可切：
+      #   STORAGE_TYPE=elasticsearch + ES_HOSTS=http://mall-dev-es:9200
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+
 volumes:
   mysql-data:
   redis-data:

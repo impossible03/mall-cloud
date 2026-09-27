@@ -61,3 +61,21 @@ rabbitmq:
   queue:
     name:
       cancelOrder: cancelOrderQueue
+
+# ===== 链路追踪（Micrometer Tracing → Zipkin）见 mall-gateway 的同名注释 =====
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# 日志格式：把 traceId / spanId 打进每一行。
+# ★ 为什么必须显式配：有了链路追踪 ≠ 日志里能看出链路 —— 默认 pattern 不含这两个占位符，
+#   于是「同一请求在三个服务里的日志」看起来毫无关联，排查时还得手动对时间。
+#   traceId 由 micrometer-tracing 放进 MDC，%X{traceId} 即可取出；
+#   `:-` 是默认值语法，表示取不到就留空（非请求线程如启动日志就没有 traceId）。
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"

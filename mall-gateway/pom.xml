@@ -31,6 +31,24 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
+        <!-- ===== 链路追踪（Micrometer Tracing + Zipkin）=====
+             ★ SB 3 已废弃 Spring Cloud Sleuth，官方路径是 Micrometer Observation → Tracing：
+               micrometer-tracing-bridge-brave 负责桥接到 Brave（Zipkin 生态），
+               zipkin-reporter-brave 负责把 span 上报给 Zipkin Server。
+             ★ actuator 是前置条件：tracing 的开关（management.tracing.*）与 Observation
+               注册都挂在 actuator 上 —— 缺了它**不会报错，但追踪静默不生效**，很难排查。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.zipkin.reporter2</groupId>
+            <artifactId>zipkin-reporter-brave</artifactId>
+        </dependency>
         <!-- 公共模块（★ 只能用 core，它不含 spring-boot-starter-web）：
              CommonResult（401 响应体）+ JwtUtil（验签） -->
         <dependency>

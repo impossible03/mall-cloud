@@ -66,10 +66,35 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
         </dependency>
+        <!-- ★★ 链路追踪的「跨进程传播器」——缺了它，Feign 调用会**断链**！
+             原理：服务内的 traceId 存在 ThreadLocal（MDC）里，HTTP 调用时若不显式把它写进
+             请求头（b3/traceparent），下游收到的就是一个「没有父级的请求」，于是它自己新起
+             一条 trace → 同一次业务操作在 Zipkin 里被切成两条互不相干的链路。
+             feign-micrometer 提供 MicrometerObservationCapability，自动完成
+             「调用方注入请求头 + 下游续接父 span」。
+             实测现象：只加 tracing 三件套时，order→product 的调用在 Zipkin 中是独立 trace。 -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-micrometer</artifactId>
+        </dependency>
         <!-- Feign 的 lb://mall-product 靠它解析实例（starter 不自带，与网关同理） -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <!-- ===== 链路追踪（Micrometer Tracing + Zipkin）见 mall-gateway 的同名注释 =====
+             actuator 是前置条件，缺了追踪会静默不生效 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-brave</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.zipkin.reporter2</groupId>
+            <artifactId>zipkin-reporter-brave</artifactId>
         </dependency>
         <!-- ⚠️ 故意不引 mall-security（Spring Security 的 Servlet 过滤器链）：
              鉴权已在网关统一做，本服务只需：

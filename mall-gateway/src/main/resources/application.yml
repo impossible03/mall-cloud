@@ -46,6 +46,28 @@ spring:
       database: 0
       timeout: 300ms
 
+# ===== 链路追踪（Micrometer Tracing → Zipkin）=====
+# 依赖见 pom：actuator + micrometer-tracing-bridge-brave + zipkin-reporter-brave
+management:
+  tracing:
+    sampling:
+      # ★ 采样率 1.0 = 全采样（每次请求都记录）。开发环境取满，保证"调一次就能在
+      #   Zipkin 里看到"；生产必须降下来（0.01~0.1）—— 上报量 ≈ 请求量 × 每次的 span 数。
+      probability: 1.0
+  zipkin:
+    tracing:
+      # span 上报地址（Zipkin Server 的 v2 API）
+      endpoint: http://localhost:9411/api/v2/spans
+
+# 日志格式：把 traceId / spanId 打进每一行。
+# ★ 为什么必须显式配：有了链路追踪 ≠ 日志里能看出链路 —— 默认 pattern 不含这两个占位符，
+#   于是「同一请求在三个服务里的日志」看起来毫无关联，排查时还得手动对时间。
+#   traceId 由 micrometer-tracing 放进 MDC，%X{traceId} 取出；
+#   `:-` 是默认值语法：取不到就留空（非请求线程，如启动日志，本来就没有 traceId）。
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
 jwt:
   # 密钥列表在 application-dev.yml（jwt.secrets）
   expiration: 604800 # token 有效期：7 天（秒）
