@@ -49,6 +49,40 @@
             <groupId>io.zipkin.reporter2</groupId>
             <artifactId>zipkin-reporter-brave</artifactId>
         </dependency>
+        <!-- ===== Sentinel 网关流控 =====
+             ★ 为什么不能像业务服务那样引 spring-cloud-starter-alibaba-sentinel：
+               那个 starter 走的是 Servlet 过滤器链（webmvc adapter），而网关是 **WebFlux** 栈，
+               引了不会生效。网关必须用专门的 spring-cloud-alibaba-sentinel-gateway，
+               它基于 Reactive 的 GlobalFilter 实现，并且「资源」的粒度和业务服务不同 ——
+               业务服务的资源是「URL / 接口方法」，网关的资源是**路由 id**
+               （因为限流应该发生在转发之前，此时还不知道会打到哪个实例上）。 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-alibaba-sentinel-gateway</artifactId>
+        </dependency>
+        <!-- ★ 为什么必须显式加这个「看似不相关」的依赖：
+             SCA 的 SentinelSCGAutoConfiguration 在**类加载阶段**就会解析到
+             com.alibaba.csp.sentinel.datasource.Converter 这个类型（它来自 datasource-extension），
+             但 spring-cloud-alibaba-sentinel-gateway 并没有把它声明为传递依赖。
+             结果是：编译没问题（我们的代码没直接用它），但**启动时直接
+             ClassNotFoundException: com.alibaba.csp.sentinel.datasource.Converter**。
+             —— 依赖缺失问题里最难查的一类：缺的不是你写的代码要的东西，
+                而是框架自动配置类要的东西。 -->
+        <dependency>
+            <groupId>com.alibaba.csp</groupId>
+            <artifactId>sentinel-datasource-extension</artifactId>
+        </dependency>
+        <!-- ★ Sentinel 的「通信模块」：客户端靠它监听一个端口（本服务配的 8722），
+             Dashboard 反过来连这个端口拉取/推送规则。
+             ⚠️ 为什么网关要单独加：业务服务用的 spring-cloud-starter-alibaba-sentinel
+                自带 transport；而网关用的 spring-cloud-alibaba-sentinel-gateway **不带**。
+                缺了它的现象很隐蔽：本地规则照常生效（限流工作正常），
+                但 Dashboard 里看不到这个应用、也推不了规则 ——
+                排查手法是看通信端口有没有在监听（实测缺依赖时 8722 不监听）。 -->
+        <dependency>
+            <groupId>com.alibaba.csp</groupId>
+            <artifactId>sentinel-transport-simple-http</artifactId>
+        </dependency>
         <!-- 公共模块（★ 只能用 core，它不含 spring-boot-starter-web）：
              CommonResult（401 响应体）+ JwtUtil（验签） -->
         <dependency>

@@ -74,6 +74,17 @@
             <groupId>io.zipkin.reporter2</groupId>
             <artifactId>zipkin-reporter-brave</artifactId>
         </dependency>
+        <!-- ===== Sentinel：限流 / 熔断 / 降级 =====
+             ★ 与链路追踪的分工：
+               tracing 解决「出事后怎么查」（可观测性），Sentinel 解决「怎么不出事」（防护）。
+             ★ 版本由 SCA BOM 管理（1.8.9）。这个 starter 会自动引入
+               sentinel-spring-webmvc-v6x-adapter —— `v6x` 后缀很关键：它是适配
+               Servlet 6（Spring Boot 3 / Jakarta EE 10）的版本；
+               老教程里那个不带后缀的 sentinel-spring-webmvc-adapter 在 SB 3 下不生效。 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
         <!-- ⚠️ 故意不引 mall-security：
              鉴权已上移到网关（Spring Security 的 Servlet 过滤器链在微服务里既不需要、也不该有） -->
     </dependencies>

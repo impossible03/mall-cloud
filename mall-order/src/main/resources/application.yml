@@ -26,11 +26,25 @@ spring:
         server-addr: localhost:8848
         # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址
         ip: 127.0.0.1
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+        # ★ 与 product 不同端口（原因见 mall-product 的 yml 注释）：同机多客户端不能都占 8719
+        port: 8721
+      eager: true
 
 mybatis:
   mapper-locations:
     - classpath:dao/*.xml # 本服务自己的 dao xml（订单后台 + portal 侧）
     - classpath*:com/**/mapper/*.xml # mall-mbg 自带的 mapper xml
+
+# ★ 开启 Feign 与 Sentinel 的整合：@FeignClient(fallbackFactory=...) 才会生效。
+#   ⚠️ 漏了这一行的后果很隐蔽 —— fallback 被**静默忽略**：
+#      调用失败时直接抛异常、完全不降级，但启动和运行都**不报任何错**。
+#      判断依据：日志里搜不到 "[feign-fallback]"，却能看到 Feign 的原始异常。
+feign:
+  sentinel:
+    enabled: true
 
 jwt:
   # ★ 本服务是「签发方」：登录接口（/admin/login、/sso/login）在这里，签出来的 token 由网关验签。

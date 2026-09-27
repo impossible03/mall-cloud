@@ -12,6 +12,23 @@ spring:
         server-addr: localhost:8848
         # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致转发失败
         ip: 127.0.0.1
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+        # ★ 第三个端口（原因见 mall-product 的 yml 注释）
+        port: 8722
+      eager: true
+      # ★ 被限流时的响应体（SCA 内置实现，能正确写出 body）
+      #   ⚠️ 为什么不用 Java 代码 setBlockHandler：实测返回 ServerResponse.body(对象) 时，
+      #      HTTP 429 状态码正确、但 body 是空的（Sentinel 内部的 ServerResponse.Context
+      #      未注册 JSON 编码器，对象静默丢失）。用这个 yml 配置最省事也更可靠。
+      #   响应体与业务接口同构（CommonResult），前端可用同一套逻辑处理。
+      scg:
+        fallback:
+          mode: response
+          response-status: 429
+          content-type: application/json
+          response-body: '{"code":429,"message":"请求过于频繁，请稍后重试"}'
     gateway:
       # ★ SC 2025 起配置前缀变了：spring.cloud.gateway.server.webflux（不再是 spring.cloud.gateway）
       server:
@@ -190,3 +207,15 @@ secure:
       - /home/newProductList
       # —— ES 搜索（预留）——
       - /search/**
+
+  # Sentinel 网关流控阈值（由 SentinelGatewayConfig 读取后 load 成 GatewayFlowRule）
+  #   ★ 这里是「兜底规则」：启动时加载一份，保证任何情况下都有一道底线；
+  #     Dashboard 推送的规则优先级更高，但**默认只存内存，重启会回退到这里**。
+  #   ⚠️ 下面两个值是**开发环境刻意调小的**（方便压测触发，几十个并发就能看到 429）；
+  #     生产环境应按实际压测容量设定，并把规则持久化到 Nacos（见笔记 6-B 待办）。
+  sentinel:
+    gateway:
+      # mall-product 路由：每秒最多 20 个请求
+      product-qps: 20
+      # mall-order 路由：每秒最多 10 个请求（涉及下单扣库存，给得更紧）
+      order-qps: 10

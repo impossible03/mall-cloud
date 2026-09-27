@@ -23,8 +23,14 @@ import java.util.List;
  * <p>
  * {@code contextId} 不能省：同一个服务名（mall-product）有多个 Feign 接口时，
  * 默认 bean 名会冲突（都叫 mall-product），必须靠 contextId 区分。
+ *
+ * <p>
+ * {@code fallbackFactory}：商品服务不可用（宕机/超时/熔断）时走降级逻辑，
+ * 本接口全是读操作 → 降级返回空集合（详见 {@link ProductInternalClientFallback}）。
+ * ⚠️ 生效前提：yml 里要开 {@code feign.sentinel.enabled: true}，否则 fallback 不会被调用。
  */
-@FeignClient(name = "mall-product", path = "/internal/product", contextId = "productInternalClient")
+@FeignClient(name = "mall-product", path = "/internal/product", contextId = "productInternalClient",
+        fallbackFactory = ProductInternalClientFallback.class)
 public interface ProductInternalClient {
     /**
      * 按 id 批量取商品

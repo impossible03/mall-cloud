@@ -14,11 +14,15 @@ import java.util.List;
  * 优惠券模板域内部接口客户端（券模板在商品库，领券记录在本服务）。
  *
  * <p>
- * 归属划分见 {@code CouponInternalController} 注释：
+ * <p>归属划分见 {@code CouponInternalController} 注释：
  * 模板随商品域、领券记录随会员域；领券时的计数扣减走
  * {@link #decreaseCount(Long)}（商品库侧的一条原子 UPDATE）。
+ *
+ * <p>★ {@code fallbackFactory}：读操作降级返回空集合，但 {@code decreaseCount}
+ * 是**写**操作 → 降级时抛异常让本地事务回滚（详见 {@link CouponInternalClientFallback}）。
  */
-@FeignClient(name = "mall-product", path = "/internal/coupon", contextId = "couponInternalClient")
+@FeignClient(name = "mall-product", path = "/internal/coupon", contextId = "couponInternalClient",
+        fallbackFactory = CouponInternalClientFallback.class)
 public interface CouponInternalClient {
     /**
      * 按 id 批量取券模板

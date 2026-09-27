@@ -96,6 +96,11 @@
             <groupId>io.zipkin.reporter2</groupId>
             <artifactId>zipkin-reporter-brave</artifactId>
         </dependency>
+        <!-- ===== Sentinel：限流 / 熔断 / 降级（详见 mall-product 的同名注释）===== -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
         <!-- ⚠️ 故意不引 mall-security（Spring Security 的 Servlet 过滤器链）：
              鉴权已在网关统一做，本服务只需：
                · 登录时用 mall-common-core 的 JwtUtil 签发 token

@@ -24,11 +24,28 @@ spring:
         server-addr: localhost:8848
         # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址
         ip: 127.0.0.1
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+        # ★ 本服务与 Dashboard 通信的端口，**每个服务必须不同**：
+        #   Sentinel 客户端会在本机监听这个端口，Dashboard 反过来连它拉取/推送规则。
+        #   同机跑多个服务时若都用默认的 8719，会端口冲突 + Dashboard 里实例混淆。
+        port: 8720
+      # ★ eager=true 关闭「懒加载」：默认 Sentinel 要等**第一次请求**才初始化并注册到
+      #   Dashboard，表现为「服务明明起来了，Dashboard 里却看不到这个应用」。
+      #   这个坑不报任何错，纯靠"看不到"来体现，所以开发环境建议直接关掉懒加载。
+      eager: true
 
 mybatis:
   mapper-locations:
     - classpath:dao/*.xml # 本服务自己的 dao xml
     - classpath*:com/**/mapper/*.xml # mall-mbg 自带的 mapper xml
+
+# ★ 开启 Feign 与 Sentinel 的整合，OrderSkuClient 的 fallbackFactory 才会生效
+#   （漏了会静默不降级，原因见 mall-order 的同名注释）
+feign:
+  sentinel:
+    enabled: true
 
 # 分片上传线程池参数（自研，被 MinioUploadThreadPoolConfig 读取）
 minio:
