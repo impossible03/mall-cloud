@@ -58,6 +58,13 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+        <!-- ★ Nacos 配置中心（与「服务发现」是两个独立功能，依赖也分开）：
+             前面一直只用 discovery，配置全在各服务本地 yml —— 这次把配置中心接上。
+             ⚠️ SB 3 起不再需要 bootstrap.yml，改用 spring.config.import（见 application.yml） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
         <!-- ★ OpenFeign：调用 mall-product 的内部接口取「商品/促销/优惠券」数据。
              为什么必须走远程调用：这些表（pms_product / pms_product_ladder /
              pms_product_full_reduction / sms_coupon…）拆库后归**商品库**，

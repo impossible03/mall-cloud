@@ -6,6 +6,15 @@ spring:
     name: mall-order
   profiles:
     active: dev # 敏感配置（数据库 / MongoDB / RabbitMQ / 支付宝密钥）在 application-dev.yml —— 已被 gitignore
+  config:
+    # ★ SB 3 接配置中心的写法：spring.config.import 声明要导入的外部配置源。
+    #   ⚠️ SB 2 时代用的是 bootstrap.yml + spring.cloud.nacos.config.*，
+    #      SB 3 起 bootstrap 机制已废弃，必须改成这里这种显式 import。
+    #   ⚠️ Data ID 必须与 Nacos 上的名字**完全一致**，且默认是**强制**的 ——
+    #      写错或配置不存在会直接启动失败（ConfigDataLocationNotFoundException）。
+    #      若想"找不到也不报错"，可写成 optional:nacos:mall-order.yaml。
+    import:
+      - nacos:mall-order.yaml
   data:
     redis:
       # ★ 本服务是 RBAC 数据的**生产者**：RbacDataPublisher 把资源表/用户权限写入
@@ -26,6 +35,11 @@ spring:
         server-addr: localhost:8848
         # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址
         ip: 127.0.0.1
+      config:
+        # ★ 配置中心地址 —— 与上面的 discovery 是**两套独立配置**，别以为配了 discovery 就够
+        server-addr: localhost:8848
+        # Data ID 的后缀；上面 import 里已显式写死文件名，这里保持一致即可
+        file-extension: yaml
     sentinel:
       transport:
         dashboard: localhost:8858
@@ -78,6 +92,13 @@ rabbitmq:
 
 # ===== 链路追踪（Micrometer Tracing → Zipkin）见 mall-gateway 的同名注释 =====
 management:
+  endpoints:
+    web:
+      exposure:
+        # ★ 仅为验证「配置到底来自哪里」而开：/actuator/env/{key} 会返回该值的
+        #   **source**（本地 yml 还是 nacos:mall-order.yaml），这是配置中心生效最直接的证据。
+        #   ⚠️ 生产环境必须关掉 env 端点（它会泄露全部配置，含密码）。
+        include: health,env
   tracing:
     sampling:
       probability: 1.0

@@ -6,12 +6,21 @@ spring:
     name: mall-gateway
   profiles:
     active: dev # 敏感配置（jwt.secrets）在 application-dev.yml —— 已被 .gitignore 排除
+  config:
+    # ★ SB 3 接配置中心的写法（SB 2 的 bootstrap.yml 机制已废弃）。
+    #   Data ID 必须与 Nacos 上的名字完全一致，且默认强制 —— 配置不存在会直接启动失败。
+    import:
+      - nacos:mall-gateway.yaml
   cloud:
     nacos:
       discovery:
         server-addr: localhost:8848
         # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致转发失败
         ip: 127.0.0.1
+      config:
+        # ★ 配置中心地址 —— 与 discovery 是两套独立配置
+        server-addr: localhost:8848
+        file-extension: yaml
     sentinel:
       transport:
         dashboard: localhost:8858

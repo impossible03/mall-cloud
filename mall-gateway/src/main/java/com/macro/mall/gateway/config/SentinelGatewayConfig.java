@@ -6,71 +6,100 @@ import com.alibaba.csp.sentinel.slots.block.RuleConstant;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.cloud.context.environment.EnvironmentChangeEvent;
+import org.springframework.context.ApplicationListener;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Sentinel 网关流控规则配置。
+ * Sentinel 网关流控规则的「加载 + 动态刷新」。
  *
- * <h3>网关限流在整个防护体系里的位置</h3>
- * 它是**最外层的一道闸门**：请求还没进到任何业务服务，就先在这里被拦掉。
- * 好处是「脏流量根本不打到后端」—— 相比在业务服务里限流，网关限流更省资源。
+ * <h3>这个类做三件事</h3>
+ * <ol>
+ * <li><b>启动时</b>读配置 → 打包成规则 → 推给
+ * Sentinel（{@link GatewayRuleManager#loadRules}）；</li>
+ * <li><b>配置变更时</b>重新做一遍上面的事（这才是「动态刷新」）；</li>
+ * <li>每次加载都打日志 —— 让"规则生效"这件事**可观测**（否则又是个静默行为）。</li>
+ * </ol>
  *
+ * <h3>★ 为什么不用 {@code @Value}，改用 {@link Environment}</h3>
+ * 
  * <pre>
- *   浏览器 → [网关：路由级限流] → [服务：接口级限流] → [服务间：Feign 熔断降级]
- *             ↑ 本类负责第一层
+ *   @Value 只在**对象创建时**注入一次，之后字段值就固定了。
+ *   所以配置中心改了值、Spring 的 Environment 也更新了，但这个字段还是旧值 ——
+ *   没人给它重新赋值，规则自然也不会重载。
+ *
+ *   Environment 则是"每次调用都现查"，拿到的永远是最新值 → 重新 loadRules 才能生效。
  * </pre>
  *
- * <h3>★ 与业务服务限流的关键区别：资源（resource）是什么</h3>
- * <ul>
- * <li>业务服务：资源 = **URL 或方法**（如 {@code /product/detail/26}）；</li>
- * <li>网关：资源 = **路由 id**（如 {@code mall-product}）。
- * 因为限流要发生在**转发之前**，此刻还不知道请求会被负载均衡打到哪个实例上，
- * 所以只能按「这条路由」这个粒度限。</li>
- * </ul>
- * 因此下面的 {@code "mall-product"} / {@code "mall-order"} 必须与 yml 里
- * {@code spring.cloud.gateway.server.webflux.routes[].id} **完全一致**，
- * 写错了不会报错，只是规则永远不生效 —— 又一个「静默失效」。
+ * <h3>★ 为什么不用 {@code @RefreshScope}（课本上的标准答案）</h3>
+ * {@code @RefreshScope} 的思路是「配置变了就重建整个 bean」，再靠 {@code @PostConstruct} 重跑一次。
+ * 但它是个**懒加载代理**，{@code @PostConstruct} 究竟何时执行并不直观，
+ * 而这个类要的是「配置变 → 立刻重新推规则」这个**副作用**。
+ * 用事件监听把意图显式写出来，还能打日志证明它真被触发过 ——
+ * 对"静默失效"高发的这类配置（见笔记教训二十七），**可观测性比写法简洁更重要**。
  *
- * <h3>规则的两种来源（本类只负责「兜底」那一半）</h3>
- * <ol>
- * <li><b>代码初始化（本类）</b>：启动时 load 一份默认规则。优点是纳入版本控制、
- * 重启不丢；缺点是改阈值要改代码（或改 yml 后重启）。</li>
- * <li><b>Dashboard 推送</b>：在控制台实时改，立即生效 —— 但**默认只存在客户端内存里，
- * 重启就丢**。生产环境要配合 Nacos 数据源做持久化，否则重启后退回本类的兜底值。</li>
- * </ol>
- * 两者叠加使用：本类保证「任何情况下都有一份可用的底线规则」，Dashboard 用于临时调整。
+ * <h3>事件的来源</h3>
+ * Spring Cloud Nacos 在**配置变更**时会发布 {@link EnvironmentChangeEvent}，
+ * 事件里带着本次变化的 key 集合（{@code getKeys()}）。
+ * 我们据此判断「变的是不是我关心的配置」，避免无谓重载
+ * —— 比如数据库连接变了也触发重载规则，纯属浪费。
  *
- * <h3>API 细节（版本相关的坑）</h3>
- * {@code GatewayRuleManager.loadRules(...)} 接收 {@code Set} 而不是 {@code List}。
- *
- * <h3>限流响应体在哪配（不在本类）</h3>
- * 被限流时的响应由 <b>yml 的 {@code spring.cloud.sentinel.scg.fallback}</b> 配置
- * （见 application.yml），SCA 内置实现会正确写出 body。
- * <p>
- * ⚠️ 踩过的坑：最初用 Java 代码 {@code GatewayCallbackManager.setBlockHandler(...)}
- * 返回 {@code ServerResponse.body(...)}，HTTP 状态码 429 是对的、**但 body 是空的** ——
- * 因为 Sentinel 内部写响应时用的 {@code ServerResponse.Context} 未必注册了 JSON 编码器，
- * 对象既没被序列化也没报错。改用 SCA 的 yml 配置后 body 正常。
+ * <h3>规则的两个来源</h3>
+ * 本类是「代码兜底」那一半：保证任何情况下都有一份可用规则（重启不丢）。
+ * Dashboard 推送的规则优先级更高，但默认只存内存、重启会退回本类加载的值。
+ * 现在又多了第三层：<b>Nacos 配置</b>（优先级高于本地 application.yml）——
+ * 所以阈值的最终来源顺序是：<b>Dashboard &gt; Nacos &gt; 本地 yml 默认值</b>。
  */
-@Configuration
-public class SentinelGatewayConfig {
+@Component
+public class SentinelGatewayConfig implements ApplicationListener<EnvironmentChangeEvent> {
 
     private static final Logger log = LoggerFactory.getLogger(SentinelGatewayConfig.class);
 
-    /** product 路由的 QPS 阈值（读多写少，给得宽一些） */
-    @Value("${secure.sentinel.gateway.product-qps:100}")
-    private double productQps;
+    /** 阈值配置的 key 前缀：只有变了这个前缀下的 key 才需要重载规则 */
+    private static final String CONFIG_KEY_PREFIX = "secure.sentinel.gateway";
 
-    /** order 路由的 QPS 阈值（涉及下单/扣库存，给得紧一些） */
-    @Value("${secure.sentinel.gateway.order-qps:50}")
-    private double orderQps;
+    private final Environment environment;
 
+    public SentinelGatewayConfig(Environment environment) {
+        this.environment = environment;
+    }
+
+    /**
+     * 启动时加载一次规则
+     */
     @PostConstruct
-    public void initFlowRules() {
+    public void init() {
+        refreshRules();
+    }
+
+    /**
+     * ★ 动态刷新的入口：Nacos 配置变更 → Spring 发布事件 → 这里被调用
+     */
+    @Override
+    public void onApplicationEvent(EnvironmentChangeEvent event) {
+        boolean thresholdChanged = event.getKeys().stream()
+                .anyMatch(key -> key.startsWith(CONFIG_KEY_PREFIX));
+        if (!thresholdChanged) {
+            return;
+        }
+        log.info("[sentinel] 检测到限流阈值配置变更，开始重新加载规则。变更的 key={}", event.getKeys());
+        refreshRules();
+    }
+
+    /**
+     * 从 {@link Environment} 现读最新阈值并重载规则。
+     * <p>
+     * ⚠️ 每次都必须重新 loadRules：Sentinel 的规则表是**全量替换**语义，
+     * 不重新 load 的话旧规则会一直生效。
+     */
+    private void refreshRules() {
+        double productQps = environment.getProperty(CONFIG_KEY_PREFIX + ".product-qps", Double.class, 100.0);
+        double orderQps = environment.getProperty(CONFIG_KEY_PREFIX + ".order-qps", Double.class, 50.0);
+
         Set<GatewayFlowRule> rules = new HashSet<>();
         // setIntervalSec(1) + 统计粒度 1 秒，即「每秒最多 N 个请求」
         rules.add(new GatewayFlowRule("mall-product")
@@ -82,6 +111,8 @@ public class SentinelGatewayConfig {
                 .setCount(orderQps)
                 .setIntervalSec(1));
         GatewayRuleManager.loadRules(rules);
+
+        // ★ 这行日志是"可观测锚点"：验证时搜它就知道规则有没有真的重载、用的什么阈值
         log.info("[sentinel] 网关流控规则已加载：mall-product={} QPS, mall-order={} QPS", productQps, orderQps);
     }
 }

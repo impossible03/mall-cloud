@@ -26,6 +26,13 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
+        <!-- ★ Nacos 配置中心（与「服务发现」是两个独立功能，依赖也分开）：
+             用来把「限流阈值」这类需要动态调整的配置放到 Nacos，改完不重启就生效。
+             ⚠️ SB 3 起不再需要 bootstrap.yml，改用 spring.config.import（见 application.yml） -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
         <!-- ★ 坑：lb:// 需要负载均衡器，而网关 starter 不自带，缺了会 503 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
