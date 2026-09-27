@@ -1,5 +1,6 @@
 package com.macro.mall.portal.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.portal.config.AlipayConfig;
 import com.macro.mall.portal.domain.AliPayParam;
@@ -69,6 +70,11 @@ public class AlipayController {
     @RequestMapping(value = "/query", method = RequestMethod.GET)
     @ResponseBody
     public CommonResult<String> query(String outTradeNo, String tradeNo) {
+        // ★ 两个交易号都不传时，支付宝 SDK 内部会直接抛异常；该异常不在 GlobalExceptionHandler
+        // 的覆盖范围内，会漏成 500 默认错误页。这里提前拦成业务错误，前端拿到的仍是统一格式。
+        if (StrUtil.isBlank(outTradeNo) && StrUtil.isBlank(tradeNo)) {
+            return CommonResult.failed("支付宝交易号不能为空");
+        }
         return CommonResult.success(alipayService.query(outTradeNo, tradeNo));
     }
 }

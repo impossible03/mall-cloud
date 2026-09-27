@@ -7,6 +7,7 @@ import com.macro.mall.portal.service.UmsMemberService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -65,12 +66,19 @@ public class UmsMemberController {
     @RequestMapping(value = "/info", method = RequestMethod.GET)
     @ResponseBody
     public CommonResult info() {
-        // ★ 微服务版：不用 Principal，改读网关注入的 X-User-Name（未登录时 getCurrentMember 内部会 Asserts.fail）
+        // ★ 微服务版：不用 Principal，改读网关注入的 X-User-Name（未登录时 getCurrentMember 内部会
+        // Asserts.fail）
         if (UserContext.getUserName() == null) {
             return CommonResult.unauthorized(null);
         }
         UmsMember member = memberService.getCurrentMember();
-        return CommonResult.success(member);
+        // ★ 脱敏：不能直接 member.setPassword(null) —— getCurrentMember() 返回的是 Redis 缓存里的
+        // 同一个对象，改它会把缓存中的密码一起抹掉，之后登录的 BCrypt 校验必然失败。
+        // 所以复制一份再置空（顺带避免 password 哈希外泄给前端）。
+        UmsMember safeMember = new UmsMember();
+        BeanUtils.copyProperties(member, safeMember);
+        safeMember.setPassword(null);
+        return CommonResult.success(safeMember);
     }
 
     @ApiOperation("获取验证码")
