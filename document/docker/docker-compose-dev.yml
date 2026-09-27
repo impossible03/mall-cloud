@@ -26,7 +26,7 @@ services:
     command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: mall          # 自动建库（mall.sql 里没有 CREATE DATABASE）
+      MYSQL_DATABASE: mall # 自动建库（mall.sql 里没有 CREATE DATABASE）
     ports:
       - "3308:3306"
     volumes:
@@ -66,9 +66,9 @@ services:
       NACOS_AUTH_ADMIN_ENABLE: "false"
       NACOS_AUTH_CONSOLE_ENABLE: "false"
     ports:
-      - "8848:8848"     # 主端口（客户端连这个）
-      - "9848:9848"     # gRPC —— Nacos 2.x+ 客户端通信必需，少了会连不上
-      - "8849:8080"     # 控制台（Nacos 3.x 起独立端口，映射到 8849 避开 mall-admin 的 8080）
+      - "8848:8848" # 主端口（客户端连这个）
+      - "9848:9848" # gRPC —— Nacos 2.x+ 客户端通信必需，少了会连不上
+      - "8849:8080" # 控制台（Nacos 3.x 起独立端口，映射到 8849 避开 mall-admin 的 8080）
     volumes:
       # ⚠️ 必须挂 data：只挂 logs 的话，容器一重建配置全丢
       - nacos-data:/home/nacos/data
@@ -79,11 +79,11 @@ services:
     image: rabbitmq:3.10.5-management
     container_name: mall-dev-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: mall    # 对齐 mall-portal 的 application-dev.yml
+      RABBITMQ_DEFAULT_USER: mall # 对齐 mall-portal 的 application-dev.yml
       RABBITMQ_DEFAULT_PASS: mall
     ports:
       - "5673:5672"
-      - "15673:15672"                # 管理台 http://localhost:15673
+      - "15673:15672" # 管理台 http://localhost:15673
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
 
@@ -102,11 +102,11 @@ services:
     container_name: mall-dev-minio
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minioadmin    # 对齐 application-dev.yml 的 minio.accessKey
+      MINIO_ROOT_USER: minioadmin # 对齐 application-dev.yml 的 minio.accessKey
       MINIO_ROOT_PASSWORD: minioadmin
     ports:
-      - "9001:9000"                  # API（minio.endpoint 指向这里）
-      - "9002:9001"                  # 控制台 http://localhost:9002
+      - "9001:9000" # API（minio.endpoint 指向这里）
+      - "9002:9001" # 控制台 http://localhost:9002
     volumes:
       - minio-data:/data
 
@@ -141,10 +141,26 @@ services:
     image: openzipkin/zipkin:3
     container_name: mall-dev-zipkin
     ports:
-      - "9411:9411"                  # UI + 上报入口 http://localhost:9411
+      - "9411:9411" # UI + 上报入口 http://localhost:9411
     environment:
       # 开发环境用**内存存储**（重启丢数据，够用）。要持久化可切：
       #   STORAGE_TYPE=elasticsearch + ES_HOSTS=http://mall-dev-es:9200
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+
+  # ------------------------------------------------- Sentinel Dashboard（限流 / 熔断控制台）
+  # ★ 它是「服务治理」的观测入口：网关与业务服务通过
+  #   spring.cloud.sentinel.transport.dashboard 连过来
+  #   （网关 8722 / mall-order 8721 / mall-product 8719），在这里看簇点链路、推规则。
+  # ⚠️ 规则本身**已持久化到 Nacos**（见实施日志「步骤 6-D」）——
+  #   Dashboard 只是"看和临时调"的窗口，这个容器重启不会丢规则。
+  # ⚠️ 此前它是用 docker run 手工起的，没进 compose（容器名已符合 mall-dev-* 规范，
+  #   但不受 compose 管理）→ 现补进来，与其它中间件统一。
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.8
+    container_name: mall-dev-sentinel
+    ports:
+      - "8858:8858" # 控制台 http://localhost:8858
+    environment:
       JAVA_OPTS: "-Xms128m -Xmx256m"
 
 volumes:
@@ -156,4 +172,4 @@ volumes:
   mongo-data:
   minio-data:
   es-data:
-  es-plugins:  # ★ ES 插件持久化目录（IK 分词插件，见 elasticsearch 服务的注释）
+  es-plugins: # ★ ES 插件持久化目录（IK 分词插件，见 elasticsearch 服务的注释）
