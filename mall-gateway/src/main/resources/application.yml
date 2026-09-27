@@ -50,11 +50,22 @@ spring:
             - id: mall-product
               uri: lb://mall-product
               predicates:
-                - Path=/product/**,/productCategory/**,/productAttribute/**,/brand/**,/coupon/**,/flash/**,/flashSession/**,/flashProductRelation/**,/home/**,/subject/**,/prefrenceArea/**,/minio/**,/aliyun/oss/**,/search/**
+                # ★ 原 /search/** 已从这里移除：它被指到本服务，但本服务**没有** /search 的
+                #   Controller → 是一条死路由。ES 检索现在由 mall-search 提供（见下面 mall-search 路由）
+                - Path=/product/**,/productCategory/**,/productAttribute/**,/brand/**,/coupon/**,/flash/**,/flashSession/**,/flashProductRelation/**,/home/**,/subject/**,/prefrenceArea/**,/minio/**,/aliyun/oss/**
             - id: mall-order
               uri: lb://mall-order
               predicates:
                 - Path=/order/**,/cart/**,/returnApply/**,/returnReason/**,/orderSetting/**,/companyAddress/**,/sso/**,/member/**,/alipay/**,/admin/**,/role/**,/menu/**,/resource/**,/resourceCategory/**,/memberLevel/**,/sku/**,/couponHistory/**
+            # ── ES 检索服务（mall-search）──
+            # ★ 该服务的接口前缀是 /esProduct/**（不是 /search/**），由 EsProductController 提供。
+            # ★ 刻意**不放进 member-allowed-urls** → 等价于「仅后台管理员」：
+            #   importAll / create / delete 是运营接口；search / recommend 前台当前用不到
+            #   （前台搜索走 /product/search 的数据库检索）。
+            - id: mall-search
+              uri: lb://mall-search
+              predicates:
+                - Path=/esProduct/**
   data:
     redis:
       # ★ 网关**真的在读写 Redis**：RbacGlobalFilter 读 ums:rbac:resourceMap（Hash）
@@ -214,8 +225,10 @@ secure:
       - /home/subjectList
       - /home/hotProductList
       - /home/newProductList
-      # —— ES 搜索（预留）——
-      - /search/**
+      # 注：原「/search/**（ES 搜索预留）」已删除 —— 该路径是死路由。
+      #     ES 检索现由 mall-search 提供（/esProduct/**），且刻意**不放进会员清单**：
+      #     importAll / create / delete 是运营接口，search / recommend 前台当前也不用
+      #     （前台搜索走 /product/search 数据库检索）。
 
   # Sentinel 网关流控阈值（由 SentinelGatewayConfig 读取后 load 成 GatewayFlowRule）
   #   ★ 这里是「兜底规则」：启动时加载一份，保证任何情况下都有一道底线；

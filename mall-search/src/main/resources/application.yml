@@ -6,9 +6,17 @@ spring:
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        # ★ 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致网关转发失败
+        ip: 127.0.0.1
 
 server:
-  port: 8081
+  # ★ 8081 已被 mall-product 占用 —— 原单体里 mall-search 是独立进程，8081 不冲突；
+  #   拆成多服务同机运行后必须改端口，这里用 8083
+  port: 8083
 
 mybatis:
   mapper-locations:
