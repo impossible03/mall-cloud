@@ -18,6 +18,17 @@
     </parent>
 
     <dependencies>
+        <!-- ★ 必须显式声明（第四阶段删掉空壳 mall-common 后暴露出来的隐式依赖）：
+             本模块的 EsProductController / SpringDocConfig 用到
+               org.springframework.web.bind.annotation  → 来自 spring-boot-starter-web
+               io.swagger.v3.oas.models                 → 来自 springdoc-openapi
+               com.macro.mall.common.api                → 来自 mall-common-core
+             这三样原先都是靠 mall-mbg → mall-common 传递进来的；mall-common 一删就断了，
+             clean 构建时会报「程序包不存在」。mall-search 是 Servlet 栈服务，依赖 web 分支即可。 -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-common-web</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.macro.mall</groupId>
             <artifactId>mall-mbg</artifactId>
