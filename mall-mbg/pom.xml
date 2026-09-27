@@ -19,10 +19,8 @@
     </parent>
 
     <dependencies>
-        <dependency>
-            <groupId>com.macro.mall</groupId>
-            <artifactId>mall-common</artifactId>
-        </dependency>
+        <!-- ★ 原来这里依赖 mall-common（空壳聚合层），但本模块源码**从未引用**
+             com.macro.mall.common.*（已实扫确认）—— 属于多余依赖，第四阶段收尾时移除 -->
         <dependency>
             <groupId>com.github.pagehelper</groupId>
             <artifactId>pagehelper-spring-boot-starter</artifactId>

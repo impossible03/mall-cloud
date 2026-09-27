@@ -9,20 +9,23 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
+    <!--
+      ★ 第四阶段收尾：删除 5 个「历史模块」（业务已全部迁入微服务，详见实施日志第四阶段）：
+          mall-admin / mall-portal → 业务迁入 mall-order
+          mall-security            → 鉴权上移网关；mall-order 自带 RedisCacheAspect / CacheException / SpringUtil
+          mall-common（空壳聚合）   → mall-mbg 源码从未引用它的类，直接去掉依赖
+          mall-demo                → 早已移出 reactor，一并清理目录
+      当前 = 3 个公共模块（core/web/mbg）+ 4 个服务（gateway/product/order/search）
+    -->
     <modules>
-        <module>mall-common</module>
         <module>mall-common-core</module>
         <module>mall-common-web</module>
         <module>mall-mbg</module>
-        <module>mall-security</module>
-        <!-- <module>mall-demo</module> -->
-        <module>mall-admin</module>
-        <module>mall-search</module>
-        <module>mall-portal</module>
-        <!-- 以下三个为第二阶段拆出的微服务模块（原单体模块保持不变） -->
+        <!-- 微服务模块：前三个为第二阶段拆出，search 为 9-B 接入的检索服务 -->
         <module>mall-gateway</module>
         <module>mall-product</module>
         <module>mall-order</module>
+        <module>mall-search</module>
     </modules>
 
     <parent>
@@ -53,7 +56,6 @@
         <minio.version>8.6.0</minio.version>
         <mall-common.version>1.0-SNAPSHOT</mall-common.version>
         <mall-mbg.version>1.0-SNAPSHOT</mall-mbg.version>
-        <mall-security.version>1.0-SNAPSHOT</mall-security.version>
         <spring-cloud.version>2025.0.2</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
         <mybatis-spring-boot-starter.version>3.0.4</mybatis-spring-boot-starter.version>
@@ -96,12 +98,6 @@
 
     <dependencyManagement>
         <dependencies>
-            <!--mall通用模块-->
-            <dependency>
-                <groupId>com.macro.mall</groupId>
-                <artifactId>mall-common</artifactId>
-                <version>${mall-common.version}</version>
-            </dependency>
             <!--mall通用模块：无 web 依赖的部分（网关等 WebFlux 服务可依赖）-->
             <dependency>
                 <groupId>com.macro.mall</groupId>
@@ -119,12 +115,6 @@
                 <groupId>com.macro.mall</groupId>
                 <artifactId>mall-mbg</artifactId>
                 <version>${mall-mbg.version}</version>
-            </dependency>
-            <!--mall安全模块-->
-            <dependency>
-                <groupId>com.macro.mall</groupId>
-                <artifactId>mall-security</artifactId>
-                <version>${mall-security.version}</version>
             </dependency>
             <!--Spring Cloud 相关依赖-->
             <dependency>
