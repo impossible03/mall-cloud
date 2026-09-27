@@ -59,11 +59,20 @@ secure:
       - /favicon.ico
       - /actuator/**
       - /druid/**
-      # —— 登录 / 注册（登录本身当然不能要求先登录）——
+      # —— 登录 / 注册 / 找回密码（这些本身不能要求先登录）——
+      #   ★ 重要语义：白名单 = 「不需要登录」，网关**直接放行、不注入 X-User-Name**。
+      #     所以「需要当前用户」的接口**绝不能**放进白名单，否则下游拿不到用户，
+      #     表现为「明明带了合法 token 却返回 401」。
+      #     已踩过：/sso/info（401）、/admin/logout（登出静默失效）—— 见实施日志步骤 4 的坑 #6。
       - /admin/login
       - /admin/register
-      - /admin/logout
-      - /sso/**
+      # 注：/admin/logout 故意**不在**白名单 —— 它要读当前用户名才能登出
+      # /sso/** 拆成精确列表（原一条通配会把 /sso/info 也放行）
+      - /sso/getAuthCode
+      - /sso/register
+      - /sso/login
+      - /sso/updatePassword
+      - /sso/refreshToken
       # —— 前台免登录浏览（★ 必须精确到接口，不能用 /home/** 这类粗通配）——
       #     原因：网关同时接待后台与前台。粗通配会把「后台管理接口」也放行 ——
       #     实测过：/product/list、/product/create、/brand/delete/**、/home/advertise/** 都会被放行。
