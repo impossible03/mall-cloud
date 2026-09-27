@@ -531,8 +531,13 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         // 订单商品列表
         List<OmsOrderItem> itemList = orderDetail.getOrderItemList();
 
-        // 直接调用你已有的：releaseSkuStockLock（万能批量更新）
-        int count = portalOrderDao.releaseSkuStockLock(itemList);
+        // ★ 支付成功 = 把「锁定」转为「真实扣减」
+        // updateSkuStock 在**同一条 UPDATE** 里同时执行 stock - qty 与 lock_stock - qty
+        // （见 PortalOrderDao.xml），天然原子 → 不存在「先扣库存还是先释放锁」的顺序问题
+        // （若拆成两条语句，则应「先扣 stock 再释放锁」：先释放会短暂放大可售库存）
+        // ⚠️ 原来这里调的是 releaseSkuStockLock（只 lock_stock - qty，不动 stock）——
+        // 那是「取消订单」用的 SQL，会导致已支付订单不消耗库存（详见实施日志「发现 4」）
+        int count = portalOrderDao.updateSkuStock(itemList);
         if (count <= 0) {
             Asserts.fail("库存不足，无法扣减！");
         }
