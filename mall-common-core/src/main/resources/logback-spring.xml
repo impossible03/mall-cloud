@@ -186,7 +186,18 @@
     <logger name="org.springframework" level="INFO"/>
     <logger name="org.hibernate.validator" level="INFO"/>
 
-    <root level="DEBUG">
+    <!--
+      root 级别 = 「没有在 yml 里单独配置 logging.level 的服务」的默认值。
+      ★ 这里设 INFO 而不是 DEBUG，原因：
+        root 是所有 logger 的兜底，设成 DEBUG 等于**给所有第三方库（Nacos/Netty/Spring/
+        MyBatis…）都打开了 DEBUG**。实测后果：gateway 启动后日志每 8 秒涨 16 行，
+        全是 Nacos 的 gRPC 心跳（c.a.n.s.i.g.n.s.i.g.n.Netty），把真正的业务日志淹没了。
+      需要调试时，**按包名单独开**，不要动 root —— 例如：
+        logging.level.com.macro.mall: debug      # 自己的代码
+        logging.level.org.mybatis: debug         # 只开 MyBatis 的 SQL
+      各服务的级别配置放在自己的 application.yml / application-dev.yml 里。
+    -->
+    <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE_DEBUG"/>
         <appender-ref ref="FILE_ERROR"/>
