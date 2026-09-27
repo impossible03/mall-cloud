@@ -1,207 +1,158 @@
-# mall
+# mall-cloud
 
-<p>
-  <a href="#公众号"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%85%AC%E4%BC%97%E5%8F%B7-macrozheng-blue.svg" alt="公众号"></a>
-  <a href="#公众号"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E4%BA%A4%E6%B5%81-%E5%BE%AE%E4%BF%A1%E7%BE%A4-2BA245.svg" alt="交流"></a>
-  <a href="https://github.com/macrozheng/mall-learning"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%AD%A6%E4%B9%A0%E6%95%99%E7%A8%8B-mall--learning-green.svg" alt="学习教程"></a>
-  <a href="https://github.com/macrozheng/mall-swarm"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/Cloud%E7%89%88%E6%9C%AC-mall--swarm-brightgreen.svg" alt="SpringCloud版本"></a>
-  <a href="https://github.com/macrozheng/mall-admin-web"><img src="https://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%90%8E%E5%8F%B0%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F-mall--admin--web-green.svg" alt="后台管理系统"></a>
-  <a href="https://github.com/macrozheng/mall-app-web"><img src="https://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%89%8D%E5%8F%B0%E5%95%86%E5%9F%8E%E9%A1%B9%E7%9B%AE-mall--app--web-green.svg" alt="前台商城项目"></a>
-  <a href="https://gitee.com/macrozheng/mall"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E7%A0%81%E4%BA%91-%E9%A1%B9%E7%9B%AE%E5%9C%B0%E5%9D%80-orange.svg" alt="码云"></a>
-</p>
+> 电商系统 **mall** 的**微服务化改造**版本：在保留原有业务功能的前提下，把它从
+> 「单体 + Spring Boot 2.7 + JDK 8」改造成「Spring Boot 3 + Spring Cloud 2025 微服务」，
+> 并完成**垂直拆库**与**微服务治理**。
+>
+> 原项目：[macrozheng/mall](https://github.com/macrozheng/mall)（本仓库在其基础上改造）
 
-## 友情提示
+---
 
-> 1. **快速体验项目**：[在线访问地址](https://www.macrozheng.com/admin/index.html) 。
-> 2. **全套学习教程**：[《mall学习教程》](https://www.macrozheng.com) 。
-> 3. **视频教程**：[《mall视频教程》](https://www.macrozheng.com/mall/foreword/mall_video.html) 。
-> 4. **微服务版本**：基于Spring Cloud Alibaba的项目：[mall-swarm](https://github.com/macrozheng/mall-swarm) 。
-> 5. **分支说明**：`master`分支基于Spring Boot 2.7+JDK 8，`dev-v3`分支基于Spring Boot 3.2+JDK 17。
+## 一、改造了什么
 
-## 前言
+| 阶段 | 内容 | 关键产出 |
+| --- | --- | --- |
+| ① 单体升级 | Spring Boot 2.7 → **3.5.14**、javax → jakarta、jjwt 0.9 → 0.12.6、Elasticsearch 7 → 8 | 编译 / 启动 / 下单链路全通过 |
+| ② 服务拆分 | 单体 12 个模块 → **7 个模块**（3 公共 + 4 服务） | 网关统一鉴权 + 前后台 RBAC 隔离 |
+| ③ 垂直拆库 | 单库 `mall` → **`mall_product` + `mall_order`**，跨库 JOIN 改 **Feign 批量调用** | 防超卖并发压测通过 |
+| ④ 微服务治理 | 链路追踪 / 限流熔断降级 / 配置中心动态刷新 | 三件套全部实测生效 |
+| ⑤ 前端对接 | 前台商城（uni-app）+ 后台管理（Vue2）接入网关 | 修复 4 处接口契约漂移 |
 
-`mall`项目致力于打造一个完整的电商系统，采用现阶段主流技术实现。
+---
 
-## 项目文档
+## 二、项目结构
 
-文档地址：[https://www.macrozheng.com](https://www.macrozheng.com)
-
-## 项目介绍
-
-`mall`项目是一套电商系统，包括前台商城系统及后台管理系统，基于SpringBoot+MyBatis实现，采用Docker容器化部署。前台商城系统包含首页门户、商品推荐、商品搜索、商品展示、购物车、订单流程、会员中心、客户服务、帮助中心等模块。后台管理系统包含商品管理、订单管理、会员管理、促销管理、运营管理、内容管理、统计报表、财务管理、权限管理、设置等模块。
-
-### 项目演示
-
-#### 后台管理系统
-
-前端项目`mall-admin-web`地址：https://github.com/macrozheng/mall-admin-web
-
-项目演示地址： [https://www.macrozheng.com/admin/index.html](https://www.macrozheng.com/admin/index.html)  
-
-![后台管理系统功能演示](./document/resource/mall_admin_show.png)
-
-#### 前台商城系统
-
-前端项目`mall-app-web`地址：https://github.com/macrozheng/mall-app-web
-
-项目演示地址（将浏览器切换为手机模式效果更佳）：[https://www.macrozheng.com/app/](https://www.macrozheng.com/app/)
-
-![前台商城系统功能演示](./document/resource/re_mall_app_show.jpg)
-
-### 组织结构
-
-``` lua
-mall
-├── mall-common -- 工具类及通用代码
-├── mall-mbg -- MyBatisGenerator生成的数据库操作代码
-├── mall-security -- SpringSecurity封装公用模块
-├── mall-admin -- 后台商城管理系统接口
-├── mall-search -- 基于Elasticsearch的商品搜索系统
-├── mall-portal -- 前台商城系统接口
-└── mall-demo -- 框架搭建时的测试代码
+```lua
+mall-cloud
+├── mall-common-core   -- 通用（无 web 依赖）：结果封装 / 异常 / Redis / JWT（WebFlux 网关也能依赖）
+├── mall-common-web    -- 通用（Servlet 栈）：Web 日志切面 / 请求工具 / 全局异常处理
+├── mall-mbg           -- MyBatis Generator 生成的实体与 Mapper
+├── mall-gateway       -- ① 网关（8080）：路由 + JWT 验签 + RBAC 动态鉴权 + 跨域 + 网关限流
+├── mall-product       -- ② 商品服务（8081）：商品 / 品牌 / 分类 / 促销 / 首页聚合 / 文件上传
+├── mall-order         -- ③ 订单服务（8082）：订单 / 购物车 / 库存 / 会员 / 支付 / MQ / RBAC 数据维护
+├── mall-search        -- ④ 搜索服务（8083）：基于 Elasticsearch 8 + IK 中文分词的检索
+└── document           -- SQL 脚本 / Docker Compose / 接口集合 / 架构图
 ```
 
-### 技术选型
+---
 
-#### 后端技术
+## 三、服务与端口
 
-| 技术                 | 说明                | 官网                                           |
-| -------------------- | ------------------- | ---------------------------------------------- |
-| SpringBoot           | Web应用开发框架      | https://spring.io/projects/spring-boot         |
-| SpringSecurity       | 认证和授权框架      | https://spring.io/projects/spring-security     |
-| MyBatis              | ORM框架             | http://www.mybatis.org/mybatis-3/zh/index.html |
-| MyBatisGenerator     | 数据层代码生成器     | http://www.mybatis.org/generator/index.html    |
-| Elasticsearch        | 搜索引擎            | https://github.com/elastic/elasticsearch       |
-| RabbitMQ             | 消息队列            | https://www.rabbitmq.com/                      |
-| Redis                | 内存数据存储         | https://redis.io/                              |
-| MongoDB              | NoSql数据库         | https://www.mongodb.com                        |
-| LogStash             | 日志收集工具        | https://github.com/elastic/logstash            |
-| Kibana               | 日志可视化查看工具  | https://github.com/elastic/kibana              |
-| Nginx                | 静态资源服务器      | https://www.nginx.com/                         |
-| Docker               | 应用容器引擎        | https://www.docker.com                         |
-| Jenkins              | 自动化部署工具      | https://github.com/jenkinsci/jenkins           |
-| Druid                | 数据库连接池        | https://github.com/alibaba/druid               |
-| OSS                  | 对象存储            | https://github.com/aliyun/aliyun-oss-java-sdk  |
-| MinIO                | 对象存储            | https://github.com/minio/minio                 |
-| JWT                  | JWT登录支持         | https://github.com/jwtk/jjwt                   |
-| Lombok               | Java语言增强库      | https://github.com/rzwitserloot/lombok         |
-| Hutool               | Java工具类库        | https://github.com/looly/hutool                |
-| PageHelper           | MyBatis物理分页插件 | http://git.oschina.net/free/Mybatis_PageHelper |
-| Swagger-UI           | API文档生成工具      | https://github.com/swagger-api/swagger-ui      |
-| Hibernator-Validator | 验证框架            | http://hibernate.org/validator                 |
+| 服务 | 端口 | 职责 | 使用哪个库 |
+| --- | --- | --- | --- |
+| `mall-gateway` | 8080 | 统一入口：路由、鉴权、限流、跨域 | — |
+| `mall-product` | 8081 | 商品域（Pms / Sms / Cms + 首页聚合） | `mall_product` |
+| `mall-order` | 8082 | 订单域（订单 / 购物车 / 库存 / 会员 / 支付） | `mall_order` |
+| `mall-search` | 8083 | Elasticsearch 商品检索 | `mall_product`（只读） |
 
-#### 前端技术
+**调用关系**：前端 → 网关（8080）→ 各服务；`mall-order` → `mall-product` 走 **Feign 内部接口**
+（`/internal/**`，网关不暴露该前缀，外部访问天然 404）。
 
-| 技术       | 说明                  | 官网                                   |
-| ---------- | --------------------- | -------------------------------------- |
-| Vue        | 前端框架              | https://vuejs.org/                     |
-| Vue-router | 路由框架              | https://router.vuejs.org/              |
-| Vuex       | 全局状态管理框架      | https://vuex.vuejs.org/                |
-| Element    | 前端UI框架            | https://element.eleme.io               |
-| Axios      | 前端HTTP框架          | https://github.com/axios/axios         |
-| v-charts   | 基于Echarts的图表框架 | https://v-charts.js.org/               |
-| Js-cookie  | cookie管理工具        | https://github.com/js-cookie/js-cookie |
-| nprogress  | 进度条控件            | https://github.com/rstacruz/nprogress  |
+---
 
-#### 移动端技术
+## 四、版本矩阵
 
-| 技术         | 说明             | 官网                                    |
-| ------------ | ---------------- | --------------------------------------- |
-| Vue          | 核心前端框架     | https://vuejs.org                       |
-| Vuex         | 全局状态管理框架 | https://vuex.vuejs.org                  |
-| uni-app      | 移动端前端框架   | https://uniapp.dcloud.io                |
-| mix-mall     | 电商项目模板     | https://ext.dcloud.net.cn/plugin?id=200 |
-| luch-request | HTTP请求框架     | https://github.com/lei-mu/luch-request  |
+> ★ **这几项必须成套**：Spring Boot / Spring Cloud / Spring Cloud Alibaba / Nacos Server 版本混搭，
+> 最典型的后果是**配置中心静默失效**（不报错、但配置不生效）。
 
-#### 架构图
+| 组件 | 版本 |
+| --- | --- |
+| JDK | 17 |
+| Spring Boot | 3.5.14 |
+| Spring Cloud | 2025.0.2 |
+| Spring Cloud Alibaba | 2025.0.0.0 |
+| Nacos Server | 3.0.3 |
+| Spring Data Elasticsearch / ES Server | 8.x / 8.18.8（必须同为 8.x） |
 
-##### 系统架构图
+---
 
-![系统架构图](./document/resource/re_mall_system_arch.jpg)
+## 五、中间件（本地开发环境）
 
-##### 业务架构图
+`document/docker/docker-compose-dev.yml` 一键起全套（**端口刻意错开**，避免和机器上已有环境冲突）：
 
-![业务架构图](./document/resource/re_mall_business_arch.jpg)
+| 中间件 | 版本 | 端口 | 用途 |
+| --- | --- | --- | --- |
+| MySQL | 5.7 | 3308 | 业务库（`mall_product` / `mall_order`） |
+| Redis | 7.4.11 | 6380 | 缓存 / 库存预扣 / 下单幂等令牌 / RBAC 权限缓存 |
+| Nacos | v3.0.3 | 8848 · 9848 · 8849 | 注册中心 + 配置中心 |
+| RabbitMQ | 3.10.5 | 5673 · 15673 | 订单超时自动取消（延迟队列） |
+| MongoDB | latest | 27018 | 会员收藏 / 浏览记录 / 品牌关注 |
+| MinIO | latest | 9001 · 9002 | 对象存储 |
+| Elasticsearch | 8.18.8 | 9201 | 商品检索（**需另装 IK 中文分词插件**，命令见 compose 注释） |
+| Zipkin | 3 | 9411 | 链路追踪服务端 |
+| Sentinel Dashboard | 1.8.8 | 8858 | 限流 / 熔断控制台 |
 
-#### 模块介绍
+> ★ **Redis 不按服务拆库**：`ums:rbac:*` 是「order 写、gateway 读」的**跨服务共享数据**，
+> 拆库会导致后台接口全部 403；改用「同一个库 + key 前缀逻辑隔离」。
 
-##### 后台管理系统 `mall-admin`
+---
 
-- 商品管理：[功能结构图-商品.jpg](document/resource/mind_product.jpg)
-- 订单管理：[功能结构图-订单.jpg](document/resource/mind_order.jpg)
-- 促销管理：[功能结构图-促销.jpg](document/resource/mind_sale.jpg)
-- 内容管理：[功能结构图-内容.jpg](document/resource/mind_content.jpg)
-- 用户管理：[功能结构图-用户.jpg](document/resource/mind_member.jpg)
+## 六、快速启动
 
-##### 前台商城系统 `mall-portal`
+```powershell
+# 1) 起中间件
+cd document/docker
+docker compose -f docker-compose-dev.yml up -d
 
-[功能结构图-前台.jpg](document/resource/mind_portal.jpg)
+# 2) 构建（★ 改过 POM / 依赖图时务必带 clean —— 增量编译会给出"假绿"）
+cd ../..
+mvn clean install -DskipTests
 
-#### 开发进度
+# 3) 启动服务（建议串行，避免并行启动时 target 互踩）
+mvn -pl mall-gateway spring-boot:run   # 8080
+mvn -pl mall-product spring-boot:run   # 8081
+mvn -pl mall-order   spring-boot:run   # 8082
+mvn -pl mall-search  spring-boot:run   # 8083
+```
 
-![项目开发进度图](./document/resource/re_mall_dev_flow.jpg)
+**接口文档**：直连各服务查看，如 `http://localhost:8081/swagger-ui/index.html`。
 
-## 环境搭建
+---
 
-### 开发工具
+## 七、关键设计（面试常聊的点）
 
-| 工具          | 说明                | 官网                                            |
-| ------------- | ------------------- | ----------------------------------------------- |
-| IDEA          | 开发IDE             | https://www.jetbrains.com/idea/download         |
-| RedisDesktop  | redis客户端连接工具 | https://github.com/qishibo/AnotherRedisDesktopManager  |
-| Robomongo     | mongo客户端连接工具 | https://robomongo.org/download                  |
-| SwitchHosts   | 本地host管理        | https://oldj.github.io/SwitchHosts/             |
-| X-shell       | Linux远程连接工具   | http://www.netsarang.com/download/software.html |
-| Navicat       | 数据库连接工具      | http://www.formysql.com/xiazai.html             |
-| PowerDesigner | 数据库设计工具      | http://powerdesigner.de/                        |
-| Axure         | 原型设计工具        | https://www.axure.com/                          |
-| MindMaster    | 思维导图设计工具    | http://www.edrawsoft.cn/mindmaster              |
-| ScreenToGif   | gif录制工具         | https://www.screentogif.com/                    |
-| ProcessOn     | 流程图绘制工具      | https://www.processon.com/                      |
-| PicPick       | 图片处理工具        | https://picpick.app/zh/                         |
-| Snipaste      | 屏幕截图工具        | https://www.snipaste.com/                       |
-| Postman       | API接口调试工具      | https://www.postman.com/                        |
-| Typora        | Markdown编辑器      | https://typora.io/                              |
+1. **鉴权上移到网关**：各业务服务内**不再有 Spring Security**；网关验签后通过
+   `X-User-Name` / `X-User-Type` 头把身份传给下游。
+2. **前后台 RBAC 隔离**：后台接口走动态资源表（`ums_resource`），前台会员走
+   **正向允许清单**（`member-allowed-urls`）——「将来新增的后台接口」默认对会员拒绝，
+   避免负面清单「漏登记一项就漏一个洞」。
+3. **网关白名单必须精确到接口**：粗通配会连后台管理接口一起放行（`/product/list` / `/brand/delete/**` 都被放行过）。
+4. **垂直拆库按「事务边界 / 写操作归属」切**，不是按表名前缀；跨库 JOIN 改成**按批量设计的
+   Feign 接口** + 应用层组装（防 N+1）。
+5. **内部接口约定**：`/internal/**` 不进网关路由 → 外部天然 404；返回裸实体、不包 `CommonResult`。
+6. **下单幂等**：进入确认页时后端下发 `orderToken`，提交订单回传校验（Redis `setIfAbsent` 抢锁）。
+7. **库存防超卖**：Redis 预扣 + Lua 脚本 + 失败统一回补（已做并发压测验证）。
+8. **可观测性**：Micrometer Tracing + Zipkin 打通 `gateway → order → product` 全链路，traceId 落日志。
+9. **限流熔断**：网关按**路由**限流（Sentinel），阈值放在 Nacos，可**不重启动态调整**；
+   Feign 调用配了 fallback 降级（读返回空集合 / 写抛异常）。
 
-### 开发环境
+---
 
-| 工具          | 版本号 | 下载                                                         |
-| ------------- | ------ | ------------------------------------------------------------ |
-| JDK           | 1.8    | https://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html |
-| MySQL         | 5.7    | https://www.mysql.com/                                       |
-| Redis         | 7.0    | https://redis.io/download                                    |
-| MongoDB       | 5.0    | https://www.mongodb.com/download-center                      |
-| RabbitMQ      | 3.10.5 | http://www.rabbitmq.com/download.html                        |
-| Nginx         | 1.22   | http://nginx.org/en/download.html                            |
-| Elasticsearch | 7.17.3 | https://www.elastic.co/downloads/elasticsearch               |
-| Logstash      | 7.17.3 | https://www.elastic.co/cn/downloads/logstash                 |
-| Kibana        | 7.17.3 | https://www.elastic.co/cn/downloads/kibana                   |
+## 八、前端工程
 
-### 搭建步骤
+前端**不在本仓库**（各自独立仓库，位于 `mall-cloud` 同级目录）：
 
-> Windows环境部署
+| 工程 | 技术 | 端口 | 启动方式 |
+| --- | --- | --- | --- |
+| `mall-admin-web` | Vue2 + Element UI | 8090 | `npm install && npm run dev` |
+| `mall-app-web` | uni-app（HBuilderX 工程，无 `package.json`） | 8060 | HBuilderX → 运行到浏览器（H5） |
 
-- Windows环境搭建请参考：[mall项目后端开发环境搭建](https://www.macrozheng.com/mall/start/mall_deploy_windows.html);
-- 注意：如果只启动`mall-admin`模块，仅需安装MySQL、Redis即可;
-- 克隆`mall-admin-web`项目，并导入到IDEA中完成编译：[前端项目地址](https://github.com/macrozheng/mall-admin-web);
-- `mall-admin-web`项目的安装及部署请参考：[mall项目前端发环境搭建](https://www.macrozheng.com/mall/start/mall_deploy_web.html) 。
+> 两者都通过网关 `http://localhost:8080` 访问后端，鉴权头为 `Authorization: Bearer <token>`。
 
-> Docker环境部署
+---
 
-- 使用虚拟机安装CentOS7.6请参考：[虚拟机安装及使用Linux，看这一篇就够了](https://www.macrozheng.com/mall/deploy/linux_install.html);
-- 本项目Docker镜像构建请参考：[使用Maven插件为SpringBoot应用构建Docker镜像](https://www.macrozheng.com/project/maven_docker_fabric8.html);
-- 本项目在Docker容器下的部署请参考：[mall在Linux环境下的部署（基于Docker容器）](https://www.macrozheng.com/mall/deploy/mall_deploy_docker.html);
-- 本项目使用Docker Compose请参考： [mall在Linux环境下的部署（基于Docker Compose）](https://www.macrozheng.com/mall/deploy/mall_deploy_docker_compose.html);
-- 本项目在Linux下的自动化部署请参考：[mall在Linux环境下的自动化部署（基于Jenkins）](https://www.macrozheng.com/mall/deploy/mall_deploy_jenkins.html);
+## 九、项目文档
 
-## 公众号
+改造过程与踩坑记录都在 `笔记/`（未纳入版本控制）：
 
-加微信群交流，关注公众号「**macrozheng**」，回复「**加群**」即可。
+- **改造方案**：`笔记/mall学习笔记/微服务拆分/微服务拆分改造方案.md`
+- **实施日志**：`笔记/mall学习笔记/微服务拆分/微服务拆分实施日志.md`
+  —— 每步做了什么、为什么这么做、踩了什么坑、怎么验证的，含 36 条教训与完整待办清单。
 
-![公众号图片](./document/resource/qrcode_for_macrozheng_258.jpg)
+---
 
-## 许可证
+## 许可证与致谢
 
-[Apache License 2.0](https://github.com/macrozheng/mall/blob/master/LICENSE)
+本项目基于 [macrozheng/mall](https://github.com/macrozheng/mall) 改造，遵循原项目的 [Apache License 2.0](LICENSE)。
 
 Copyright (c) 2018-2026 macrozheng
