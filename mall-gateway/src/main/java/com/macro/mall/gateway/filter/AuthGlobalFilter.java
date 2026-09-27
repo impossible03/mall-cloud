@@ -31,19 +31,23 @@ import java.nio.charset.StandardCharsets;
 /**
  * 统一鉴权过滤器（网关的核心职责之一）。
  *
- * <p>三个职责：
+ * <p>
+ * 三个职责：
  * <ol>
- *   <li>白名单放行</li>
- *   <li>校验 Token（签名 + 过期时间）—— 用 mall-common-core 的 {@link JwtUtil}</li>
- *   <li>校验通过后，把用户信息塞进请求头透传给下游</li>
+ * <li>白名单放行</li>
+ * <li>校验 Token（签名 + 过期时间）—— 用 mall-common-core 的 {@link JwtUtil}</li>
+ * <li>校验通过后，把用户信息塞进请求头透传给下游</li>
  * </ol>
  *
- * <p>⚠️ 信任边界：{@code X-User-Name} 这类透传头**没有防伪能力** —— 谁能直连
+ * <p>
+ * ⚠️ 信任边界：{@code X-User-Name} 这类透传头**没有防伪能力** —— 谁能直连
  * mall-product:8081 / mall-order:8082，谁就能伪造任意身份绕过网关。
  * 所以生产环境必须做到「后端端口不对外暴露」（K8s 用 ClusterIP、Docker 不映射后端端口）。
  * 这里用 {@code set} 而不是 {@code add}，只是防止客户端伪造同名头。
  *
- * <p>⚠️ 原 mall-security 的鉴权是 Servlet 栈（Spring Security 过滤器链 + AccessDecisionManager），
+ * <p>
+ * ⚠️ 原 mall-security 的鉴权是 Servlet 栈（Spring Security 过滤器链 +
+ * AccessDecisionManager），
  * 网关是 WebFlux 栈，**不能复用** —— 所以这里手写 GlobalFilter，
  * 同时只做「认证」；「鉴权（动态 RBAC 权限）」留到后面单独加（网关读 Redis 的那套）。
  */
@@ -54,6 +58,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     /** 透传给下游的用户信息头 */
     public static final String HEADER_USER_NAME = "X-User-Name";
+    /** ★ 用户类型（admin / member）—— 合并服务后前后台共用密钥，靠它区分身份 */
+    public static final String HEADER_USER_TYPE = "X-User-Type";
 
     private final IgnoreUrlsConfig ignoreUrlsConfig;
     private final JwtProperties jwtProperties;
@@ -62,8 +68,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     private final PathMatcher pathMatcher = new AntPathMatcher();
 
     public AuthGlobalFilter(IgnoreUrlsConfig ignoreUrlsConfig,
-                            JwtProperties jwtProperties,
-                            ObjectMapper objectMapper) {
+            JwtProperties jwtProperties,
+            ObjectMapper objectMapper) {
         this.ignoreUrlsConfig = ignoreUrlsConfig;
         this.jwtProperties = jwtProperties;
         this.objectMapper = objectMapper;
@@ -81,8 +87,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
 
         // ② 白名单放行（Ant 风格匹配，与单体 secure.ignored.urls 的写法一致）
-        //    注：白名单路径**不会**注入 X-User-Name。如果将来有「可选登录」场景
-        //        （比如商品详情页判断「我有没有收藏过」），这里要改成「带 token 就解析注入、不带也放行」。
+        // 注：白名单路径**不会**注入 X-User-Name。如果将来有「可选登录」场景
+        // （比如商品详情页判断「我有没有收藏过」），这里要改成「带 token 就解析注入、不带也放行」。
         for (String pattern : ignoreUrlsConfig.getUrls()) {
             if (pathMatcher.match(pattern, path)) {
                 return chain.filter(exchange);
@@ -105,9 +111,19 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
         // ⑤ 校验通过：把用户信息放进请求头透传给下游（★ set 覆盖，防客户端伪造）
         String username = claims.getSubject();
-        log.debug("[auth] 放行 user={} path={}", username, path);
+        String userType = claims.get(JwtUtil.CLAIM_KEY_USER_TYPE, String.class);
+        log.debug("[auth] 放行 user={} type={} path={}", username, userType, path);
         ServerHttpRequest newRequest = request.mutate()
-                .headers(headers -> headers.set(HEADER_USER_NAME, username))
+                .headers(headers -> {
+                    headers.set(HEADER_USER_NAME, username);
+                    // ★ 透传用户类型：RbacGlobalFilter 与下游服务都靠它区分前后台
+                    if (userType != null) {
+                        headers.set(HEADER_USER_TYPE, userType);
+                    } else {
+                        // 兼容改造前签发的旧 token（没有 userType）—— 移除伪造的头
+                        headers.remove(HEADER_USER_TYPE);
+                    }
+                })
                 .build();
         return chain.filter(exchange.mutate().request(newRequest).build());
     }

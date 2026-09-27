@@ -2,6 +2,7 @@ package com.macro.mall.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.component.RbacDataPublisher;
 import com.macro.mall.model.UmsResource;
 import com.macro.mall.service.UmsResourceService;
 import io.swagger.annotations.Api;
@@ -25,16 +26,19 @@ public class UmsResourceController {
 
     @Autowired
     private UmsResourceService resourceService;
-    // ★ 已移除 DynamicSecurityMetadataSource：那是 mall-security 的「内存版 URL→权限」表，
-    //   微服务里权限校验在网关（读 Redis），本服务只负责维护 RBAC 数据本身。
-    //   ⚠️ 待办：等网关的 RBAC 校验落地后，这里（资源增删改）需要失效网关侧的权限缓存。
+    // ★ 替代单体的 DynamicSecurityMetadataSource.clearDataSource()：
+    // 微服务里网关**只读 Redis** 做鉴权，所以资源变更后必须把新数据重新发布到 Redis
+    @Autowired
+    private RbacDataPublisher rbacDataPublisher;
 
     @ApiOperation("添加后台资源")
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     @ResponseBody
     public CommonResult create(@RequestBody UmsResource umsResource) {
         int count = resourceService.create(umsResource);
-        // ★ 单体此处会 clearDataSource()（清 mall-security 的内存权限表）；微服务里权限校验在网关，暂无需动作
+        // ★ 替代单体的 clearDataSource()：资源表变了 → 重新发布资源表 + 全量重建用户权限
+        rbacDataPublisher.refreshResourceMap();
+        rbacDataPublisher.refreshAllUserPerms();
         if (count > 0) {
             return CommonResult.success(count);
         } else {
@@ -46,9 +50,11 @@ public class UmsResourceController {
     @RequestMapping(value = "/update/{id}", method = RequestMethod.POST)
     @ResponseBody
     public CommonResult update(@PathVariable Long id,
-                               @RequestBody UmsResource umsResource) {
+            @RequestBody UmsResource umsResource) {
         int count = resourceService.update(id, umsResource);
-        // ★ 单体此处会 clearDataSource()（清 mall-security 的内存权限表）；微服务里权限校验在网关，暂无需动作
+        // ★ 替代单体的 clearDataSource()：资源表变了 → 重新发布资源表 + 全量重建用户权限
+        rbacDataPublisher.refreshResourceMap();
+        rbacDataPublisher.refreshAllUserPerms();
         if (count > 0) {
             return CommonResult.success(count);
         } else {
@@ -69,7 +75,9 @@ public class UmsResourceController {
     @ResponseBody
     public CommonResult delete(@PathVariable Long id) {
         int count = resourceService.delete(id);
-        // ★ 单体此处会 clearDataSource()（清 mall-security 的内存权限表）；微服务里权限校验在网关，暂无需动作
+        // ★ 替代单体的 clearDataSource()：资源表变了 → 重新发布资源表 + 全量重建用户权限
+        rbacDataPublisher.refreshResourceMap();
+        rbacDataPublisher.refreshAllUserPerms();
         if (count > 0) {
             return CommonResult.success(count);
         } else {
@@ -81,11 +89,11 @@ public class UmsResourceController {
     @RequestMapping(value = "/list", method = RequestMethod.GET)
     @ResponseBody
     public CommonResult<CommonPage<UmsResource>> list(@RequestParam(required = false) Long categoryId,
-                                                      @RequestParam(required = false) String nameKeyword,
-                                                      @RequestParam(required = false) String urlKeyword,
-                                                      @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                      @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
-        List<UmsResource> resourceList = resourceService.list(categoryId,nameKeyword, urlKeyword, pageSize, pageNum);
+            @RequestParam(required = false) String nameKeyword,
+            @RequestParam(required = false) String urlKeyword,
+            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
+            @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+        List<UmsResource> resourceList = resourceService.list(categoryId, nameKeyword, urlKeyword, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(resourceList));
     }
 

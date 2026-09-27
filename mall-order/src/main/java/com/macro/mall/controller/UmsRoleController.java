@@ -2,6 +2,7 @@ package com.macro.mall.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.component.RbacDataPublisher;
 import com.macro.mall.model.*;
 import com.macro.mall.service.UmsRoleService;
 import io.swagger.annotations.Api;
@@ -24,6 +25,9 @@ import java.util.List;
 public class UmsRoleController {
     @Autowired
     private UmsRoleService roleService;
+    /** 角色-资源关系会改变该角色下**所有**用户的权限 → 变更后要重建网关侧权限数据 */
+    @Autowired
+    private RbacDataPublisher rbacDataPublisher;
 
     @ApiOperation("添加角色")
     @RequestMapping(value = "/create", method = RequestMethod.POST)
@@ -70,8 +74,8 @@ public class UmsRoleController {
     @RequestMapping(value = "/list", method = RequestMethod.GET)
     @ResponseBody
     public CommonResult<CommonPage<UmsRole>> list(@RequestParam(value = "keyword", required = false) String keyword,
-                                                  @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                  @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
+            @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
         List<UmsRole> roleList = roleService.list(keyword, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(roleList));
     }
@@ -118,6 +122,8 @@ public class UmsRoleController {
     @ResponseBody
     public CommonResult allocResource(@RequestParam Long roleId, @RequestParam List<Long> resourceIds) {
         int count = roleService.allocResource(roleId, resourceIds);
+        // ★ 该角色下所有用户的权限都变了 → 全量重建（管理员数量少，成本可接受）
+        rbacDataPublisher.refreshAllUserPerms();
         return CommonResult.success(count);
     }
 

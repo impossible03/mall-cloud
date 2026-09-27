@@ -95,3 +95,67 @@ secure:
       - /minio/upload/**
       # 注：原 mall-admin 白名单里的 /admin/info 故意「不放行」——
       #     网关模式下它必须带 token，网关才能注入用户信息头；第 4 步迁 mall-order 时再确认前端行为。
+
+  # 前后台隔离：以下路径只有后台管理员（token 里 userType=admin）能访问
+  #   ★ 单体靠 mall-admin / mall-portal 两套不同密钥天然隔离；合并成 mall-order 后
+  #     两边共用一套密钥 → 必须显式判断，否则会员 token 也能打后台接口
+  rbac:
+    # ① 黑名单：前台会员访问这些路径 → 403（"一眼就是后台"的路径族）
+    admin-only-urls:
+      - /admin/**
+      - /role/**
+      - /menu/**
+      - /resource/**
+      - /resourceCategory/**
+      - /memberLevel/**
+
+    # ② 白名单（★ 正向允许清单）：前台会员**只能**访问下列路径，其余一律 403
+    #    为什么用正向清单：负面清单漏一项就漏一个洞；正向清单让「将来新增的后台接口」
+    #    自动对会员拒绝（默认安全）。代价是漏登记一个前台接口会挡住会员正常调用。
+    #    清单来源：mall-order / mall-product 的 portal 包 Controller 实扫结果。
+    member-allowed-urls:
+      # —— 会员中心 / 登录（/member/** 不含后台接口：本服务里 /member 只有 portal 的
+      #    address / readHistory / productCollection / attention / coupon 五组）——
+      - /sso/**
+      - /member/address/**
+      - /member/readHistory/**
+      - /member/productCollection/**
+      - /member/attention/**
+      - /member/coupon/**
+      # —— 购物车 ——
+      - /cart/**
+      # —— 下单链路（★ 必须逐个列出：若写 /order/**，会员就能调 /order/list 后台订单列表）——
+      - /order/generateConfirmOrder
+      - /order/generateOrder
+      - /order/paySuccess
+      - /order/cancelTimeOutOrder
+      - /order/cancelOrder
+      - /order/cancelUserOrder
+      - /order/confirmReceiveOrder
+      - /order/deleteOrder
+      - /order/myList
+      - /order/detail/*
+      # 注：/order/preloadStock 是「运营调用」的库存预热接口，故意不给前台会员
+      # —— 需要它时请用后台管理员 token
+      # —— 退货申请：前台只能 create，后台的 list/update/delete 不给 ——
+      - /returnApply/create
+      # —— 支付（支付回调本就在白名单里；列出便于日后调整白名单时不出错）——
+      - /alipay/**
+      # —— 商品浏览（★ 逐个列出：/product/list、/product/create 属后台，不能放）——
+      - /product/search
+      - /product/categoryTreeList
+      - /product/detail/*
+      - /brand/recommendList
+      - /brand/detail/*
+      - /brand/productList
+      # —— 首页聚合（★ 不能写 /home/**：/home/advertise/**、/home/brand/**、
+      #    /home/newProduct/**、/home/recommendProduct/**、/home/recommendSubject/**
+      #    都是后台管理接口）——
+      - /home/content
+      - /home/recommendProductList
+      - /home/productCateList/*
+      - /home/subjectList
+      - /home/hotProductList
+      - /home/newProductList
+      # —— ES 搜索（预留）——
+      - /search/**

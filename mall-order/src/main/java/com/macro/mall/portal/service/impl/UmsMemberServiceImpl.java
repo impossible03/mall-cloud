@@ -136,7 +136,7 @@ public class UmsMemberServiceImpl implements UmsMemberService {
     @Override
     public UmsMember getCurrentMember() {
         // ★ 微服务版：不再读 SecurityContext（线程绑定的安全上下文），
-        //   改为读网关验签后注入的 X-User-Name 请求头；异步任务则用 UserContext.setUserName 显式传递
+        // 改为读网关验签后注入的 X-User-Name 请求头；异步任务则用 UserContext.setUserName 显式传递
         String username = UserContext.getUserName();
         if (StrUtil.isEmpty(username)) {
             Asserts.fail("未登录");
@@ -146,7 +146,7 @@ public class UmsMemberServiceImpl implements UmsMemberService {
 
     @Override
     public void updateIntegration(Long id, Integer integration) {
-        UmsMember record=new UmsMember();
+        UmsMember record = new UmsMember();
         record.setId(id);
         record.setIntegration(integration);
         memberMapper.updateByPrimaryKeySelective(record);
@@ -165,7 +165,8 @@ public class UmsMemberServiceImpl implements UmsMemberService {
         if (!passwordEncoder.matches(password, member.getPassword())) {
             Asserts.fail("密码不正确");
         }
-        return jwtUtil.generateToken(username);
+        // ★ 带上 userType=member：与后台 token 区分（两边共用密钥，靠 claim 区分身份）
+        return jwtUtil.generateToken(username, JwtUtil.USER_TYPE_MEMBER);
     }
 
     @Override
@@ -177,10 +178,15 @@ public class UmsMemberServiceImpl implements UmsMemberService {
             token = token.substring(prefix.length());
         }
         Claims claims = jwtUtil.parse(token);
-        return claims == null ? null : jwtUtil.generateToken(claims.getSubject());
+        if (claims == null) {
+            return null;
+        }
+        // ★ 刷新时保留 userType
+        return jwtUtil.generateToken(claims.getSubject(),
+                claims.get(JwtUtil.CLAIM_KEY_USER_TYPE, String.class));
     }
 
-    //对输入的验证码进行校验
+    // 对输入的验证码进行校验
     private boolean verifyAuthCode(String authCode, String telephone) {
         if (StrUtil.isEmpty(authCode)) {
             return false;

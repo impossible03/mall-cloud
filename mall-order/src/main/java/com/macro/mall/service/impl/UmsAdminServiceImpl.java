@@ -8,6 +8,7 @@ import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.common.util.JwtUtil;
 import com.macro.mall.common.service.CacheTemplate;
 import com.macro.mall.common.util.RequestUtil;
+import com.macro.mall.component.RbacDataPublisher;
 import com.macro.mall.dao.UmsAdminRoleRelationDao;
 import com.macro.mall.dto.UmsAdminParam;
 import com.macro.mall.dto.UpdateAdminPasswordParam;
@@ -48,6 +49,9 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     private JwtProperties jwtProperties;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    /** 登录时刷新该用户在 Redis 里的权限集合（供网关鉴权） */
+    @Autowired
+    private RbacDataPublisher rbacDataPublisher;
     @Autowired
     private UmsAdminMapper adminMapper;
     @Autowired
@@ -98,7 +102,7 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     @Override
     public String login(String username, String password) {
         // ★ 微服务版登录：不再走 Spring Security 的 AuthenticationManager / SecurityContextHolder
-        //   （鉴权已上移到网关），改成「查库 + BCrypt 校验 + 共用 JwtUtil 签发」三步
+        // （鉴权已上移到网关），改成「查库 + BCrypt 校验 + 共用 JwtUtil 签发」三步
         UmsAdmin admin = getAdminByUsername(username);
         if (admin == null) {
             Asserts.fail("用户名或密码错误");
@@ -110,8 +114,11 @@ public class UmsAdminServiceImpl implements UmsAdminService {
             Asserts.fail("帐号已被禁用");
         }
         // 签发 token（格式与单体一致：sub=用户名），由网关验签后注入 X-User-Name
-        String token = jwtUtil.generateToken(username);
+        // ★ 带上 userType：合并成一个服务后前后台共用密钥，必须靠它区分身份
+        String token = jwtUtil.generateToken(username, JwtUtil.USER_TYPE_ADMIN);
         insertLoginLog(username);
+        // ★ 顺手刷新该用户在 Redis 的权限集合：新用户、或刚改过角色/资源 → 登录即生效
+        rbacDataPublisher.refreshUserPerm(username);
         return token;
     }
 
@@ -147,14 +154,19 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     @Override
     public String refreshToken(String oldToken) {
         // ★ 微服务版：只验「签名 + 未过期」，通过就重新签发一个
-        //   （单体里还有「30 分钟内刚刷新过则原样返回」的细节，这里从简）
+        // （单体里还有「30 分钟内刚刷新过则原样返回」的细节，这里从简）
         String token = oldToken;
         String prefix = jwtProperties.getTokenHead();
         if (token != null && token.startsWith(prefix)) {
             token = token.substring(prefix.length());
         }
         Claims claims = jwtUtil.parse(token);
-        return claims == null ? null : jwtUtil.generateToken(claims.getSubject());
+        if (claims == null) {
+            return null;
+        }
+        // ★ 刷新时必须带上 userType，否则刷新后网关认不出这是后台 token
+        return jwtUtil.generateToken(claims.getSubject(),
+                claims.get(JwtUtil.CLAIM_KEY_USER_TYPE, String.class));
     }
 
     @Override
@@ -265,7 +277,7 @@ public class UmsAdminServiceImpl implements UmsAdminService {
     }
 
     // ★ 已删除 loadUserByUsername(...)：那是给 Spring Security 的 UserDetailsService 用的。
-    //   微服务里鉴权在网关（读 Redis 权限数据），登录也不再需要装配 UserDetails（见 login()）。
+    // 微服务里鉴权在网关（读 Redis 权限数据），登录也不再需要装配 UserDetails（见 login()）。
 
     @Override
     public UmsAdminCacheService getCacheService() {

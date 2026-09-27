@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.common.util.UserContext;
+import com.macro.mall.component.RbacDataPublisher;
 import com.macro.mall.dto.UmsAdminLoginParam;
 import com.macro.mall.dto.UmsAdminParam;
 import com.macro.mall.dto.UpdateAdminPasswordParam;
@@ -43,6 +44,9 @@ public class UmsAdminController {
     private UmsAdminService adminService;
     @Autowired
     private UmsRoleService roleService;
+    /** 用户-角色关系变了 → 该用户的权限集合要重建 */
+    @Autowired
+    private RbacDataPublisher rbacDataPublisher;
 
     @ApiOperation(value = "用户注册")
     @RequestMapping(value = "/register", method = RequestMethod.POST)
@@ -89,7 +93,7 @@ public class UmsAdminController {
     @ResponseBody
     public CommonResult getAdminInfo() {
         // ★ 微服务版：不再用 Principal（Spring Security 从安全上下文解析，已随鉴权上移网关而失效），
-        //   改为读网关验签后注入的 X-User-Name 请求头
+        // 改为读网关验签后注入的 X-User-Name 请求头
         String username = UserContext.getUserName();
         if (username == null) {
             return CommonResult.unauthorized(null);
@@ -198,6 +202,8 @@ public class UmsAdminController {
     public CommonResult updateRole(@RequestParam("adminId") Long adminId,
             @RequestParam("roleIds") List<Long> roleIds) {
         int count = adminService.updateRole(adminId, roleIds);
+        // ★ 该用户的角色变了 → 重建他的权限集合（单体是靠 ums:resourceList:{adminId} 缓存失效实现的）
+        rbacDataPublisher.refreshUserPerm(adminId);
         if (count >= 0) {
             return CommonResult.success(count);
         }
