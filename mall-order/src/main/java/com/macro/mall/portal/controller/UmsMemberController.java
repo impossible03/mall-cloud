@@ -72,9 +72,15 @@ public class UmsMemberController {
             return CommonResult.unauthorized(null);
         }
         UmsMember member = memberService.getCurrentMember();
+        // ★ 空值保护：/sso/** 对「后台管理员 token」也是放行的，此时 username 是管理员而非会员，
+        //   getByUsername 查不到 → 返回 null。若不做保护，下面的 copyProperties 会抛
+        //   IllegalArgumentException（500）。这里降级成 401。
+        if (member == null) {
+            return CommonResult.unauthorized(null);
+        }
         // ★ 脱敏：不能直接 member.setPassword(null) —— getCurrentMember() 返回的是 Redis 缓存里的
-        // 同一个对象，改它会把缓存中的密码一起抹掉，之后登录的 BCrypt 校验必然失败。
-        // 所以复制一份再置空（顺带避免 password 哈希外泄给前端）。
+        //   同一个对象，改它会把缓存中的密码一起抹掉，之后登录的 BCrypt 校验必然失败。
+        //   所以复制一份再置空（顺带避免 password 哈希外泄给前端）。
         UmsMember safeMember = new UmsMember();
         BeanUtils.copyProperties(member, safeMember);
         safeMember.setPassword(null);
