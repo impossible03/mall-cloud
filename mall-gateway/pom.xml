@@ -63,6 +63,32 @@
                它基于 Reactive 的 GlobalFilter 实现，并且「资源」的粒度和业务服务不同 ——
                业务服务的资源是「URL / 接口方法」，网关的资源是**路由 id**
                （因为限流应该发生在转发之前，此时还不知道会打到哪个实例上）。 -->
+        <!-- ★★ 绑定 spring.cloud.sentinel.* 的 starter —— 规则持久化（Nacos 数据源）的前提。
+             ⚠️ 为什么必须加（本轮排查的核心结论）：
+                网关此前只引了下面的 spring-cloud-alibaba-sentinel-gateway（网关适配器），
+                它只负责「Reactive 过滤器 + 429 响应体」，**不解析** spring.cloud.sentinel.transport / datasource。
+                于是产生了三个看似无关、实则同一根因的症状：
+                  1) transport.port 配的是 8722，实际却在默认 8719 上监听（配置没被读取）；
+                  2) spring.cloud.sentinel.datasource 无人解析 → 数据源从未创建 → 规则永不生效；
+                  3) Dashboard 连不上（地址同样在 spring.cloud.sentinel.transport 下）。
+                诊断手法：**配了 8722 却在 8719 上监听** ⇒ 就是这个 starter 缺失。
+             ⚠️ exclusions 的必要性：本服务是 WebFlux(Reactive) 栈，
+                绝不能把 Servlet 那套（spring-boot-starter-web / spring-webmvc）带进来 ——
+                两套栈共存会导致启动失败（见笔记里的项目硬约束）。 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-web</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework</groupId>
+                    <artifactId>spring-webmvc</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-alibaba-sentinel-gateway</artifactId>
@@ -79,6 +105,13 @@
             <groupId>com.alibaba.csp</groupId>
             <artifactId>sentinel-datasource-extension</artifactId>
         </dependency>
+        <!-- ★ 规则持久化：把限流规则挂到 Nacos 数据源（rule-type=gw-flow 即网关流控规则）。
+             没有它，spring.cloud.sentinel.datasource.* 里的 nacos 配置无法生效。
+             版本由 SCA BOM 统一管理 -->
+        <dependency>
+            <groupId>com.alibaba.csp</groupId>
+            <artifactId>sentinel-datasource-nacos</artifactId>
+        </dependency>
         <!-- ★ Sentinel 的「通信模块」：客户端靠它监听一个端口（本服务配的 8722），
              Dashboard 反过来连这个端口拉取/推送规则。
              ⚠️ 为什么网关要单独加：业务服务用的 spring-cloud-starter-alibaba-sentinel
@@ -90,6 +123,8 @@
             <groupId>com.alibaba.csp</groupId>
             <artifactId>sentinel-transport-simple-http</artifactId>
         </dependency>
+        <!-- 注：上面加了 spring-cloud-starter-alibaba-sentinel 之后，它已自带 transport，
+             这一条其实变为冗余。保留它是为了显式表达「网关需要通信模块」这个意图。 -->
         <!-- 公共模块（★ 只能用 core，它不含 spring-boot-starter-web）：
              CommonResult（401 响应体）+ JwtUtil（验签） -->
         <dependency>

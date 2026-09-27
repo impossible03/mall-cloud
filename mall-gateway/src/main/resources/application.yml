@@ -27,17 +27,27 @@ spring:
         # ★ 第三个端口（原因见 mall-product 的 yml 注释）
         port: 8722
       eager: true
-      # ★ 被限流时的响应体（SCA 内置实现，能正确写出 body）
-      #   ⚠️ 为什么不用 Java 代码 setBlockHandler：实测返回 ServerResponse.body(对象) 时，
-      #      HTTP 429 状态码正确、但 body 是空的（Sentinel 内部的 ServerResponse.Context
-      #      未注册 JSON 编码器，对象静默丢失）。用这个 yml 配置最省事也更可靠。
-      #   响应体与业务接口同构（CommonResult），前端可用同一套逻辑处理。
-      scg:
-        fallback:
-          mode: response
-          response-status: 429
-          content-type: application/json
-          response-body: '{"code":429,"message":"请求过于频繁，请稍后重试"}'
+      # ★★ 规则持久化：从 Nacos 数据源读取网关流控规则（代替原先的「代码兜底」方案）
+      #    · rule-type = gw-flow  → 规则类型是 GatewayFlowRule（资源 = 路由 id，不是 URL）
+      #    · 支持自动刷新：改 Nacos 上的这份配置，规则**不重启即时生效**
+      #    · 重启也不丢：规则本来就存在 Nacos 里
+      #    ⚠️ 数据源与「代码里 loadRules」都是全量覆盖语义，两者会互相打架 ——
+      #       所以本次把原来的 SentinelGatewayConfig 删掉了，规则唯一来源就是下面这份 Nacos 配置。
+      datasource:
+        gw-flow:
+          nacos:
+            server-addr: localhost:8848
+            data-id: mall-gateway-sentinel-gw-flow.json
+            group-id: DEFAULT_GROUP
+            data-type: json
+            rule-type: gw-flow
+      # ★ 被限流时的 429 响应体 —— 已迁移到 Nacos 配置 `mall-gateway.yaml`（见上面 spring.config.import）。
+      #   本地不再重复配置，避免两个来源不一致（Nacos 优先级更高，但"两份都写"本身就是隐患）。
+      #
+      #   两个踩过的点：
+      #   1) SCA 内置的 scg.fallback 能正确写出响应体；用 Java 代码 setBlockHandler 时，
+      #      ServerResponse.body(对象) 会因缺少 JSON 编码器而**静默丢空**（只有状态码没有 body）；
+      #   2) 该配置所在的 Nacos 文件**不能是纯注释** —— 会被当成空文档，启动报 does not exist。
     gateway:
       # ★ SC 2025 起配置前缀变了：spring.cloud.gateway.server.webflux（不再是 spring.cloud.gateway）
       server:
@@ -230,14 +240,7 @@ secure:
       #     importAll / create / delete 是运营接口，search / recommend 前台当前也不用
       #     （前台搜索走 /product/search 数据库检索）。
 
-  # Sentinel 网关流控阈值（由 SentinelGatewayConfig 读取后 load 成 GatewayFlowRule）
-  #   ★ 这里是「兜底规则」：启动时加载一份，保证任何情况下都有一道底线；
-  #     Dashboard 推送的规则优先级更高，但**默认只存内存，重启会回退到这里**。
-  #   ⚠️ 下面两个值是**开发环境刻意调小的**（方便压测触发，几十个并发就能看到 429）；
-  #     生产环境应按实际压测容量设定，并把规则持久化到 Nacos（见笔记 6-B 待办）。
-  sentinel:
-    gateway:
-      # mall-product 路由：每秒最多 20 个请求
-      product-qps: 20
-      # mall-order 路由：每秒最多 10 个请求（涉及下单扣库存，给得更紧）
-      order-qps: 10
+  # Sentinel 网关流控阈值 —— ★ 已迁移到 Nacos 数据源（见上面 spring.cloud.sentinel.datasource）
+  #   原先的「代码兜底」方案（SentinelGatewayConfig 读 Environment + EnvironmentChangeEvent 刷新）
+  #   已删除：它和 Nacos 数据源都是**全量 loadRules**，共存会互相覆盖。
+  #   现在规则的唯一来源 = Nacos 配置 `mall-gateway-sentinel-gw-flow.json`（rule-type: gw-flow）。
