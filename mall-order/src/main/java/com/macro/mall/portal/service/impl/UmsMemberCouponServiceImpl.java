@@ -10,6 +10,8 @@ import com.macro.mall.model.SmsCouponProductCategoryRelation;
 import com.macro.mall.model.SmsCouponProductRelation;
 import com.macro.mall.model.UmsMember;
 import com.macro.mall.order.feign.CouponInternalClient;
+import com.macro.mall.order.outbox.OutboxService;
+import com.macro.mall.portal.component.CouponDeductHandler;
 import com.macro.mall.portal.domain.CartPromotionItem;
 import com.macro.mall.portal.domain.SmsCouponHistoryDetail;
 import com.macro.mall.portal.service.UmsMemberCouponService;
@@ -31,12 +33,13 @@ import java.util.stream.Collectors;
  * 会员优惠券管理Service实现类
  * Created by macro on 2018/8/29.
  *
- * <p>★ 拆库边界（这个类是拆库改造最典型的例子，值得对照单体版本看）：
+ * <p>
+ * ★ 拆库边界（这个类是拆库改造最典型的例子，值得对照单体版本看）：
  * <ul>
- *   <li>**领券记录** {@code sms_coupon_history} 在本服务（订单库）——
- *       因为「下单核销券」必须和订单处于同一个本地事务。</li>
- *   <li>**券模板** {@code sms_coupon} 及商品/分类关联表在商品库 ——
- *       它们属于营销配置，后台管理端在商品服务。</li>
+ * <li>**领券记录** {@code sms_coupon_history} 在本服务（订单库）——
+ * 因为「下单核销券」必须和订单处于同一个本地事务。</li>
+ * <li>**券模板** {@code sms_coupon} 及商品/分类关联表在商品库 ——
+ * 它们属于营销配置，后台管理端在商品服务。</li>
  * </ul>
  * 结果：「我的优惠券」这类查询变成「本地查记录 + Feign 查模板 + Java 组装」；
  * 原来一条 LEFT JOIN 能解决的事，现在要三次批量 Feign + 内存拼装。
@@ -55,6 +58,13 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
      */
     @Autowired
     private CouponInternalClient couponInternalClient;
+    /**
+     * ★ 本地消息表（Outbox）：解决「领券记录在本地订单库、券模板数量在商品库」的跨服务一致性。
+     */
+    @Autowired
+    private OutboxService outboxService;
+    @Autowired
+    private CouponDeductHandler couponDeductHandler;
 
     @Override
     @Transactional
@@ -92,13 +102,18 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
         couponHistory.setUseStatus(0);
         couponHistoryMapper.insert(couponHistory);
         // 修改优惠券表的数量、领取数量。
-        // ★ 拆库后这一步变成跨服务写：本方法上的 @Transactional 只能管本地库，
-        //   所以采用「先本地写记录 → 再远程原子扣减 → 远程失败就抛异常回滚本地」的最小补偿写法：
-        //   商品库那条 UPDATE 自带 `WHERE count > 0`，返回 0 说明券已被抢完，
-        //   此时抛异常让本地领券记录一起回滚，避免「领到券但券没减量」的超发。
-        if (couponInternalClient.decreaseCount(couponId) == 0) {
-            Asserts.fail("优惠券已经领完了");
-        }
+        // ★ 拆库后「券数量扣减」在商品库，本方法上的 @Transactional 管不到它 ——
+        // 改为 Outbox：把「扣减」登记成一条待投递消息，与领券记录处于**同一个本地事务**（同生共死），
+        // 事务提交后异步投递；投递失败由 OutboxRetryTask 定时重试，
+        // 重复投递由商品服务的 requestId 幂等去重。
+        // ⚠️ 代价：不再同步失败 —— 并发抢到最后一张券时，用户会「先领到、随后被回滚」
+        // （见 CouponDeductHandler.compensate）。上面 `coupon.getCount() <= 0` 的读校验
+        // 已挡掉绝大多数「券确实已领完」的情况，剩下的只有并发窗口。
+        Long messageId = outboxService.prepare(
+                CouponDeductHandler.TOPIC,
+                couponId + ":" + currentMember.getId(),
+                couponDeductHandler.toJson(couponId, couponHistory.getId()));
+        outboxService.dispatchAfterCommit(messageId);
     }
 
     /**
@@ -160,11 +175,13 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
                 // 1 -> 指定分类
                 // 计算指定分类商品的总价
                 List<Long> productCategoryIds = new ArrayList<>();
-                for (SmsCouponProductCategoryRelation categoryRelation : couponHistoryDetail.getCategoryRelationList()) {
+                for (SmsCouponProductCategoryRelation categoryRelation : couponHistoryDetail
+                        .getCategoryRelationList()) {
                     productCategoryIds.add(categoryRelation.getProductCategoryId());
                 }
                 BigDecimal totalAmount = calcTotalAmountByproductCategoryId(cartItemList, productCategoryIds);
-                if (now.before(endTime) && totalAmount.floatValue() > 0 && totalAmount.subtract(minPoint).floatValue() >= 0) {
+                if (now.before(endTime) && totalAmount.floatValue() > 0
+                        && totalAmount.subtract(minPoint).floatValue() >= 0) {
                     enableList.add(couponHistoryDetail);
                 } else {
                     disableList.add(couponHistoryDetail);
@@ -177,7 +194,8 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
                     productIds.add(productRelation.getProductId());
                 }
                 BigDecimal totalAmount = calcTotalAmountByProductId(cartItemList, productIds);
-                if (now.before(endTime) && totalAmount.floatValue() > 0 && totalAmount.subtract(minPoint).floatValue() >= 0) {
+                if (now.before(endTime) && totalAmount.floatValue() > 0
+                        && totalAmount.subtract(minPoint).floatValue() >= 0) {
                     enableList.add(couponHistoryDetail);
                 } else {
                     disableList.add(couponHistoryDetail);
@@ -238,7 +256,8 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
      * 组装「未使用的领券记录 + 券模板 + 券的商品/分类范围」，替代单体里的
      * {@code SmsCouponHistoryDao.getDetailList}（那条 SQL 跨了两个库，拆库后无法执行）。
      *
-     * <p>性能考虑：三个远程查询都按 couponIds **批量**取，再在内存里分组，
+     * <p>
+     * 性能考虑：三个远程查询都按 couponIds **批量**取，再在内存里分组，
      * 避免每条记录各调一次 Feign（N+1）。
      */
     private List<SmsCouponHistoryDetail> listUnusedDetail(Long memberId) {
@@ -294,7 +313,8 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
         return total;
     }
 
-    private BigDecimal calcTotalAmountByproductCategoryId(List<CartPromotionItem> cartItemList, List<Long> productCategoryIds) {
+    private BigDecimal calcTotalAmountByproductCategoryId(List<CartPromotionItem> cartItemList,
+            List<Long> productCategoryIds) {
         BigDecimal total = new BigDecimal("0");
         for (CartPromotionItem item : cartItemList) {
             if (productCategoryIds.contains(item.getProductCategoryId())) {

@@ -1,6 +1,7 @@
 package com.macro.mall.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.macro.mall.dao.CouponReceiveLogDao;
 import com.macro.mall.dao.SmsCouponReceiveDao;
 import com.macro.mall.mapper.PmsProductMapper;
 import com.macro.mall.mapper.SmsCouponMapper;
@@ -15,6 +16,7 @@ import com.macro.mall.model.SmsCouponProductRelation;
 import com.macro.mall.model.SmsCouponProductRelationExample;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,6 +56,8 @@ public class CouponInternalController {
     private SmsCouponProductCategoryRelationMapper couponProductCategoryRelationMapper;
     @Autowired
     private SmsCouponReceiveDao couponReceiveDao;
+    @Autowired
+    private CouponReceiveLogDao couponReceiveLogDao;
     @Autowired
     private PmsProductMapper productMapper;
 
@@ -97,11 +101,25 @@ public class CouponInternalController {
     }
 
     /**
-     * 领券时原子扣减券数量；返回 0 表示券已领完（调用方据此回滚本地事务）
+     * 领券时原子扣减券数量；返回 0 表示券已领完（调用方据此回滚本地领券记录）。
+     *
+     * <p>
+     * ★ **消费端幂等**：{@code requestId} 是上游 Outbox 的消息 ID。Outbox 只保证
+     * 「至少一次投递」，重复投递就靠这里去重 —— 先抢占幂等键，抢不到说明已处理过，
+     * 直接返回上次的结果，**绝不重复扣减**。抢占与扣减在同一个本地事务里，
+     * 所以不会出现「记了幂等键却没扣减」的中间态。
      */
     @PostMapping("/decreaseCount")
-    public Integer decreaseCount(@RequestParam("couponId") Long couponId) {
-        return couponReceiveDao.decreaseCount(couponId);
+    @Transactional(rollbackFor = Exception.class)
+    public Integer decreaseCount(@RequestParam("couponId") Long couponId,
+            @RequestParam("requestId") String requestId) {
+        if (couponReceiveLogDao.tryInsert(requestId, couponId) == 0) {
+            Integer previous = couponReceiveLogDao.selectResult(requestId);
+            return previous != null ? previous : 0;
+        }
+        int result = couponReceiveDao.decreaseCount(couponId);
+        couponReceiveLogDao.updateResult(requestId, result);
+        return result;
     }
 
     /**

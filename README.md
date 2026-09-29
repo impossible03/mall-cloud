@@ -10,13 +10,13 @@
 
 ## 一、改造了什么
 
-| 阶段 | 内容 | 关键产出 |
-| --- | --- | --- |
-| ① 单体升级 | Spring Boot 2.7 → **3.5.14**、javax → jakarta、jjwt 0.9 → 0.12.6、Elasticsearch 7 → 8 | 编译 / 启动 / 下单链路全通过 |
-| ② 服务拆分 | 单体 12 个模块 → **7 个模块**（3 公共 + 4 服务） | 网关统一鉴权 + 前后台 RBAC 隔离 |
-| ③ 垂直拆库 | 单库 `mall` → **`mall_product` + `mall_order`**，跨库 JOIN 改 **Feign 批量调用** | 防超卖并发压测通过 |
-| ④ 微服务治理 | 链路追踪 / 限流熔断降级 / 配置中心动态刷新 | 三件套全部实测生效 |
-| ⑤ 前端对接 | 前台商城（uni-app）+ 后台管理（Vue2）接入网关 | 修复 4 处接口契约漂移 |
+| 阶段         | 内容                                                                                  | 关键产出                        |
+| ------------ | ------------------------------------------------------------------------------------- | ------------------------------- |
+| ① 单体升级   | Spring Boot 2.7 → **3.5.14**、javax → jakarta、jjwt 0.9 → 0.12.6、Elasticsearch 7 → 8 | 编译 / 启动 / 下单链路全通过    |
+| ② 服务拆分   | 单体 12 个模块 → **7 个模块**（3 公共 + 4 服务）                                      | 网关统一鉴权 + 前后台 RBAC 隔离 |
+| ③ 垂直拆库   | 单库 `mall` → **`mall_product` + `mall_order`**，跨库 JOIN 改 **Feign 批量调用**      | 防超卖并发压测通过              |
+| ④ 微服务治理 | 链路追踪 / 限流熔断降级 / 配置中心动态刷新                                            | 三件套全部实测生效              |
+| ⑤ 前端对接   | 前台商城（uni-app）+ 后台管理（Vue2）接入网关                                         | 修复 4 处接口契约漂移           |
 
 ---
 
@@ -38,12 +38,12 @@ mall-cloud
 
 ## 三、服务与端口
 
-| 服务 | 端口 | 职责 | 使用哪个库 |
-| --- | --- | --- | --- |
-| `mall-gateway` | 8080 | 统一入口：路由、鉴权、限流、跨域 | — |
-| `mall-product` | 8081 | 商品域（Pms / Sms / Cms + 首页聚合） | `mall_product` |
-| `mall-order` | 8082 | 订单域（订单 / 购物车 / 库存 / 会员 / 支付） | `mall_order` |
-| `mall-search` | 8083 | Elasticsearch 商品检索 | `mall_product`（只读） |
+| 服务           | 端口 | 职责                                         | 使用哪个库             |
+| -------------- | ---- | -------------------------------------------- | ---------------------- |
+| `mall-gateway` | 8080 | 统一入口：路由、鉴权、限流、跨域             | —                      |
+| `mall-product` | 8081 | 商品域（Pms / Sms / Cms + 首页聚合）         | `mall_product`         |
+| `mall-order`   | 8082 | 订单域（订单 / 购物车 / 库存 / 会员 / 支付） | `mall_order`           |
+| `mall-search`  | 8083 | Elasticsearch 商品检索                       | `mall_product`（只读） |
 
 **调用关系**：前端 → 网关（8080）→ 各服务；`mall-order` → `mall-product` 走 **Feign 内部接口**
 （`/internal/**`，网关不暴露该前缀，外部访问天然 404）。
@@ -55,13 +55,13 @@ mall-cloud
 > ★ **这几项必须成套**：Spring Boot / Spring Cloud / Spring Cloud Alibaba / Nacos Server 版本混搭，
 > 最典型的后果是**配置中心静默失效**（不报错、但配置不生效）。
 
-| 组件 | 版本 |
-| --- | --- |
-| JDK | 17 |
-| Spring Boot | 3.5.14 |
-| Spring Cloud | 2025.0.2 |
-| Spring Cloud Alibaba | 2025.0.0.0 |
-| Nacos Server | 3.0.3 |
+| 组件                                  | 版本                         |
+| ------------------------------------- | ---------------------------- |
+| JDK                                   | 17                           |
+| Spring Boot                           | 3.5.14                       |
+| Spring Cloud                          | 2025.0.2                     |
+| Spring Cloud Alibaba                  | 2025.0.0.0                   |
+| Nacos Server                          | 3.0.3                        |
 | Spring Data Elasticsearch / ES Server | 8.x / 8.18.8（必须同为 8.x） |
 
 ---
@@ -70,17 +70,17 @@ mall-cloud
 
 `document/docker/docker-compose-dev.yml` 一键起全套（**端口刻意错开**，避免和机器上已有环境冲突）：
 
-| 中间件 | 版本 | 端口 | 用途 |
-| --- | --- | --- | --- |
-| MySQL | 5.7 | 3308 | 业务库（`mall_product` / `mall_order`） |
-| Redis | 7.4.11 | 6380 | 缓存 / 库存预扣 / 下单幂等令牌 / RBAC 权限缓存 |
-| Nacos | v3.0.3 | 8848 · 9848 · 8849 | 注册中心 + 配置中心 |
-| RabbitMQ | 3.10.5 | 5673 · 15673 | 订单超时自动取消（延迟队列） |
-| MongoDB | latest | 27018 | 会员收藏 / 浏览记录 / 品牌关注 |
-| MinIO | latest | 9001 · 9002 | 对象存储 |
-| Elasticsearch | 8.18.8 | 9201 | 商品检索（**需另装 IK 中文分词插件**，命令见 compose 注释） |
-| Zipkin | 3 | 9411 | 链路追踪服务端 |
-| Sentinel Dashboard | 1.8.8 | 8858 | 限流 / 熔断控制台 |
+| 中间件             | 版本   | 端口               | 用途                                                        |
+| ------------------ | ------ | ------------------ | ----------------------------------------------------------- |
+| MySQL              | 5.7    | 3308               | 业务库（`mall_product` / `mall_order`）                     |
+| Redis              | 7.4.11 | 6380               | 缓存 / 库存预扣 / 下单幂等令牌 / RBAC 权限缓存              |
+| Nacos              | v3.0.3 | 8848 · 9848 · 8849 | 注册中心 + 配置中心                                         |
+| RabbitMQ           | 3.10.5 | 5673 · 15673       | 订单超时自动取消（延迟队列）                                |
+| MongoDB            | latest | 27018              | 会员收藏 / 浏览记录 / 品牌关注                              |
+| MinIO              | latest | 9001 · 9002        | 对象存储                                                    |
+| Elasticsearch      | 8.18.8 | 9201               | 商品检索（**需另装 IK 中文分词插件**，命令见 compose 注释） |
+| Zipkin             | 3      | 9411               | 链路追踪服务端                                              |
+| Sentinel Dashboard | 1.8.8  | 8858               | 限流 / 熔断控制台                                           |
 
 > ★ **Redis 不按服务拆库**：`ums:rbac:*` 是「order 写、gateway 读」的**跨服务共享数据**，
 > 拆库会导致后台接口全部 403；改用「同一个库 + key 前缀逻辑隔离」。
@@ -125,6 +125,9 @@ mvn -pl mall-search  spring-boot:run   # 8083
 8. **可观测性**：Micrometer Tracing + Zipkin 打通 `gateway → order → product` 全链路，traceId 落日志。
 9. **限流熔断**：网关按**路由**限流（Sentinel），阈值放在 Nacos，可**不重启动态调整**；
    Feign 调用配了 fallback 降级（读返回空集合 / 写抛异常）。
+10. **跨服务数据一致性**：拆库后真正的「跨服务写」只有两处（领券 / 保存商品）。低频的领券走
+    **本地消息表（Outbox）**：消息与业务数据同事务落库 → 提交后异步投递 → 定时任务兜底重试，
+    消费端按 `request_id` 幂等去重；**只有业务明确失败（券已领完）才补偿，技术失败一律重试**。
 
 ---
 
@@ -132,10 +135,10 @@ mvn -pl mall-search  spring-boot:run   # 8083
 
 前端**不在本仓库**（各自独立仓库，位于 `mall-cloud` 同级目录）：
 
-| 工程 | 技术 | 端口 | 启动方式 |
-| --- | --- | --- | --- |
-| `mall-admin-web` | Vue2 + Element UI | 8090 | `npm install && npm run dev` |
-| `mall-app-web` | uni-app（HBuilderX 工程，无 `package.json`） | 8060 | HBuilderX → 运行到浏览器（H5） |
+| 工程             | 技术                                         | 端口 | 启动方式                       |
+| ---------------- | -------------------------------------------- | ---- | ------------------------------ |
+| `mall-admin-web` | Vue2 + Element UI                            | 8090 | `npm install && npm run dev`   |
+| `mall-app-web`   | uni-app（HBuilderX 工程，无 `package.json`） | 8060 | HBuilderX → 运行到浏览器（H5） |
 
 > 两者都通过网关 `http://localhost:8080` 访问后端，鉴权头为 `Authorization: Bearer <token>`。
 
@@ -147,7 +150,7 @@ mvn -pl mall-search  spring-boot:run   # 8083
 
 - **改造方案**：`笔记/mall学习笔记/微服务拆分/微服务拆分改造方案.md`
 - **实施日志**：`笔记/mall学习笔记/微服务拆分/微服务拆分实施日志.md`
-  —— 每步做了什么、为什么这么做、踩了什么坑、怎么验证的，含 36 条教训与完整待办清单。
+  —— 每步做了什么、为什么这么做、踩了什么坑、怎么验证的，含 38 条教训与完整待办清单。
 
 ---
 
