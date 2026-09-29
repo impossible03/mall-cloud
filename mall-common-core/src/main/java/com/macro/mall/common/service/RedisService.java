@@ -1,6 +1,5 @@
 package com.macro.mall.common.service;
 
-import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 
 import java.util.List;

@@ -23,23 +23,25 @@ public class SpringDocConfig implements WebMvcConfigurer {
 
     @Bean
     public OpenAPI mallPortalOpenAPI() {
-        return new OpenAPI()
-                .info(new Info().title("mall前台系统")
-                        .description("mall前台相关接口文档")
-                        .version("v1.0.0")
-                        .license(new License().name("Apache 2.0")
-                                .url("https://github.com/macrozheng/mall")))
-                .externalDocs(new ExternalDocumentation()
-                        .description("SpringBoot实战电商项目mall全套文档")
-                        .url("http://www.macrozheng.com"))
-                .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
-                .components(new Components()
-                        .addSecuritySchemes(SECURITY_SCHEME_NAME,
-                                new SecurityScheme()
-                                        .name(SECURITY_SCHEME_NAME)
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")));
+            return new OpenAPI()
+                            .info(new Info().title("mall前台系统")
+                                            .description("mall前台相关接口文档")
+                                            .version("v1.0.0")
+                                            .license(new License()
+                                                            .name("Apache 2.0")
+                                                            .url("https://github.com/macrozheng/mall")))
+                            .externalDocs(new ExternalDocumentation()
+                                            .description("SpringBoot实战电商项目mall全套文档")
+                                            .url("http://www.macrozheng.com"))
+                            .addSecurityItem(new SecurityRequirement()
+                                            .addList(SECURITY_SCHEME_NAME))
+                            .components(new Components()
+                                            .addSecuritySchemes(SECURITY_SCHEME_NAME,
+                                                            new SecurityScheme()
+                                                                            .name(SECURITY_SCHEME_NAME)
+                                                                            .type(SecurityScheme.Type.HTTP)
+                                                                            .scheme("bearer")
+                                                                            .bearerFormat("JWT")));
     }
 
     @Override
