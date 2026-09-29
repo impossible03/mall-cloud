@@ -25,6 +25,18 @@
             <groupId>com.github.pagehelper</groupId>
             <artifactId>pagehelper-spring-boot-starter</artifactId>
         </dependency>
+        <!-- ★ 显式声明 MyBatis 整合包（原先只是「靠 pagehelper-spring-boot-starter 传递带进来」）。
+             本模块真正用到它：@MapperScan 由它引入、mapper 接口靠它注册成 Bean、
+             mybatis.mapper-locations 也是它的配置前缀。
+             ⚠️ 本项目已被同类问题咬过两次：
+                · mall-search 依赖 mall-common 的传递依赖 → 删掉空壳后编译失败
+                · mall-common 的 RequestUtil 靠旧 jar 兜着 → 运行时 ClassNotFound
+             凡自己真正用到的依赖一律显式声明，避免上游一变就**静默断掉**。
+             不写 <version>：父 POM 的 dependencyManagement 已锁死为 3.0.4。 -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>druid-spring-boot-3-starter</artifactId>
