@@ -1,13 +1,10 @@
 package com.macro.mall.gateway.filter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.common.api.ResultCode;
-import com.macro.mall.common.constant.RbacCacheKeys;
-import com.macro.mall.common.util.JwtUtil;
-import com.macro.mall.gateway.config.IgnoreUrlsConfig;
-import com.macro.mall.gateway.config.RbacProperties;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -24,12 +21,17 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.PathMatcher;
 import org.springframework.web.server.ServerWebExchange;
-import reactor.core.publisher.Mono;
 
-import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.common.api.ResultCode;
+import com.macro.mall.common.constant.RbacCacheKeys;
+import com.macro.mall.common.util.JwtUtil;
+import com.macro.mall.gateway.config.IgnoreUrlsConfig;
+import com.macro.mall.gateway.config.RbacProperties;
+
+import reactor.core.publisher.Mono;
 
 /**
  * 动态 RBAC 鉴权过滤器 —— 单体 {@code DynamicSecurityFilter} 的 WebFlux 版。
@@ -65,7 +67,8 @@ import java.util.Set;
  * ③ 不是 admin（前台会员）：
  *      memberAllowedUrls 命中          → 放行（★ 正向允许清单）
  *      否则                            → 403
- * ④ admin → 全局资源表匹配 path → needed
+ * ④ admin → 【fail-safe】资源表未发布？ → 403（见 RbacCacheKeys.RESOURCE_MAP_PUBLISHED）
+ *           → 全局资源表匹配 path → needed
  *      needed 为空                     → 放行（未配置资源即放行，★ 与单体语义一致）
  * ⑤ needed ∩ 该 admin 的权限 ≠ ∅       → 放行
  * ⑥ 否则                              → 403
@@ -162,7 +165,20 @@ public class RbacGlobalFilter implements GlobalFilter, Ordered {
         }
 
         try {
-            // ④ 全局资源表：找出访问该 path 需要哪些权限
+            // ④ ★ fail-safe 前置检查：先确认「资源表发布端工作正常」。
+            // 为什么必须单独判：Redis 的 entries() 对**不存在的 key** 返回空 Map 而不报错，
+            // 于是无法区分「发布过，但确实没有资源需要校验」（合法，应放行）
+            // 与「发布端从未成功发布」（故障，不能放行）—— 现在这两者都会走到
+            // 「needed 为空 → 放行」，等于鉴权在数据缺失时反而更宽松（fail-open）。
+            // 所以改判「发布标记」：缺标记 = 发布端故障 → 拒绝 + 告警。
+            // ⚠️ 只防「从未发布」；「发布过但数据陈旧」不在本检查范围内（见实施日志待办 43）。
+            if (!Boolean.TRUE.equals(stringRedisTemplate.hasKey(RbacCacheKeys.RESOURCE_MAP_PUBLISHED))) {
+                log.error("[rbac] 资源表尚未发布（标记 {} 不存在）——mall-order 的 RbacDataPublisher "
+                        + "可能预热失败，拒绝访问 path={}", RbacCacheKeys.RESOURCE_MAP_PUBLISHED, path);
+                return forbidden(exchange, "鉴权数据未就绪，请稍后重试");
+            }
+
+            // ⑤ 全局资源表：找出访问该 path 需要哪些权限
             Map<Object, Object> resourceMap = stringRedisTemplate.opsForHash().entries(RbacCacheKeys.RESOURCE_MAP);
             Set<String> needed = new HashSet<>();
             for (Map.Entry<Object, Object> entry : resourceMap.entrySet()) {
