@@ -1,4 +1,6 @@
-USE mall;
+-- ★ 拆库后这些表都在 mall_order 库（原来在 mall 库）。
+--   mall 库还留着拆库前的旧副本，**不要动它**，它不参与运行。
+USE mall_order;
 -- ① 软删 test 会员所有购物车
 UPDATE oms_cart_item SET delete_status = 1 WHERE member_id = 1;
 -- ② 清掉 sku99 历史订单明细
