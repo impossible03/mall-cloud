@@ -191,7 +191,7 @@ public class RbacGlobalFilter implements GlobalFilter, Ordered {
                 return chain.filter(exchange);
             }
 
-            // ⑤ 该用户（管理员）拥有的权限，与 needed 求交集
+            // ⑥ 该用户（管理员）拥有的权限，与 needed 求交集
             Set<String> owned = stringRedisTemplate.opsForSet()
                     .members(RbacCacheKeys.userPermKey(username));
             if (owned != null) {
