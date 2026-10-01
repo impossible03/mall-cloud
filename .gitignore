@@ -45,3 +45,7 @@ logs/
 
 # ===== 个人笔记（面试备考资料，不提交） =====
 笔记/
+
+# ===== JMeter 压测（只提交测试计划 .jmx，csv 都是生成物） =====
+document/jmeter/cartids.csv
+document/jmeter/summary.csv
