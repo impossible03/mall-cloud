@@ -503,6 +503,9 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         }
     }
 
+    /**
+     * 构建订单结果
+     */
     private Map<String, Object> buildResult(OmsOrder order, List<OmsOrderItem> items) {
         Map<String, Object> result = new HashMap<>();
         result.put("order", order);
