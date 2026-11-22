@@ -15,7 +15,7 @@
           mall-security            → 鉴权上移网关；mall-order 自带 RedisCacheAspect / CacheException / SpringUtil
           mall-common（空壳聚合）   → mall-mbg 源码从未引用它的类，直接去掉依赖
           mall-demo                → 早已移出 reactor，一并清理目录
-      当前 = 3 个公共模块（core/web/mbg）+ 4 个服务（gateway/product/order/search）
+      当前 = 3 个公共模块（core/web/mbg）+ 5 个服务（gateway/product/order/search/ai）
     -->
     <modules>
         <module>mall-common-core</module>
@@ -26,6 +26,8 @@
         <module>mall-product</module>
         <module>mall-order</module>
         <module>mall-search</module>
+        <!-- AI 应用服务：跨订单/商品/搜索的编排层，独立部署 -->
+        <module>mall-ai</module>
     </modules>
 
     <parent>

@@ -1,0 +1,46 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: mall-ai
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      database: 0
+      timeout: 300ms
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        # 本机多网卡，不指定 ip 可能注册成虚拟网卡地址，导致网关转发失败
+        ip: 127.0.0.1
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# 第一版先用 mock 跑通链路；接真实模型时设置：
+# AI_MOCK=false
+# AI_API_KEY=sk-xxx
+# AI_BASE_URL=https://api.deepseek.com
+# AI_MODEL=deepseek-flash
+ai:
+  prompt:
+    # 对应 resources/prompts/after-sales-system.txt
+    version: v1
+  llm:
+    base-url: ${AI_BASE_URL:https://api.deepseek.com}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:deepseek-flash}
+    mock: ${AI_MOCK:true}
+    temperature: 0.2
+    max-tokens: 800
+    # DeepSeek flash 默认开启思考模式；客服问答先关闭，降低延迟和成本
+    thinking-enabled: ${AI_THINKING_ENABLED:false}

@@ -76,6 +76,14 @@ spring:
               uri: lb://mall-search
               predicates:
                 - Path=/esProduct/**
+            # ── AI 服务（mall-ai）──
+            - id: mall-ai
+              uri: lb://mall-ai
+              predicates:
+                - Path=/ai/**
+              metadata:
+                response-timeout: 300000   # 5 分钟，单位毫秒
+                connect-timeout: 3000      # 3 秒
   data:
     redis:
       # ★ 网关**真的在读写 Redis**：RbacGlobalFilter 读 ums:rbac:resourceMap（Hash）
@@ -186,6 +194,7 @@ secure:
       - /resource/**
       - /resourceCategory/**
       - /memberLevel/**
+      - /ai/admin/**
 
     # ② 白名单（★ 正向允许清单）：前台会员**只能**访问下列路径，其余一律 403
     #    为什么用正向清单：负面清单漏一项就漏一个洞；正向清单让「将来新增的后台接口」
@@ -239,6 +248,8 @@ secure:
       #     ES 检索现由 mall-search 提供（/esProduct/**），且刻意**不放进会员清单**：
       #     importAll / create / delete 是运营接口，search / recommend 前台当前也不用
       #     （前台搜索走 /product/search 数据库检索）。
+      # —— AI 服务（mall-ai）——
+      - /ai/chat/**
 
   # Sentinel 网关流控阈值 —— ★ 已迁移到 Nacos 数据源（见上面 spring.cloud.sentinel.datasource）
   #   原先的「代码兜底」方案（SentinelGatewayConfig 读 Environment + EnvironmentChangeEvent 刷新）

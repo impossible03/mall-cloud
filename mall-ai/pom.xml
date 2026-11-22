@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.macro.mall</groupId>
+        <artifactId>mall</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>mall-ai</artifactId>
+    <name>mall-ai</name>
+    <description>AI 应用服务：对话、RAG、工具调用（跨订单/商品/搜索的编排层）</description>
+
+    <dependencies>
+        <!-- Web/Servlet 栈：CommonResult、全局异常处理、UserContext、springdoc -->
+        <dependency>
+            <groupId>com.macro.mall</groupId>
+            <artifactId>mall-common-web</artifactId>
+        </dependency>
+
+        <!-- 注册到 Nacos，供网关 lb://mall-ai 转发 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- 后续调用 mall-order / mall-product / mall-search 的内部接口 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- 本模块 DTO 校验（common-core 已传递，显式声明便于直接使用） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+          第二阶段接大模型时再引入 Spring AI 1.1.x（与 Spring Boot 3.5.x 对齐）：
+          spring-ai-bom + spring-ai-starter-model-openai。
+          第一版先用 RestClient 跑通 /ai/chat，避免启动时强依赖 API Key。
+        -->
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.macro.mall.ai.AiApplication</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
