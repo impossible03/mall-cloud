@@ -3,6 +3,10 @@ package com.macro.mall.ai.chat;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.macro.mall.ai.config.AiProperties;
+import com.macro.mall.ai.memory.ConversationMessage;
+import com.macro.mall.ai.memory.ConversationService;
+import com.macro.mall.ai.rag.RagContext;
+import com.macro.mall.ai.rag.RagService;
 import com.macro.mall.common.exception.ApiException;
 import com.macro.mall.common.util.UserContext;
 import org.slf4j.Logger;
@@ -20,6 +24,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
@@ -42,34 +47,49 @@ public class ChatStreamService {
     private final ExecutorService streamExecutor;
     private final AiProperties properties;
     private final LlmRequestBuilder requestBuilder;
+    private final ConversationService conversationService;
+    private final RagService ragService;
     private final ObjectMapper objectMapper;
 
     public ChatStreamService(HttpClient httpClient,
                              @Qualifier("llmStreamExecutor") ExecutorService streamExecutor,
                              AiProperties properties,
                              LlmRequestBuilder requestBuilder,
+                             ConversationService conversationService,
+                             RagService ragService,
                              ObjectMapper objectMapper) {
         this.httpClient = httpClient;
         this.streamExecutor = streamExecutor;
         this.properties = properties;
         this.requestBuilder = requestBuilder;
+        this.conversationService = conversationService;
+        this.ragService = ragService;
         this.objectMapper = objectMapper;
     }
 
-    public SseEmitter stream(String message) {
+    public SseEmitter stream(ChatRequest request) {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
         String user = UserContext.getUserName();
+        String conversationId = conversationService.normalizeId(request.conversationId());
+        List<ConversationMessage> history = conversationService.load(user, conversationId);
+        String message = request.message();
+        RagContext rag = ragService.retrieve(message, history);
         boolean mock = properties.isMock() || !StringUtils.hasText(properties.getApiKey());
+        log.info("AI stream request, user={}, conversationId={}, historySize={}, ragSources={}, messageLength={}",
+                user, conversationId, history.size(), rag.sources().size(), message.length());
 
-        emitter.onCompletion(() -> log.info("AI stream completed, user={}", user));
+        emitter.onCompletion(() -> log.info("AI stream completed, user={}, conversationId={}",
+                user, conversationId));
         emitter.onTimeout(() -> {
-            log.warn("AI stream timeout, user={}", user);
+            log.warn("AI stream timeout, user={}, conversationId={}", user, conversationId);
             emitter.complete();
         });
-        emitter.onError(e -> log.warn("AI stream error, user={}, message={}", user, e.getMessage()));
+        emitter.onError(e -> log.warn("AI stream error, user={}, conversationId={}, message={}",
+                user, conversationId, e.getMessage()));
 
         try {
-            streamExecutor.execute(() -> run(emitter, user, message, mock));
+            streamExecutor.execute(
+                    () -> run(emitter, user, message, conversationId, history, rag, mock));
         } catch (RejectedExecutionException e) {
             log.error("AI stream executor rejected, user={}", user, e);
             emitter.completeWithError(new ApiException("AI 服务繁忙，请稍后重试"));
@@ -77,14 +97,30 @@ public class ChatStreamService {
         return emitter;
     }
 
-    private void run(SseEmitter emitter, String user, String message, boolean mock) {
+    private void run(SseEmitter emitter,
+                     String user,
+                     String message,
+                     String conversationId,
+                     List<ConversationMessage> history,
+                     RagContext rag,
+                     boolean mock) {
         try {
-            send(emitter, "meta", Map.of("mock", mock, "model", properties.getModel()));
+            send(emitter, "meta", Map.of(
+                    "mock", mock,
+                    "model", properties.getModel(),
+                    "conversationId", conversationId,
+                    "sources", rag.sources()));
 
+            StringBuilder answer = new StringBuilder();
             if (mock) {
-                streamMock(emitter, message);
+                streamMock(emitter, message, answer);
             } else {
-                streamModel(emitter, message);
+                streamModel(emitter, message, history, rag.context(), answer);
+            }
+
+            if (answer.length() > 0) {
+                conversationService.append(user, conversationId, "user", message);
+                conversationService.append(user, conversationId, "assistant", answer.toString());
             }
 
             send(emitter, "done", Map.of("finishReason", "stop"));
@@ -93,7 +129,8 @@ public class ChatStreamService {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            log.warn("AI stream failed, user={}, message={}", user, e.getMessage());
+            log.warn("AI stream failed, user={}, conversationId={}, message={}",
+                    user, conversationId, e.getMessage());
             try {
                 send(emitter, "error", Map.of("message", "AI 服务暂时不可用，请稍后重试"));
             } catch (Exception ignored) {
@@ -103,22 +140,27 @@ public class ChatStreamService {
         }
     }
 
-    private void streamMock(SseEmitter emitter, String message) throws Exception {
+    private void streamMock(SseEmitter emitter, String message, StringBuilder answer) throws Exception {
         String text = "【mock】已收到你的问题：" + message
                 + "。配置 AI_MOCK=false 和 AI_API_KEY 后可接真实模型。";
 
         for (int i = 0; i < text.length(); i += 3) {
             if (Thread.currentThread().isInterrupted()) {
-                return;
+                throw new InterruptedException("AI stream interrupted");
             }
             String delta = text.substring(i, Math.min(i + 3, text.length()));
+            answer.append(delta);
             send(emitter, "delta", Map.of("text", delta));
             Thread.sleep(80);
         }
     }
 
-    private void streamModel(SseEmitter emitter, String message) throws Exception {
-        Map<String, Object> body = requestBuilder.build(message, true);
+    private void streamModel(SseEmitter emitter,
+                             String message,
+                             List<ConversationMessage> history,
+                             String ragContext,
+                             StringBuilder answer) throws Exception {
+        Map<String, Object> body = requestBuilder.build(message, history, ragContext, true);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl() + "/chat/completions"))
@@ -156,6 +198,7 @@ public class ChatStreamService {
                 JsonNode root = objectMapper.readTree(data);
                 String delta = root.path("choices").path(0).path("delta").path("content").asText(null);
                 if (StringUtils.hasText(delta)) {
+                    answer.append(delta);
                     send(emitter, "delta", Map.of("text", delta));
                 }
             }

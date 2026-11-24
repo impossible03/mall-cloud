@@ -4,6 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.macro.mall.ai.config.AiProperties;
+import com.macro.mall.ai.memory.ConversationMessage;
+import com.macro.mall.ai.memory.ConversationService;
+import com.macro.mall.ai.rag.RagContext;
+import com.macro.mall.ai.rag.RagService;
 import com.macro.mall.common.exception.ApiException;
 import com.macro.mall.common.util.UserContext;
 import org.slf4j.Logger;
@@ -16,6 +20,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,35 +37,58 @@ public class ChatService {
     private final RestClient llmRestClient;
     private final AiProperties properties;
     private final LlmRequestBuilder requestBuilder;
+    private final ConversationService conversationService;
+    private final RagService ragService;
     private final ObjectMapper objectMapper;
 
     public ChatService(RestClient llmRestClient,
                        AiProperties properties,
                        LlmRequestBuilder requestBuilder,
+                       ConversationService conversationService,
+                       RagService ragService,
                        ObjectMapper objectMapper) {
         this.llmRestClient = llmRestClient;
         this.properties = properties;
         this.requestBuilder = requestBuilder;
+        this.conversationService = conversationService;
+        this.ragService = ragService;
         this.objectMapper = objectMapper;
     }
 
-    public ChatResponse chat(String message) {
+    public ChatResponse chat(ChatRequest request) {
         String user = UserContext.getUserName();
+        String conversationId = conversationService.normalizeId(request.conversationId());
+        List<ConversationMessage> history = conversationService.load(user, conversationId);
+        String message = request.message();
+        RagContext rag = ragService.retrieve(message, history);
+        log.info("AI chat request, user={}, conversationId={}, historySize={}, ragSources={}, messageLength={}",
+                user, conversationId, history.size(), rag.sources().size(), message.length());
 
-        if (properties.isMock() || !StringUtils.hasText(properties.getApiKey())) {
-            log.info("AI chat mock, user={}, messageLength={}", user, message.length());
-            return new ChatResponse(
-                    "【mock】已收到你的问题：" + message
-                            + "。配置 AI_MOCK=false 和 AI_API_KEY 后可接真实模型。",
-                    true);
+        boolean mock = properties.isMock() || !StringUtils.hasText(properties.getApiKey());
+        String answer;
+
+        if (mock) {
+            log.info("AI chat mock, user={}, conversationId={}, messageLength={}",
+                    user, conversationId, message.length());
+            answer = "【mock】已收到你的问题：" + message
+                    + "。配置 AI_MOCK=false 和 AI_API_KEY 后可接真实模型。";
+        } else {
+            String raw = callModel(user, message, history, rag.context());
+            answer = parseAnswer(user, raw);
         }
 
-        String raw = callModel(user, message);
-        return new ChatResponse(parseAnswer(user, raw), false);
+        // 只有回答成功才落历史，避免失败请求污染上下文
+        conversationService.append(user, conversationId, "user", message);
+        conversationService.append(user, conversationId, "assistant", answer);
+
+        return new ChatResponse(answer, mock, conversationId, rag.sources());
     }
 
-    private String callModel(String user, String message) {
-        Map<String, Object> body = requestBuilder.build(message, false);
+    private String callModel(String user,
+                             String message,
+                             List<ConversationMessage> history,
+                             String ragContext) {
+        Map<String, Object> body = requestBuilder.build(message, history, ragContext, false);
 
         try {
             return llmRestClient.post()

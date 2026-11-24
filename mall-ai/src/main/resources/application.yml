@@ -44,3 +44,19 @@ ai:
     max-tokens: 800
     # DeepSeek flash 默认开启思考模式；客服问答先关闭，降低延迟和成本
     thinking-enabled: ${AI_THINKING_ENABLED:false}
+  rag:
+    enabled: ${RAG_ENABLED:true}
+    # 第一版知识库放 classpath，启动时切块并建内存索引
+    knowledge-path: classpath:knowledge/after-sales-faq.md
+    top-k: ${RAG_TOP_K:3}
+    min-score: ${RAG_MIN_SCORE:0.5}
+    max-chunk-chars: 800
+    embedding:
+      # OpenAI 兼容的 embedding 接口；DeepSeek 的聊天 Key 不能用于这里
+      base-url: ${EMBEDDING_BASE_URL:https://api.siliconflow.cn/v1}
+      api-key: ${EMBEDDING_API_KEY:}
+      model: ${EMBEDDING_MODEL:BAAI/bge-m3}
+      # 没有 Key 时先用 mock 跑通链路；真实语义检索必须设为 false
+      mock: ${EMBEDDING_MOCK:true}
+      batch-size: 16
+      dimensions: 1024
