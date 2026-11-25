@@ -5,6 +5,10 @@
 > 并完成**垂直拆库**与**微服务治理**。
 >
 > 原项目：[macrozheng/mall](https://github.com/macrozheng/mall)（本仓库在其基础上改造）
+>
+> 2026-11 新增 **`mall-ai` AI 售后助手**：DeepSeek + BGE-M3 + Redis 的 RAG 问答、多轮会话与用户级历史隔离。
+>
+> 详细设计、接口、评测和启动方式见 **[mall-ai/README.md](mall-ai/README.md)**。
 
 ---
 
@@ -13,10 +17,11 @@
 | 阶段         | 内容                                                                                  | 关键产出                        |
 | ------------ | ------------------------------------------------------------------------------------- | ------------------------------- |
 | ① 单体升级   | Spring Boot 2.7 → **3.5.14**、javax → jakarta、jjwt 0.9 → 0.12.6、Elasticsearch 7 → 8 | 编译 / 启动 / 下单链路全通过    |
-| ② 服务拆分   | 单体 12 个模块 → **7 个模块**（3 公共 + 4 服务）                                      | 网关统一鉴权 + 前后台 RBAC 隔离 |
+| ② 服务拆分   | 单体 12 个模块 → **8 个模块**（3 公共 + 5 服务）                                      | 网关统一鉴权 + 前后台 RBAC 隔离 |
 | ③ 垂直拆库   | 单库 `mall` → **`mall_product` + `mall_order`**，跨库 JOIN 改 **Feign 批量调用**      | 防超卖并发压测通过              |
 | ④ 微服务治理 | 链路追踪 / 限流熔断降级 / 配置中心动态刷新                                            | 三件套全部实测生效              |
 | ⑤ 前端对接   | 前台商城（uni-app）+ 后台管理（Vue2）接入网关                                         | 修复 4 处接口契约漂移           |
+| ⑥ AI 应用    | 新增 `mall-ai`：RAG 售后问答 / 多轮记忆 / 用户隔离 / SSE                              | 16 条回归问题 top1 全中         |
 
 ---
 
@@ -31,6 +36,7 @@ mall-cloud
 ├── mall-product       -- ② 商品服务（8081）：商品 / 品牌 / 分类 / 促销 / 首页聚合 / 文件上传
 ├── mall-order         -- ③ 订单服务（8082）：订单 / 购物车 / 库存 / 会员 / 支付 / MQ / RBAC 数据维护
 ├── mall-search        -- ④ 搜索服务（8083）：基于 Elasticsearch 8 + IK 中文分词的检索
+├── mall-ai            -- ⑤ AI 服务（8084）：RAG 售后问答 / 多轮记忆 / SSE
 └── document           -- SQL 脚本 / Docker Compose / 接口集合 / 架构图
 ```
 
@@ -44,9 +50,10 @@ mall-cloud
 | `mall-product` | 8081 | 商品域（Pms / Sms / Cms + 首页聚合）         | `mall_product`         |
 | `mall-order`   | 8082 | 订单域（订单 / 购物车 / 库存 / 会员 / 支付） | `mall_order`           |
 | `mall-search`  | 8083 | Elasticsearch 商品检索                       | `mall_product`（只读） |
+| `mall-ai`      | 8084 | AI 售后助手：RAG / 多轮记忆 / SSE            | Redis（会话）           |
 
 **调用关系**：前端 → 网关（8080）→ 各服务；`mall-order` → `mall-product` 走 **Feign 内部接口**
-（`/internal/**`，网关不暴露该前缀，外部访问天然 404）。
+（`/internal/**`，网关不暴露该前缀，外部访问天然 404）；`mall-ai` → DeepSeek / BGE-M3 走外网 API。
 
 ---
 
@@ -103,6 +110,7 @@ mvn -pl mall-gateway spring-boot:run   # 8080
 mvn -pl mall-product spring-boot:run   # 8081
 mvn -pl mall-order   spring-boot:run   # 8082
 mvn -pl mall-search  spring-boot:run   # 8083
+mvn -pl mall-ai      spring-boot:run   # 8084（需先配置 AI/Embedding 环境变量）
 ```
 
 **接口文档**：直连各服务查看，如 `http://localhost:8081/swagger-ui/index.html`。
@@ -128,6 +136,9 @@ mvn -pl mall-search  spring-boot:run   # 8083
 10. **跨服务数据一致性**：拆库后真正的「跨服务写」只有两处（领券 / 保存商品）。低频的领券走
     **本地消息表（Outbox）**：消息与业务数据同事务落库 → 提交后异步投递 → 定时任务兜底重试，
     消费端按 `request_id` 幂等去重；**只有业务明确失败（券已领完）才补偿，技术失败一律重试**。
+11. **AI 应用层**：`mall-ai` 不训练模型，也不把模型调用塞进订单/商品服务；它在网关后面做
+    Prompt 外置、Redis 会话记忆、RAG 检索、引用来源和降级。知识库只有 20 块，先用内存 cosine，
+    不引入向量库；Redis 只做 1 小时短期记忆，跨设备/长期历史留给 MySQL。
 
 ---
 
@@ -151,6 +162,7 @@ mvn -pl mall-search  spring-boot:run   # 8083
 - **改造方案**：`笔记/mall学习笔记/微服务拆分/微服务拆分改造方案.md`
 - **实施日志**：`笔记/mall学习笔记/微服务拆分/微服务拆分实施日志.md`
   —— 每步做了什么、为什么这么做、踩了什么坑、怎么验证的，含 38 条教训与完整待办清单。
+- **mall-ai 设计/接口/评测**：[`mall-ai/README.md`](mall-ai/README.md)
 
 ---
 
