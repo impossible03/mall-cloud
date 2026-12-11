@@ -5,11 +5,11 @@ import com.macro.mall.model.UmsMemberReceiveAddress;
 import com.macro.mall.portal.service.UmsMemberReceiveAddressService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员收货地址管理Controller
  * Created by macro on 2018/8/28.
@@ -17,9 +17,9 @@ import java.util.List;
 @RestController
 @Tag(name = "UmsMemberReceiveAddressController", description = "会员收货地址管理")
 @RequestMapping("/member/address")
+@RequiredArgsConstructor
 public class UmsMemberReceiveAddressController {
-    @Autowired
-    private UmsMemberReceiveAddressService memberReceiveAddressService;
+    private final UmsMemberReceiveAddressService memberReceiveAddressService;
 
     @Operation(summary = "添加收货地址")
     @PostMapping("/add")

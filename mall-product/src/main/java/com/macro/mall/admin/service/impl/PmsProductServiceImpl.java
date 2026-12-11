@@ -13,7 +13,6 @@ import com.macro.mall.infrastructure.feign.OrderSkuClient;
 import com.macro.mall.admin.service.PmsProductService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -24,50 +23,36 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品管理Service实现类
  * Created by macro on 2018/4/26.
  */
 @Service
+@RequiredArgsConstructor
 public class PmsProductServiceImpl implements PmsProductService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PmsProductServiceImpl.class);
-    @Autowired
-    private PmsProductMapper productMapper;
-    @Autowired
-    private PmsMemberPriceDao memberPriceDao;
-    @Autowired
-    private PmsMemberPriceMapper memberPriceMapper;
-    @Autowired
-    private PmsProductLadderDao productLadderDao;
-    @Autowired
-    private PmsProductLadderMapper productLadderMapper;
-    @Autowired
-    private PmsProductFullReductionDao productFullReductionDao;
-    @Autowired
-    private PmsProductFullReductionMapper productFullReductionMapper;
+    private final PmsProductMapper productMapper;
+    private final PmsMemberPriceDao memberPriceDao;
+    private final PmsMemberPriceMapper memberPriceMapper;
+    private final PmsProductLadderDao productLadderDao;
+    private final PmsProductLadderMapper productLadderMapper;
+    private final PmsProductFullReductionDao productFullReductionDao;
+    private final PmsProductFullReductionMapper productFullReductionMapper;
     /**
      * ★ sku 库存改走 Feign：[拆库] 后 pms_sku_stock 在**订单库**（决策 6），
      * 本服务不能再直接读写它 —— 这里注入的客户端即"请订单服务代写"的入口。
      * （原先的 PmsSkuStockDao / PmsSkuStockMapper 已随之移除）
      */
-    @Autowired
-    private OrderSkuClient orderSkuClient;
-    @Autowired
-    private PmsProductAttributeValueDao productAttributeValueDao;
-    @Autowired
-    private PmsProductAttributeValueMapper productAttributeValueMapper;
-    @Autowired
-    private CmsSubjectProductRelationDao subjectProductRelationDao;
-    @Autowired
-    private CmsSubjectProductRelationMapper subjectProductRelationMapper;
-    @Autowired
-    private CmsPrefrenceAreaProductRelationDao prefrenceAreaProductRelationDao;
-    @Autowired
-    private CmsPrefrenceAreaProductRelationMapper prefrenceAreaProductRelationMapper;
-    @Autowired
-    private PmsProductDao productDao;
-    @Autowired
-    private PmsProductVertifyRecordDao productVertifyRecordDao;
+    private final OrderSkuClient orderSkuClient;
+    private final PmsProductAttributeValueDao productAttributeValueDao;
+    private final PmsProductAttributeValueMapper productAttributeValueMapper;
+    private final CmsSubjectProductRelationDao subjectProductRelationDao;
+    private final CmsSubjectProductRelationMapper subjectProductRelationMapper;
+    private final CmsPrefrenceAreaProductRelationDao prefrenceAreaProductRelationDao;
+    private final CmsPrefrenceAreaProductRelationMapper prefrenceAreaProductRelationMapper;
+    private final PmsProductDao productDao;
+    private final PmsProductVertifyRecordDao productVertifyRecordDao;
 
     @Override
     public int create(PmsProductParam productParam) {

@@ -7,7 +7,6 @@ import com.macro.mall.portal.domain.MemberReadHistory;
 import com.macro.mall.infrastructure.persistence.mongo.MemberReadHistoryRepository;
 import com.macro.mall.portal.service.MemberReadHistoryService;
 import com.macro.mall.portal.service.UmsMemberService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,11 +17,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员浏览记录管理Service实现类
  * Created by macro on 2018/8/3.
  */
 @Service
+@RequiredArgsConstructor
 public class MemberReadHistoryServiceImpl implements MemberReadHistoryService {
 
     @Value("${mongo.insert.sqlEnable}")
@@ -30,12 +31,9 @@ public class MemberReadHistoryServiceImpl implements MemberReadHistoryService {
     /**
      * ★ 商品表在商品库 → 走 Feign 读
      */
-    @Autowired
-    private ProductInternalClient productInternalClient;
-    @Autowired
-    private MemberReadHistoryRepository memberReadHistoryRepository;
-    @Autowired
-    private UmsMemberService memberService;
+    private final ProductInternalClient productInternalClient;
+    private final MemberReadHistoryRepository memberReadHistoryRepository;
+    private final UmsMemberService memberService;
 
     @Override
     public int create(MemberReadHistory memberReadHistory) {

@@ -13,7 +13,6 @@ import com.macro.mall.search.repository.EsProductRepository;
 import com.macro.mall.search.service.EsProductService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.data.elasticsearch.client.elc.*;
 import org.springframework.data.elasticsearch.core.SearchHit;
@@ -25,19 +24,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 
+import lombok.RequiredArgsConstructor;
 /**
  * 搜索商品管理Service实现类
  * Created by macro on 2018/6/19.
  */
 @Service
+@RequiredArgsConstructor
 public class EsProductServiceImpl implements EsProductService {
     private static final Logger LOGGER = LoggerFactory.getLogger(EsProductServiceImpl.class);
-    @Autowired
-    private EsProductDao productDao;
-    @Autowired
-    private EsProductRepository productRepository;
-    @Autowired
-    private ElasticsearchTemplate elasticsearchTemplate;
+    private final EsProductDao productDao;
+    private final EsProductRepository productRepository;
+    private final ElasticsearchTemplate elasticsearchTemplate;
     @Override
     public int importAll() {
         List<EsProduct> esProductList = productDao.getAllEsProductList(null);

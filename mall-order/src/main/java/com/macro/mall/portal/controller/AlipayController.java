@@ -7,7 +7,6 @@ import com.macro.mall.portal.domain.AliPayParam;
 import com.macro.mall.portal.service.AlipayService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +16,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+import lombok.RequiredArgsConstructor;
 /**
  * @auther macrozheng
  * @description 支付宝支付Controller
@@ -26,12 +26,11 @@ import java.util.Map;
 @Controller
 @Tag(name = "AlipayController", description = "支付宝支付相关接口")
 @RequestMapping("/alipay")
+@RequiredArgsConstructor
 public class AlipayController {
 
-    @Autowired
-    private AlipayConfig alipayConfig;
-    @Autowired
-    private AlipayService alipayService;
+    private final AlipayConfig alipayConfig;
+    private final AlipayService alipayService;
 
     @Operation(summary = "支付宝电脑网站支付")
     @GetMapping("/pay")

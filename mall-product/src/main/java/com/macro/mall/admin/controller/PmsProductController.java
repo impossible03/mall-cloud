@@ -9,11 +9,11 @@ import com.macro.mall.model.PmsProduct;
 import com.macro.mall.admin.service.PmsProductService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品管理Controller
  * Created by macro on 2018/4/26.
@@ -21,10 +21,10 @@ import java.util.List;
 @RestController
 @Tag(name = "PmsProductController", description = "商品管理")
 @RequestMapping("/product")
+@RequiredArgsConstructor
 public class PmsProductController {
 
-    @Autowired
-    private PmsProductService productService;
+    private final PmsProductService productService;
 
     @Operation(summary = "创建商品")
     @PostMapping("/create")
@@ -58,8 +58,8 @@ public class PmsProductController {
     @Operation(summary = "查询商品")
     @GetMapping("/list")
     public CommonResult<CommonPage<PmsProduct>> getList(PmsProductQueryParam productQueryParam,
-                                                        @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                        @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                        @RequestParam(defaultValue = "5") Integer pageSize,
+                                                        @RequestParam(defaultValue = "1") Integer pageNum) {
         List<PmsProduct> productList = productService.list(productQueryParam, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(productList));
     }
@@ -73,9 +73,9 @@ public class PmsProductController {
 
     @Operation(summary = "批量修改审核状态")
     @PostMapping("/update/verifyStatus")
-    public CommonResult updateVerifyStatus(@RequestParam("ids") List<Long> ids,
-                                           @RequestParam("verifyStatus") Integer verifyStatus,
-                                           @RequestParam("detail") String detail) {
+    public CommonResult updateVerifyStatus(@RequestParam List<Long> ids,
+                                           @RequestParam Integer verifyStatus,
+                                           @RequestParam String detail) {
         int count = productService.updateVerifyStatus(ids, verifyStatus, detail);
         if (count > 0) {
             return CommonResult.success(count);
@@ -86,8 +86,8 @@ public class PmsProductController {
 
     @Operation(summary = "批量上下架商品")
     @PostMapping("/update/publishStatus")
-    public CommonResult updatePublishStatus(@RequestParam("ids") List<Long> ids,
-                                            @RequestParam("publishStatus") Integer publishStatus) {
+    public CommonResult updatePublishStatus(@RequestParam List<Long> ids,
+                                            @RequestParam Integer publishStatus) {
         int count = productService.updatePublishStatus(ids, publishStatus);
         if (count > 0) {
             return CommonResult.success(count);
@@ -98,8 +98,8 @@ public class PmsProductController {
 
     @Operation(summary = "批量推荐商品")
     @PostMapping("/update/recommendStatus")
-    public CommonResult updateRecommendStatus(@RequestParam("ids") List<Long> ids,
-                                              @RequestParam("recommendStatus") Integer recommendStatus) {
+    public CommonResult updateRecommendStatus(@RequestParam List<Long> ids,
+                                              @RequestParam Integer recommendStatus) {
         int count = productService.updateRecommendStatus(ids, recommendStatus);
         if (count > 0) {
             return CommonResult.success(count);
@@ -110,8 +110,8 @@ public class PmsProductController {
 
     @Operation(summary = "批量设为新品")
     @PostMapping("/update/newStatus")
-    public CommonResult updateNewStatus(@RequestParam("ids") List<Long> ids,
-                                        @RequestParam("newStatus") Integer newStatus) {
+    public CommonResult updateNewStatus(@RequestParam List<Long> ids,
+                                        @RequestParam Integer newStatus) {
         int count = productService.updateNewStatus(ids, newStatus);
         if (count > 0) {
             return CommonResult.success(count);
@@ -122,8 +122,8 @@ public class PmsProductController {
 
     @Operation(summary = "批量修改删除状态")
     @PostMapping("/update/deleteStatus")
-    public CommonResult updateDeleteStatus(@RequestParam("ids") List<Long> ids,
-                                           @RequestParam("deleteStatus") Integer deleteStatus) {
+    public CommonResult updateDeleteStatus(@RequestParam List<Long> ids,
+                                           @RequestParam Integer deleteStatus) {
         int count = productService.updateDeleteStatus(ids, deleteStatus);
         if (count > 0) {
             return CommonResult.success(count);

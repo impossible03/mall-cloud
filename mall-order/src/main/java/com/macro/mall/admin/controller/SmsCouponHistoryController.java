@@ -6,11 +6,11 @@ import com.macro.mall.model.SmsCouponHistory;
 import com.macro.mall.admin.service.SmsCouponHistoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 优惠券领取记录管理Controller
  * Created by macro on 2018/11/6.
@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "SmsCouponHistoryController", description = "优惠券领取记录管理")
 @RequestMapping("/couponHistory")
+@RequiredArgsConstructor
 public class SmsCouponHistoryController {
-    @Autowired
-    private SmsCouponHistoryService historyService;
+    private final SmsCouponHistoryService historyService;
 
     @Operation(summary = "根据优惠券id，使用状态，订单编号分页获取领取记录")
     @GetMapping("/list")

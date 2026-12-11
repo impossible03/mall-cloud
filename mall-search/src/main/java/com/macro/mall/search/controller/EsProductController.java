@@ -8,12 +8,12 @@ import com.macro.mall.search.service.EsProductService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 搜索商品管理Controller
  * Created by macro on 2018/6/19.
@@ -21,9 +21,9 @@ import java.util.List;
 @RestController
 @Tag(name = "EsProductController",description = "搜索商品管理")
 @RequestMapping("/esProduct")
+@RequiredArgsConstructor
 public class EsProductController {
-    @Autowired
-    private EsProductService esProductService;
+    private final EsProductService esProductService;
 
     @Operation(summary = "导入所有数据库中商品到ES")
     @PostMapping("/importAll")

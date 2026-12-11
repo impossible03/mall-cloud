@@ -5,9 +5,9 @@ import com.macro.mall.model.OmsOrderSetting;
 import com.macro.mall.admin.service.OmsOrderSettingService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 订单设置管理Controller
  * Created by macro on 2018/10/16.
@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "OmsOrderSettingController", description = "订单设置管理")
 @RequestMapping("/orderSetting")
+@RequiredArgsConstructor
 public class OmsOrderSettingController {
-    @Autowired
-    private OmsOrderSettingService orderSettingService;
+    private final OmsOrderSettingService orderSettingService;
 
     @Operation(summary = "获取指定订单设置")
     @GetMapping("/{id}")

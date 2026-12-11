@@ -11,21 +11,20 @@ import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.PmsProductExample;
 import com.macro.mall.admin.service.PmsBrandService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品品牌管理Service实现类
  * Created by macro on 2018/4/26.
  */
 @Service
+@RequiredArgsConstructor
 public class PmsBrandServiceImpl implements PmsBrandService {
-    @Autowired
-    private PmsBrandMapper brandMapper;
-    @Autowired
-    private PmsProductMapper productMapper;
+    private final PmsBrandMapper brandMapper;
+    private final PmsProductMapper productMapper;
 
     @Override
     public List<PmsBrand> listAllBrand() {

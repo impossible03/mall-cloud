@@ -6,19 +6,19 @@ import com.macro.mall.mapper.SmsHomeRecommendSubjectMapper;
 import com.macro.mall.model.SmsHomeRecommendSubject;
 import com.macro.mall.model.SmsHomeRecommendSubjectExample;
 import com.macro.mall.admin.service.SmsHomeRecommendSubjectService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 首页专题推荐管理Service实现类
  * Created by macro on 2018/11/7.
  */
 @Service
+@RequiredArgsConstructor
 public class SmsHomeRecommendSubjectServiceImpl implements SmsHomeRecommendSubjectService {
-    @Autowired
-    private SmsHomeRecommendSubjectMapper smsHomeRecommendSubjectMapper;
+    private final SmsHomeRecommendSubjectMapper smsHomeRecommendSubjectMapper;
     @Override
     public int create(List<SmsHomeRecommendSubject> recommendSubjectList) {
         for (SmsHomeRecommendSubject recommendSubject : recommendSubjectList) {

@@ -9,11 +9,11 @@ import com.macro.mall.portal.service.PmsPortalProductService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 前台商品管理Controller
  * Created by macro on 2020/4/6.
@@ -21,10 +21,10 @@ import java.util.List;
 @RestController
 @Tag(name = "PmsPortalProductController", description = "前台商品管理")
 @RequestMapping("/product")
+@RequiredArgsConstructor
 public class PmsPortalProductController {
 
-    @Autowired
-    private PmsPortalProductService portalProductService;
+    private final PmsPortalProductService portalProductService;
 
     @Operation(summary = "综合搜索、筛选、排序")
     @GetMapping("/search")

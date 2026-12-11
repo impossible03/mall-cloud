@@ -7,11 +7,11 @@ import com.macro.mall.model.*;
 import com.macro.mall.admin.service.UmsRoleService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 后台用户角色管理Controller
  * Created by macro on 2018/9/30.
@@ -19,12 +19,11 @@ import java.util.List;
 @RestController
 @Tag(name = "UmsRoleController", description = "后台用户角色管理")
 @RequestMapping("/role")
+@RequiredArgsConstructor
 public class UmsRoleController {
-    @Autowired
-    private UmsRoleService roleService;
+    private final UmsRoleService roleService;
     /** 角色-资源关系会改变该角色下**所有**用户的权限 → 变更后要重建网关侧权限数据 */
-    @Autowired
-    private RbacDataPublisher rbacDataPublisher;
+    private final RbacDataPublisher rbacDataPublisher;
 
     @Operation(summary = "添加角色")
     @PostMapping("/create")

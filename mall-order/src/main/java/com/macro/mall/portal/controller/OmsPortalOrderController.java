@@ -9,12 +9,12 @@ import com.macro.mall.portal.service.OmsPortalOrderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 订单管理Controller
  * Created by macro on 2018/8/30.
@@ -22,9 +22,9 @@ import java.util.Map;
 @RestController
 @Tag(name = "OmsPortalOrderController", description = "订单管理")
 @RequestMapping("/order")
+@RequiredArgsConstructor
 public class OmsPortalOrderController {
-    @Autowired
-    private OmsPortalOrderService portalOrderService;
+    private final OmsPortalOrderService portalOrderService;
 
     @Operation(summary = "根据购物车信息生成确认单")
     @PostMapping("/generateConfirmOrder")

@@ -14,7 +14,6 @@ import com.macro.mall.infrastructure.persistence.mybatis.PortalOrderItemDao;
 import com.macro.mall.portal.domain.*;
 import com.macro.mall.portal.service.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -67,42 +66,59 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     // 库存 key
     private static final String STOCK_KEY_PREFIX = "pms:stock:";
 
-    @Autowired
-    @Qualifier("orderConfirmExecutor")
-    private ThreadPoolTaskExecutor orderConfirmExecutor;
+    private final ThreadPoolTaskExecutor orderConfirmExecutor;
 
-    @Autowired
-    private UmsMemberService memberService;
-    @Autowired
-    private OmsCartItemService cartItemService;
-    @Autowired
-    private UmsMemberReceiveAddressService memberReceiveAddressService;
-    @Autowired
-    private UmsMemberCouponService memberCouponService;
-    @Autowired
-    private UmsIntegrationConsumeSettingMapper integrationConsumeSettingMapper;
-    @Autowired
-    private PmsSkuStockMapper skuStockMapper;
-    @Autowired
-    private OmsOrderMapper orderMapper;
-    @Autowired
-    private PortalOrderItemDao orderItemDao;
-    @Autowired
-    private SmsCouponHistoryMapper couponHistoryMapper;
-    @Autowired
-    private RedisService redisService;
+    private final UmsMemberService memberService;
+    private final OmsCartItemService cartItemService;
+    private final UmsMemberReceiveAddressService memberReceiveAddressService;
+    private final UmsMemberCouponService memberCouponService;
+    private final UmsIntegrationConsumeSettingMapper integrationConsumeSettingMapper;
+    private final PmsSkuStockMapper skuStockMapper;
+    private final OmsOrderMapper orderMapper;
+    private final PortalOrderItemDao orderItemDao;
+    private final SmsCouponHistoryMapper couponHistoryMapper;
+    private final RedisService redisService;
     @Value("${redis.key.orderId}")
     private String REDIS_KEY_ORDER_ID;
     @Value("${redis.database}")
     private String REDIS_DATABASE;
-    @Autowired
-    private PortalOrderDao portalOrderDao;
-    @Autowired
-    private OmsOrderSettingMapper orderSettingMapper;
-    @Autowired
-    private OmsOrderItemMapper orderItemMapper;
-    @Autowired
-    private CancelOrderSender cancelOrderSender;
+    private final PortalOrderDao portalOrderDao;
+    private final OmsOrderSettingMapper orderSettingMapper;
+    private final OmsOrderItemMapper orderItemMapper;
+    private final CancelOrderSender cancelOrderSender;
+
+    public OmsPortalOrderServiceImpl(
+            @Qualifier("orderConfirmExecutor") ThreadPoolTaskExecutor orderConfirmExecutor,
+            UmsMemberService memberService,
+            OmsCartItemService cartItemService,
+            UmsMemberReceiveAddressService memberReceiveAddressService,
+            UmsMemberCouponService memberCouponService,
+            UmsIntegrationConsumeSettingMapper integrationConsumeSettingMapper,
+            PmsSkuStockMapper skuStockMapper,
+            OmsOrderMapper orderMapper,
+            PortalOrderItemDao orderItemDao,
+            SmsCouponHistoryMapper couponHistoryMapper,
+            RedisService redisService,
+            PortalOrderDao portalOrderDao,
+            OmsOrderSettingMapper orderSettingMapper,
+            OmsOrderItemMapper orderItemMapper,
+            CancelOrderSender cancelOrderSender) {
+        this.orderConfirmExecutor = orderConfirmExecutor;
+        this.memberService = memberService;
+        this.cartItemService = cartItemService;
+        this.memberReceiveAddressService = memberReceiveAddressService;
+        this.memberCouponService = memberCouponService;
+        this.integrationConsumeSettingMapper = integrationConsumeSettingMapper;
+        this.skuStockMapper = skuStockMapper;
+        this.orderMapper = orderMapper;
+        this.orderItemDao = orderItemDao;
+        this.couponHistoryMapper = couponHistoryMapper;
+        this.redisService = redisService;
+        this.portalOrderDao = portalOrderDao;
+        this.orderSettingMapper = orderSettingMapper;
+        this.orderItemMapper = orderItemMapper;
+        this.cancelOrderSender = cancelOrderSender;
+    }
 
     /**
      * 下单确认

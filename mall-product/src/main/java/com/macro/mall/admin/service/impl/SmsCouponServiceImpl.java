@@ -11,29 +11,24 @@ import com.macro.mall.mapper.SmsCouponProductCategoryRelationMapper;
 import com.macro.mall.mapper.SmsCouponProductRelationMapper;
 import com.macro.mall.model.*;
 import com.macro.mall.admin.service.SmsCouponService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 优惠券管理Service实现类
  * Created by macro on 2018/8/28.
  */
 @Service
+@RequiredArgsConstructor
 public class SmsCouponServiceImpl implements SmsCouponService {
-    @Autowired
-    private SmsCouponMapper couponMapper;
-    @Autowired
-    private SmsCouponProductRelationMapper productRelationMapper;
-    @Autowired
-    private SmsCouponProductCategoryRelationMapper productCategoryRelationMapper;
-    @Autowired
-    private SmsCouponProductRelationDao couponProductRelationDao;
-    @Autowired
-    private SmsCouponProductCategoryRelationDao productCategoryRelationDao;
-    @Autowired
-    private SmsCouponDao couponDao;
+    private final SmsCouponMapper couponMapper;
+    private final SmsCouponProductRelationMapper productRelationMapper;
+    private final SmsCouponProductCategoryRelationMapper productCategoryRelationMapper;
+    private final SmsCouponProductRelationDao couponProductRelationDao;
+    private final SmsCouponProductCategoryRelationDao productCategoryRelationDao;
+    private final SmsCouponDao couponDao;
     @Override
     public int create(SmsCouponParam couponParam) {
         couponParam.setCount(couponParam.getPublishCount());

@@ -7,11 +7,11 @@ import com.macro.mall.model.PmsProductAttributeCategory;
 import com.macro.mall.admin.service.PmsProductAttributeCategoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品属性分类管理Controller
  * Created by macro on 2018/4/26.
@@ -19,9 +19,9 @@ import java.util.List;
 @RestController
 @Tag(name = "PmsProductAttributeCategoryController", description = "商品属性分类管理")
 @RequestMapping("/productAttribute/category")
+@RequiredArgsConstructor
 public class PmsProductAttributeCategoryController {
-    @Autowired
-    private PmsProductAttributeCategoryService productAttributeCategoryService;
+    private final PmsProductAttributeCategoryService productAttributeCategoryService;
 
     @Operation(summary = "添加商品属性分类")
     @PostMapping("/create")

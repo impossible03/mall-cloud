@@ -7,30 +7,28 @@ import com.macro.mall.portal.domain.MemberProductCollection;
 import com.macro.mall.infrastructure.persistence.mongo.MemberProductCollectionRepository;
 import com.macro.mall.portal.service.MemberCollectionService;
 import com.macro.mall.portal.service.UmsMemberService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员收藏Service实现类
  * Created by macro on 2018/8/2.
  */
 @Service
+@RequiredArgsConstructor
 public class MemberCollectionServiceImpl implements MemberCollectionService {
     @Value("${mongo.insert.sqlEnable}")
     private Boolean sqlEnable;
     /**
      * ★ 商品表在商品库 → 走 Feign 读
      */
-    @Autowired
-    private ProductInternalClient productInternalClient;
-    @Autowired
-    private MemberProductCollectionRepository productCollectionRepository;
-    @Autowired
-    private UmsMemberService memberService;
+    private final ProductInternalClient productInternalClient;
+    private final MemberProductCollectionRepository productCollectionRepository;
+    private final UmsMemberService memberService;
 
     @Override
     public int add(MemberProductCollection productCollection) {

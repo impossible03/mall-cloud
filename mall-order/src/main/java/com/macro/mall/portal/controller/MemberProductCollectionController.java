@@ -6,10 +6,10 @@ import com.macro.mall.portal.domain.MemberProductCollection;
 import com.macro.mall.portal.service.MemberCollectionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员商品收藏管理Controller
  * Created by macro on 2018/8/2.
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "MemberCollectionController",description = "会员收藏管理")
 @RequestMapping("/member/productCollection")
+@RequiredArgsConstructor
 public class MemberProductCollectionController {
-    @Autowired
-    private MemberCollectionService memberCollectionService;
+    private final MemberCollectionService memberCollectionService;
 
     @Operation(summary = "添加商品收藏")
     @PostMapping("/add")

@@ -6,10 +6,10 @@ import com.macro.mall.portal.domain.MemberBrandAttention;
 import com.macro.mall.portal.service.MemberAttentionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员品牌关注管理Controller
  * Created by macro on 2018/8/2.
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "MemberAttentionController",description = "会员关注品牌管理")
 @RequestMapping("/member/attention")
+@RequiredArgsConstructor
 public class MemberAttentionController {
-    @Autowired
-    private MemberAttentionService memberAttentionService;
+    private final MemberAttentionService memberAttentionService;
     @Operation(summary = "添加品牌关注")
     @PostMapping("/add")
     public CommonResult add(@RequestBody MemberBrandAttention memberBrandAttention) {

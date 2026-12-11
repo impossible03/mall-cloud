@@ -6,12 +6,12 @@ import com.macro.mall.portal.domain.MemberReadHistory;
 import com.macro.mall.portal.service.MemberReadHistoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员商品浏览记录管理Controller
  * Created by macro on 2018/8/3.
@@ -19,9 +19,9 @@ import java.util.List;
 @RestController
 @Tag(name = "MemberReadHistoryController", description = "会员商品浏览记录管理")
 @RequestMapping("/member/readHistory")
+@RequiredArgsConstructor
 public class MemberReadHistoryController {
-    @Autowired
-    private MemberReadHistoryService memberReadHistoryService;
+    private final MemberReadHistoryService memberReadHistoryService;
 
     @Operation(summary = "创建浏览记录")
     @PostMapping("/create")

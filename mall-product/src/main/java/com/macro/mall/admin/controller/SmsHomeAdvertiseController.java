@@ -6,11 +6,11 @@ import com.macro.mall.model.SmsHomeAdvertise;
 import com.macro.mall.admin.service.SmsHomeAdvertiseService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 首页轮播广告管理Controller
  * Created by macro on 2018/11/7.
@@ -18,9 +18,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsHomeAdvertiseController", description = "首页轮播广告管理")
 @RequestMapping("/home/advertise")
+@RequiredArgsConstructor
 public class SmsHomeAdvertiseController {
-    @Autowired
-    private SmsHomeAdvertiseService advertiseService;
+    private final SmsHomeAdvertiseService advertiseService;
 
     @Operation(summary = "添加广告")
     @PostMapping("/create")
@@ -33,7 +33,7 @@ public class SmsHomeAdvertiseController {
 
     @Operation(summary = "批量删除广告")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = advertiseService.delete(ids);
         if (count > 0)
             return CommonResult.success(count);
@@ -67,11 +67,11 @@ public class SmsHomeAdvertiseController {
 
     @Operation(summary = "分页查询首页广告")
     @GetMapping("/list")
-    public CommonResult<CommonPage<SmsHomeAdvertise>> list(@RequestParam(value = "name", required = false) String name,
-                                                           @RequestParam(value = "type", required = false) Integer type,
-                                                           @RequestParam(value = "endTime", required = false) String endTime,
-                                                           @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                           @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<SmsHomeAdvertise>> list(@RequestParam(required = false) String name,
+                                                           @RequestParam(required = false) Integer type,
+                                                           @RequestParam(required = false) String endTime,
+                                                           @RequestParam(defaultValue = "5") Integer pageSize,
+                                                           @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsHomeAdvertise> advertiseList = advertiseService.list(name, type, endTime, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(advertiseList));
     }

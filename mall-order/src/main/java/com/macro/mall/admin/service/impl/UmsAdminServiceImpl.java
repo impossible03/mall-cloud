@@ -22,7 +22,6 @@ import com.macro.mall.admin.service.UmsAdminService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import io.jsonwebtoken.Claims;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,31 +34,25 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 后台用户管理Service实现类
  * Created by macro on 2018/4/26.
  */
 @Service
+@RequiredArgsConstructor
 public class UmsAdminServiceImpl implements UmsAdminService {
     private static final Logger LOGGER = LoggerFactory.getLogger(UmsAdminServiceImpl.class);
     /** JWT 签发（mall-common-core，格式与单体 JwtTokenUtil 一致，网关可直接验签） */
-    @Autowired
-    private JwtUtil jwtUtil;
-    @Autowired
-    private JwtProperties jwtProperties;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
+    private final JwtProperties jwtProperties;
+    private final PasswordEncoder passwordEncoder;
     /** 登录时刷新该用户在 Redis 里的权限集合（供网关鉴权） */
-    @Autowired
-    private RbacDataPublisher rbacDataPublisher;
-    @Autowired
-    private UmsAdminMapper adminMapper;
-    @Autowired
-    private UmsAdminRoleRelationMapper adminRoleRelationMapper;
-    @Autowired
-    private UmsAdminRoleRelationDao adminRoleRelationDao;
-    @Autowired
-    private UmsAdminLoginLogMapper loginLogMapper;
+    private final RbacDataPublisher rbacDataPublisher;
+    private final UmsAdminMapper adminMapper;
+    private final UmsAdminRoleRelationMapper adminRoleRelationMapper;
+    private final UmsAdminRoleRelationDao adminRoleRelationDao;
+    private final UmsAdminLoginLogMapper loginLogMapper;
 
     /**
      * 优化：提取模板

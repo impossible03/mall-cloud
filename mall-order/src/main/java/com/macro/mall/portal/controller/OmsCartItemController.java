@@ -8,11 +8,11 @@ import com.macro.mall.portal.service.OmsCartItemService;
 import com.macro.mall.portal.service.UmsMemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 购物车管理Controller
  * Created by macro on 2018/8/2.
@@ -20,11 +20,10 @@ import java.util.List;
 @RestController
 @Tag(name = "OmsCartItemController", description = "购物车管理")
 @RequestMapping("/cart")
+@RequiredArgsConstructor
 public class OmsCartItemController {
-    @Autowired
-    private OmsCartItemService cartItemService;
-    @Autowired
-    private UmsMemberService memberService;
+    private final OmsCartItemService cartItemService;
+    private final UmsMemberService memberService;
 
     @Operation(summary = "添加商品到购物车")
     @PostMapping("/add")

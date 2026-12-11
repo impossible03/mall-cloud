@@ -21,8 +21,11 @@ import java.util.List;
 @Tag(name = "HomeController", description = "首页内容管理")
 @RequestMapping("/home")
 public class HomeController {
-    @Autowired
-    private HomeService homeService;
+    private final HomeService homeService;
+
+    HomeController(HomeService homeService) {
+        this.homeService = homeService;
+    }
 
     @Operation(summary = "首页内容信息展示")
     @GetMapping("/content")
@@ -33,8 +36,8 @@ public class HomeController {
 
     @Operation(summary = "分页获取推荐商品")
     @GetMapping("/recommendProductList")
-    public CommonResult<List<PmsProduct>> recommendProductList(@RequestParam(value = "pageSize", defaultValue = "4") Integer pageSize,
-                                                               @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<List<PmsProduct>> recommendProductList(@RequestParam(defaultValue = "4") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
         List<PmsProduct> productList = homeService.recommendProductList(pageSize, pageNum);
         return CommonResult.success(productList);
     }
@@ -49,25 +52,25 @@ public class HomeController {
     @Operation(summary = "根据分类分页获取专题")
     @GetMapping("/subjectList")
     public CommonResult<List<CmsSubject>> getSubjectList(@RequestParam(required = false) Long cateId,
-                                                         @RequestParam(value = "pageSize", defaultValue = "4") Integer pageSize,
-                                                         @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
-        List<CmsSubject> subjectList = homeService.getSubjectList(cateId,pageSize,pageNum);
+            @RequestParam(defaultValue = "4") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
+        List<CmsSubject> subjectList = homeService.getSubjectList(cateId, pageSize, pageNum);
         return CommonResult.success(subjectList);
     }
 
     @Operation(summary = "分页获取人气推荐商品")
     @GetMapping("/hotProductList")
-    public CommonResult<List<PmsProduct>> hotProductList(@RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum,
-                                                         @RequestParam(value = "pageSize", defaultValue = "6") Integer pageSize) {
-        List<PmsProduct> productList = homeService.hotProductList(pageNum,pageSize);
+    public CommonResult<List<PmsProduct>> hotProductList(@RequestParam(defaultValue = "6") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
+        List<PmsProduct> productList = homeService.hotProductList(pageSize, pageNum);
         return CommonResult.success(productList);
     }
 
     @Operation(summary = "分页获取新品推荐商品")
     @GetMapping("/newProductList")
-    public CommonResult<List<PmsProduct>> newProductList(@RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum,
-                                                         @RequestParam(value = "pageSize", defaultValue = "6") Integer pageSize) {
-        List<PmsProduct> productList = homeService.newProductList(pageNum,pageSize);
+    public CommonResult<List<PmsProduct>> newProductList(@RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "6") Integer pageSize) {
+        List<PmsProduct> productList = homeService.newProductList(pageSize, pageNum);
         return CommonResult.success(productList);
     }
 }

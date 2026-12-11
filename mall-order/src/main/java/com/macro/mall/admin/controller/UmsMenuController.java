@@ -7,11 +7,11 @@ import com.macro.mall.model.UmsMenu;
 import com.macro.mall.admin.service.UmsMenuService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 后台菜单管理Controller
  * Created by macro on 2020/2/4.
@@ -19,10 +19,10 @@ import java.util.List;
 @RestController
 @Tag(name = "UmsMenuController", description = "后台菜单管理")
 @RequestMapping("/menu")
+@RequiredArgsConstructor
 public class UmsMenuController {
 
-    @Autowired
-    private UmsMenuService menuService;
+    private final UmsMenuService menuService;
 
     @Operation(summary = "添加后台菜单")
     @PostMapping("/create")

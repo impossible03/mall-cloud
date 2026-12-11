@@ -7,11 +7,11 @@ import com.macro.mall.model.UmsResource;
 import com.macro.mall.admin.service.UmsResourceService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 后台资源管理Controller
  * Created by macro on 2020/2/4.
@@ -19,14 +19,13 @@ import java.util.List;
 @RestController
 @Tag(name = "UmsResourceController", description = "后台资源管理")
 @RequestMapping("/resource")
+@RequiredArgsConstructor
 public class UmsResourceController {
 
-    @Autowired
-    private UmsResourceService resourceService;
+    private final UmsResourceService resourceService;
     // ★ 替代单体的 DynamicSecurityMetadataSource.clearDataSource()：
     // 微服务里网关**只读 Redis** 做鉴权，所以资源变更后必须把新数据重新发布到 Redis
-    @Autowired
-    private RbacDataPublisher rbacDataPublisher;
+    private final RbacDataPublisher rbacDataPublisher;
 
     @Operation(summary = "添加后台资源")
     @PostMapping("/create")

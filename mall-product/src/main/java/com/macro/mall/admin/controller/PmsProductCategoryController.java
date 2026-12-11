@@ -8,12 +8,12 @@ import com.macro.mall.model.PmsProductCategory;
 import com.macro.mall.admin.service.PmsProductCategoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品分类管理Controller
  * Created by macro on 2018/4/26.
@@ -21,9 +21,9 @@ import java.util.List;
 @Tag(name = "PmsProductCategoryController", description = "商品分类管理")
 @RestController
 @RequestMapping("/productCategory")
+@RequiredArgsConstructor
 public class PmsProductCategoryController {
-    @Autowired
-    private PmsProductCategoryService productCategoryService;
+    private final PmsProductCategoryService productCategoryService;
 
     @Operation(summary = "添加商品分类")
     @PostMapping("/create")
@@ -52,8 +52,8 @@ public class PmsProductCategoryController {
     @Operation(summary = "分页查询商品分类")
     @GetMapping("/list/{parentId}")
     public CommonResult<CommonPage<PmsProductCategory>> getList(@PathVariable Long parentId,
-                                                                @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                                @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                                @RequestParam(defaultValue = "5") Integer pageSize,
+                                                                @RequestParam(defaultValue = "1") Integer pageNum) {
         List<PmsProductCategory> productCategoryList = productCategoryService.getList(parentId, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(productCategoryList));
     }
@@ -78,7 +78,7 @@ public class PmsProductCategoryController {
 
     @Operation(summary = "批量修改导航栏显示状态")
     @PostMapping("/update/navStatus")
-    public CommonResult updateNavStatus(@RequestParam("ids") List<Long> ids, @RequestParam("navStatus") Integer navStatus) {
+    public CommonResult updateNavStatus(@RequestParam List<Long> ids, @RequestParam Integer navStatus) {
         int count = productCategoryService.updateNavStatus(ids, navStatus);
         if (count > 0) {
             return CommonResult.success(count);
@@ -89,7 +89,7 @@ public class PmsProductCategoryController {
 
     @Operation(summary = "批量修改显示状态")
     @PostMapping("/update/showStatus")
-    public CommonResult updateShowStatus(@RequestParam("ids") List<Long> ids, @RequestParam("showStatus") Integer showStatus) {
+    public CommonResult updateShowStatus(@RequestParam List<Long> ids, @RequestParam Integer showStatus) {
         int count = productCategoryService.updateShowStatus(ids, showStatus);
         if (count > 0) {
             return CommonResult.success(count);

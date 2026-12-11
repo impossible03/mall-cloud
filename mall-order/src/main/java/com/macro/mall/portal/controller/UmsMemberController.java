@@ -7,7 +7,6 @@ import com.macro.mall.portal.service.UmsMemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员管理Controller
  * Created by macro on 2018/8/3.
@@ -22,13 +22,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "UmsMemberController", description = "会员登录注册管理")
 @RequestMapping("/sso")
+@RequiredArgsConstructor
 public class UmsMemberController {
     @Value("${jwt.tokenHeader}")
     private String tokenHeader;
     @Value("${jwt.tokenHead}")
     private String tokenHead;
-    @Autowired
-    private UmsMemberService memberService;
+    private final UmsMemberService memberService;
 
     @Operation(summary = "会员注册")
     @PostMapping("/register")

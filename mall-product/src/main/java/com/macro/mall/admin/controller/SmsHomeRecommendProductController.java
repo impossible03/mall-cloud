@@ -6,11 +6,11 @@ import com.macro.mall.model.SmsHomeRecommendProduct;
 import com.macro.mall.admin.service.SmsHomeRecommendProductService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 首页人气推荐管理Controller
  * Created by macro on 2018/11/6.
@@ -18,9 +18,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsHomeRecommendProductController", description = "首页人气推荐管理")
 @RequestMapping("/home/recommendProduct")
+@RequiredArgsConstructor
 public class SmsHomeRecommendProductController {
-    @Autowired
-    private SmsHomeRecommendProductService recommendProductService;
+    private final SmsHomeRecommendProductService recommendProductService;
 
     @Operation(summary = "添加首页推荐")
     @PostMapping("/create")
@@ -44,7 +44,7 @@ public class SmsHomeRecommendProductController {
 
     @Operation(summary = "批量删除推荐")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = recommendProductService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -54,7 +54,7 @@ public class SmsHomeRecommendProductController {
 
     @Operation(summary = "批量修改推荐状态")
     @PostMapping("/update/recommendStatus")
-    public CommonResult updateRecommendStatus(@RequestParam("ids") List<Long> ids, @RequestParam Integer recommendStatus) {
+    public CommonResult updateRecommendStatus(@RequestParam List<Long> ids, @RequestParam Integer recommendStatus) {
         int count = recommendProductService.updateRecommendStatus(ids, recommendStatus);
         if (count > 0) {
             return CommonResult.success(count);
@@ -64,10 +64,10 @@ public class SmsHomeRecommendProductController {
 
     @Operation(summary = "分页查询推荐")
     @GetMapping("/list")
-    public CommonResult<CommonPage<SmsHomeRecommendProduct>> list(@RequestParam(value = "productName", required = false) String productName,
-                                                                  @RequestParam(value = "recommendStatus", required = false) Integer recommendStatus,
-                                                                  @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                                  @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<SmsHomeRecommendProduct>> list(@RequestParam(required = false) String productName,
+                                                                  @RequestParam(required = false) Integer recommendStatus,
+                                                                  @RequestParam(defaultValue = "5") Integer pageSize,
+                                                                  @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsHomeRecommendProduct> homeRecommendProductList = recommendProductService.list(productName, recommendStatus, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(homeRecommendProductList));
     }

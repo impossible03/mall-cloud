@@ -6,19 +6,19 @@ import com.macro.mall.mapper.SmsHomeNewProductMapper;
 import com.macro.mall.model.SmsHomeNewProduct;
 import com.macro.mall.model.SmsHomeNewProductExample;
 import com.macro.mall.admin.service.SmsHomeNewProductService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 首页新品推荐管理Service实现类
  * Created by macro on 2018/11/6.
  */
 @Service
+@RequiredArgsConstructor
 public class SmsHomeNewProductServiceImpl implements SmsHomeNewProductService {
-    @Autowired
-    private SmsHomeNewProductMapper homeNewProductMapper;
+    private final SmsHomeNewProductMapper homeNewProductMapper;
     @Override
     public int create(List<SmsHomeNewProduct> homeNewProductList) {
         for (SmsHomeNewProduct SmsHomeNewProduct : homeNewProductList) {

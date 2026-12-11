@@ -9,11 +9,11 @@ import com.macro.mall.admin.service.PmsProductAttributeService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品属性管理Controller
  * Created by macro on 2018/4/26.
@@ -21,17 +21,17 @@ import java.util.List;
 @RestController
 @Tag(name = "PmsProductAttributeController", description = "商品属性管理")
 @RequestMapping("/productAttribute")
+@RequiredArgsConstructor
 public class PmsProductAttributeController {
-    @Autowired
-    private PmsProductAttributeService productAttributeService;
+    private final PmsProductAttributeService productAttributeService;
 
     @Operation(summary = "根据分类ID查询属性列表或参数列表")
     @GetMapping("/list/{cid}")
     public CommonResult<CommonPage<PmsProductAttribute>> getList(@PathVariable Long cid,
                                                                  @Parameter(description = "0表示属性，1表示参数")
-                                                                 @RequestParam(value = "type") Integer type,
-                                                                 @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                                 @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                                 @RequestParam Integer type,
+                                                                 @RequestParam(defaultValue = "5") Integer pageSize,
+                                                                 @RequestParam(defaultValue = "1") Integer pageNum) {
         List<PmsProductAttribute> productAttributeList = productAttributeService.getList(cid, type, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(productAttributeList));
     }
@@ -67,7 +67,7 @@ public class PmsProductAttributeController {
 
     @Operation(summary = "批量删除商品属性")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = productAttributeService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);

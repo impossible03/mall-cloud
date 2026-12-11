@@ -17,7 +17,6 @@ import com.macro.mall.portal.domain.SmsCouponHistoryDetail;
 import com.macro.mall.portal.service.UmsMemberCouponService;
 import com.macro.mall.portal.service.UmsMemberService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +28,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员优惠券管理Service实现类
  * Created by macro on 2018/8/29.
@@ -45,26 +45,22 @@ import java.util.stream.Collectors;
  * 原来一条 LEFT JOIN 能解决的事，现在要三次批量 Feign + 内存拼装。
  */
 @Service
+@RequiredArgsConstructor
 public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
-    @Autowired
-    private UmsMemberService memberService;
+    private final UmsMemberService memberService;
     /**
      * ★ 领券记录在订单库 → 本地读写
      */
-    @Autowired
-    private SmsCouponHistoryMapper couponHistoryMapper;
+    private final SmsCouponHistoryMapper couponHistoryMapper;
     /**
      * ★ 券模板（sms_coupon 及关联表）在商品库 → Feign 读 / 领券扣减
      */
-    @Autowired
-    private CouponInternalClient couponInternalClient;
+    private final CouponInternalClient couponInternalClient;
     /**
      * ★ 本地消息表（Outbox）：解决「领券记录在本地订单库、券模板数量在商品库」的跨服务一致性。
      */
-    @Autowired
-    private OutboxService outboxService;
-    @Autowired
-    private CouponDeductHandler couponDeductHandler;
+    private final OutboxService outboxService;
+    private final CouponDeductHandler couponDeductHandler;
 
     @Override
     @Transactional

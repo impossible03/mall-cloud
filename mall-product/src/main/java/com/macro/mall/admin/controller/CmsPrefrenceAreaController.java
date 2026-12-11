@@ -5,11 +5,11 @@ import com.macro.mall.model.CmsPrefrenceArea;
 import com.macro.mall.admin.service.CmsPrefrenceAreaService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品优选管理Controller
  * Created by macro on 2018/6/1.
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "CmsPrefrenceAreaController", description = "商品优选管理")
 @RequestMapping("/prefrenceArea")
+@RequiredArgsConstructor
 public class CmsPrefrenceAreaController {
-    @Autowired
-    private CmsPrefrenceAreaService prefrenceAreaService;
+    private final CmsPrefrenceAreaService prefrenceAreaService;
 
     @Operation(summary = "获取所有商品优选")
     @GetMapping("/listAll")

@@ -5,9 +5,9 @@ import com.macro.mall.portal.domain.OmsOrderReturnApplyParam;
 import com.macro.mall.portal.service.OmsPortalOrderReturnApplyService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 退货申请管理Controller
  * Created by macro on 2018/10/17.
@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "OmsPortalOrderReturnApplyController",description = "退货申请管理")
 @RequestMapping("/returnApply")
+@RequiredArgsConstructor
 public class OmsPortalOrderReturnApplyController {
-    @Autowired
-    private OmsPortalOrderReturnApplyService returnApplyService;
+    private final OmsPortalOrderReturnApplyService returnApplyService;
 
     @Operation(summary = "申请退货")
     @PostMapping("/create")

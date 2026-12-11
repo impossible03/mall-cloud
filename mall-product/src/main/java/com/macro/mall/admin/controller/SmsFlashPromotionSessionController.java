@@ -6,11 +6,11 @@ import com.macro.mall.model.SmsFlashPromotionSession;
 import com.macro.mall.admin.service.SmsFlashPromotionSessionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 限时购场次管理Controller
  * Created by macro on 2018/11/16.
@@ -18,9 +18,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsFlashPromotionSessionController", description = "限时购场次管理")
 @RequestMapping("/flashSession")
+@RequiredArgsConstructor
 public class SmsFlashPromotionSessionController {
-    @Autowired
-    private SmsFlashPromotionSessionService flashPromotionSessionService;
+    private final SmsFlashPromotionSessionService flashPromotionSessionService;
 
     @Operation(summary = "添加场次")
     @PostMapping("/create")

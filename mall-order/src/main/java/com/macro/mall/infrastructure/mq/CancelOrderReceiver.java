@@ -8,13 +8,13 @@ import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageBuilder;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 import java.io.ObjectInputStream;
 import java.nio.charset.StandardCharsets;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 取消订单消息的接收者 —— ★ 带「退避重试 + 死信」的完整容错版。
  *
@@ -53,6 +53,7 @@ import java.nio.charset.StandardCharsets;
  * 收原始 Message 自己解析，才能保证**任何失败**都走同一套容错。
  */
 @Component
+@RequiredArgsConstructor
 public class CancelOrderReceiver {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CancelOrderReceiver.class);
@@ -63,11 +64,9 @@ public class CancelOrderReceiver {
     /** 自定义消息头：记录已重试次数 */
     private static final String HEADER_RETRY_COUNT = "x-retry-count";
 
-    @Autowired
-    private OmsPortalOrderService portalOrderService;
+    private final OmsPortalOrderService portalOrderService;
 
-    @Autowired
-    private AmqpTemplate amqpTemplate;
+    private final AmqpTemplate amqpTemplate;
 
     /**
      * 监听主队列（名称对应 {@link QueueEnum#QUEUE_ORDER_CANCEL}，注解里只能用字面量）

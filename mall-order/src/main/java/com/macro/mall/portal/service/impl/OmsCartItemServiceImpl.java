@@ -15,7 +15,6 @@ import com.macro.mall.portal.service.OmsCartItemService;
 import com.macro.mall.portal.service.OmsPromotionService;
 import com.macro.mall.portal.service.UmsMemberService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -25,28 +24,25 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 购物车管理Service实现类
  * Created by macro on 2018/8/2.
  */
 @Service
+@RequiredArgsConstructor
 public class OmsCartItemServiceImpl implements OmsCartItemService {
-    @Autowired
-    private OmsCartItemMapper cartItemMapper;
+    private final OmsCartItemMapper cartItemMapper;
     /**
      * ★ 商品 / 商品规格属性在商品库 → 走 Feign 读
      */
-    @Autowired
-    private ProductInternalClient productInternalClient;
+    private final ProductInternalClient productInternalClient;
     /**
      * ★ sku 库存在订单库（决策 6）→ 本地读
      */
-    @Autowired
-    private PmsSkuStockMapper skuStockMapper;
-    @Autowired
-    private OmsPromotionService promotionService;
-    @Autowired
-    private UmsMemberService memberService;
+    private final PmsSkuStockMapper skuStockMapper;
+    private final OmsPromotionService promotionService;
+    private final UmsMemberService memberService;
 
     @Override
     public int add(OmsCartItem cartItem) {

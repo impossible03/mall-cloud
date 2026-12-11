@@ -16,13 +16,13 @@ import com.macro.mall.model.PmsProductFullReductionExample;
 import com.macro.mall.model.PmsProductLadder;
 import com.macro.mall.model.PmsProductLadderExample;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品域内部接口（仅供服务间 Feign 调用，不对外暴露）。
  *
@@ -45,17 +45,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/internal/product")
 @Tag(name = "ProductInternalController", description = "商品域内部接口")
+@RequiredArgsConstructor
 public class ProductInternalController {
-    @Autowired
-    private PmsProductMapper productMapper;
-    @Autowired
-    private PmsProductAttributeMapper productAttributeMapper;
-    @Autowired
-    private PmsProductLadderMapper productLadderMapper;
-    @Autowired
-    private PmsProductFullReductionMapper productFullReductionMapper;
-    @Autowired
-    private PmsBrandMapper brandMapper;
+    private final PmsProductMapper productMapper;
+    private final PmsProductAttributeMapper productAttributeMapper;
+    private final PmsProductLadderMapper productLadderMapper;
+    private final PmsProductFullReductionMapper productFullReductionMapper;
+    private final PmsBrandMapper brandMapper;
 
     /**
      * 按 id 批量取商品（不过滤上下架/删除状态，由调用方自行判断，保持与单体 SQL 一致的语义）

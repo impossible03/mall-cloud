@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import lombok.RequiredArgsConstructor;
 /**
  * MinIO对象存储管理Controller
  * Created by macro on 2019/12/25.
@@ -28,6 +28,7 @@ import java.util.Date;
 @Tag(name = "MinioController", description = "MinIO对象存储管理")
 @RequestMapping("/minio")
 @RestController
+@RequiredArgsConstructor
 public class MinioController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MinioController.class);
@@ -36,10 +37,8 @@ public class MinioController {
     @Value("${minio.bucketName}")
     private String BUCKET_NAME;
 
-    @Autowired
-    private MinioClient minioClient;
-    @Autowired
-    private MinioUploadService minioUploadService;
+    private final MinioClient minioClient;
+    private final MinioUploadService minioUploadService;
 
     @Operation(summary = "初始化分片上传任务")
     @PostMapping("/upload/init")
@@ -56,19 +55,19 @@ public class MinioController {
 
     @Operation(summary = "查询上传进度")
     @GetMapping("/upload/status")
-    public CommonResult uploadStatus(@RequestParam("taskId") String taskId) {
+    public CommonResult uploadStatus(@RequestParam String taskId) {
         return CommonResult.success(minioUploadService.getStatus(taskId));
     }
 
     @Operation(summary = "合并分片完成上传")
     @PostMapping("/upload/complete")
-    public CommonResult completeUpload(@RequestParam("taskId") String taskId) {
+    public CommonResult completeUpload(@RequestParam String taskId) {
         return CommonResult.success(minioUploadService.complete(taskId));
     }
 
     @Operation(summary = "中止上传任务")
     @PostMapping("/upload/abort")
-    public CommonResult abortUpload(@RequestParam("taskId") String taskId) {
+    public CommonResult abortUpload(@RequestParam String taskId) {
         minioUploadService.abort(taskId);
         return CommonResult.success(null);
     }
@@ -117,7 +116,7 @@ public class MinioController {
 
     @Operation(summary = "文件删除")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("objectName") String objectName) {
+    public CommonResult delete(@RequestParam String objectName) {
         try {
             minioClient.removeObject(RemoveObjectArgs.builder().bucket(BUCKET_NAME).object(objectName).build());
             return CommonResult.success(null);

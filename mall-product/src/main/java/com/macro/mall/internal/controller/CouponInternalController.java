@@ -15,7 +15,6 @@ import com.macro.mall.model.SmsCouponProductCategoryRelationExample;
 import com.macro.mall.model.SmsCouponProductRelation;
 import com.macro.mall.model.SmsCouponProductRelationExample;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
@@ -26,6 +25,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 优惠券模板域内部接口（仅供服务间 Feign 调用，不对外暴露）。
  *
@@ -43,19 +43,14 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/internal/coupon")
 @Tag(name = "CouponInternalController", description = "优惠券模板域内部接口")
+@RequiredArgsConstructor
 public class CouponInternalController {
-    @Autowired
-    private SmsCouponMapper couponMapper;
-    @Autowired
-    private SmsCouponProductRelationMapper couponProductRelationMapper;
-    @Autowired
-    private SmsCouponProductCategoryRelationMapper couponProductCategoryRelationMapper;
-    @Autowired
-    private SmsCouponReceiveDao couponReceiveDao;
-    @Autowired
-    private CouponReceiveLogDao couponReceiveLogDao;
-    @Autowired
-    private PmsProductMapper productMapper;
+    private final SmsCouponMapper couponMapper;
+    private final SmsCouponProductRelationMapper couponProductRelationMapper;
+    private final SmsCouponProductCategoryRelationMapper couponProductCategoryRelationMapper;
+    private final SmsCouponReceiveDao couponReceiveDao;
+    private final CouponReceiveLogDao couponReceiveLogDao;
+    private final PmsProductMapper productMapper;
 
     /**
      * 按 id 批量取券模板
@@ -107,8 +102,8 @@ public class CouponInternalController {
      */
     @PostMapping("/decreaseCount")
     @Transactional(rollbackFor = Exception.class)
-    public Integer decreaseCount(@RequestParam("couponId") Long couponId,
-            @RequestParam("requestId") String requestId) {
+    public Integer decreaseCount(@RequestParam Long couponId,
+            @RequestParam String requestId) {
         if (couponReceiveLogDao.tryInsert(requestId, couponId) == 0) {
             Integer previous = couponReceiveLogDao.selectResult(requestId);
             return previous != null ? previous : 0;
@@ -128,7 +123,7 @@ public class CouponInternalController {
      * 「能在一个服务里就近查完的，就不要跨服务拼」。
      */
     @PostMapping("/listByProduct")
-    public List<SmsCoupon> listByProduct(@RequestParam("productId") Long productId) {
+    public List<SmsCoupon> listByProduct(@RequestParam Long productId) {
         List<Long> allCouponIds = new ArrayList<>();
         // 指定商品可用的券（use_type=2）
         SmsCouponProductRelationExample cprExample = new SmsCouponProductRelationExample();

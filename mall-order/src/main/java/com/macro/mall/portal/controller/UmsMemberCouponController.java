@@ -11,11 +11,11 @@ import com.macro.mall.portal.service.UmsMemberService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员优惠券管理Controller
  * Created by macro on 2018/8/29.
@@ -23,13 +23,11 @@ import java.util.List;
 @RestController
 @Tag(name = "UmsMemberCouponController", description = "用户优惠券管理")
 @RequestMapping("/member/coupon")
+@RequiredArgsConstructor
 public class UmsMemberCouponController {
-    @Autowired
-    private UmsMemberCouponService memberCouponService;
-    @Autowired
-    private OmsCartItemService cartItemService;
-    @Autowired
-    private UmsMemberService memberService;
+    private final UmsMemberCouponService memberCouponService;
+    private final OmsCartItemService cartItemService;
+    private final UmsMemberService memberService;
 
     @Operation(summary = "领取指定优惠券")
     @PostMapping("/add/{couponId}")

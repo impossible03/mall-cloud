@@ -7,11 +7,11 @@ import com.macro.mall.model.SmsFlashPromotionProductRelation;
 import com.macro.mall.admin.service.SmsFlashPromotionProductRelationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 限时购和商品关系管理Controller
  * Created by macro on 2018/11/16.
@@ -19,9 +19,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsFlashPromotionProductRelationController", description = "限时购和商品关系管理")
 @RequestMapping("/flashProductRelation")
+@RequiredArgsConstructor
 public class SmsFlashPromotionProductRelationController {
-    @Autowired
-    private SmsFlashPromotionProductRelationService relationService;
+    private final SmsFlashPromotionProductRelationService relationService;
 
     @Operation(summary = "批量选择商品添加关联")
     @PostMapping("/create")
@@ -62,10 +62,10 @@ public class SmsFlashPromotionProductRelationController {
 
     @Operation(summary = "分页查询不同场次关联及商品信息")
     @GetMapping("/list")
-    public CommonResult<CommonPage<SmsFlashPromotionProduct>> list(@RequestParam(value = "flashPromotionId") Long flashPromotionId,
-                                                                   @RequestParam(value = "flashPromotionSessionId") Long flashPromotionSessionId,
-                                                                   @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                                   @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<SmsFlashPromotionProduct>> list(@RequestParam Long flashPromotionId,
+                                                                   @RequestParam Long flashPromotionSessionId,
+                                                                   @RequestParam(defaultValue = "5") Integer pageSize,
+                                                                   @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsFlashPromotionProduct> flashPromotionProductList = relationService.list(flashPromotionId, flashPromotionSessionId, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(flashPromotionProductList));
     }

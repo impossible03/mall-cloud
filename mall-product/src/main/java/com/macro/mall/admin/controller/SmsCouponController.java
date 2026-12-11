@@ -7,11 +7,11 @@ import com.macro.mall.model.SmsCoupon;
 import com.macro.mall.admin.service.SmsCouponService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 优惠券管理Controller
  * Created by macro on 2018/8/28.
@@ -19,9 +19,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsCouponController", description = "优惠券管理")
 @RequestMapping("/coupon")
+@RequiredArgsConstructor
 public class SmsCouponController {
-    @Autowired
-    private SmsCouponService couponService;
+    private final SmsCouponService couponService;
     @Operation(summary = "添加优惠券")
     @PostMapping("/create")
     public CommonResult add(@RequestBody SmsCouponParam couponParam) {
@@ -55,10 +55,10 @@ public class SmsCouponController {
     @Operation(summary = "根据优惠券名称和类型分页获取优惠券列表")
     @GetMapping("/list")
     public CommonResult<CommonPage<SmsCoupon>> list(
-            @RequestParam(value = "name", required = false) String name,
-            @RequestParam(value = "type", required = false) Integer type,
-            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-            @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer type,
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsCoupon> couponList = couponService.list(name, type, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(couponList));
     }

@@ -6,11 +6,11 @@ import com.macro.mall.admin.dto.OssPolicyResult;
 import com.macro.mall.admin.service.OssService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * Oss对象存储管理Controller
  * Created by macro on 2018/4/26.
@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "OssController", description = "Oss对象存储管理")
 @RequestMapping("/aliyun/oss")
+@RequiredArgsConstructor
 public class OssController {
-    @Autowired
-    private OssService ossService;
+    private final OssService ossService;
 
     @Operation(summary = "Oss上传签名生成")
     @GetMapping("/policy")

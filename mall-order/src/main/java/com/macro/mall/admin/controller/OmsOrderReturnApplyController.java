@@ -9,11 +9,11 @@ import com.macro.mall.model.OmsOrderReturnApply;
 import com.macro.mall.admin.service.OmsOrderReturnApplyService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 订单退货申请管理Controller
  * Created by macro on 2018/10/18.
@@ -21,9 +21,9 @@ import java.util.List;
 @RestController
 @Tag(name = "OmsOrderReturnApplyController", description = "订单退货申请管理")
 @RequestMapping("/returnApply")
+@RequiredArgsConstructor
 public class OmsOrderReturnApplyController {
-    @Autowired
-    private OmsOrderReturnApplyService orderReturnApplyService;
+    private final OmsOrderReturnApplyService orderReturnApplyService;
 
     @Operation(summary = "分页查询退货申请")
     @GetMapping("/list")

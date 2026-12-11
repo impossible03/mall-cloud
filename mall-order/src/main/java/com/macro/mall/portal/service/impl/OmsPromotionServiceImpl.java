@@ -12,7 +12,6 @@ import com.macro.mall.portal.domain.CartPromotionItem;
 import com.macro.mall.portal.domain.PromotionProduct;
 import com.macro.mall.portal.service.OmsPromotionService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -20,22 +19,22 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 /**
  * Created by macro on 2018/8/27.
  * 促销管理Service实现类
  */
 @Service
+@RequiredArgsConstructor
 public class OmsPromotionServiceImpl implements OmsPromotionService {
     /**
      * ★ 商品 / 阶梯促销 / 满减促销都在商品库 → Feign 读
      */
-    @Autowired
-    private ProductInternalClient productInternalClient;
+    private final ProductInternalClient productInternalClient;
     /**
      * ★ sku 在订单库 → 本地读
      */
-    @Autowired
-    private PmsSkuStockMapper skuStockMapper;
+    private final PmsSkuStockMapper skuStockMapper;
 
     @Override
     public List<CartPromotionItem> calcCartPromotion(List<OmsCartItem> cartItemList) {

@@ -7,11 +7,11 @@ import com.macro.mall.model.OmsOrder;
 import com.macro.mall.admin.service.OmsOrderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 订单管理Controller
  * Created by macro on 2018/10/11.
@@ -19,9 +19,9 @@ import java.util.List;
 @RestController
 @Tag(name = "OmsOrderController", description = "订单管理")
 @RequestMapping("/order")
+@RequiredArgsConstructor
 public class OmsOrderController {
-    @Autowired
-    private OmsOrderService orderService;
+    private final OmsOrderService orderService;
 
     @Operation(summary = "查询订单")
     @GetMapping("/list")

@@ -9,23 +9,21 @@ import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.PmsProductExample;
 import com.macro.mall.infrastructure.persistence.mybatis.HomeDao;
 import com.macro.mall.portal.service.PmsPortalBrandService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 前台品牌管理Service实现类
  * Created by macro on 2020/5/15.
  */
 @Service
+@RequiredArgsConstructor
 public class PmsPortalBrandServiceImpl implements PmsPortalBrandService {
-    @Autowired
-    private HomeDao homeDao;
-    @Autowired
-    private PmsBrandMapper brandMapper;
-    @Autowired
-    private PmsProductMapper productMapper;
+    private final HomeDao homeDao;
+    private final PmsBrandMapper brandMapper;
+    private final PmsProductMapper productMapper;
 
     @Override
     public List<PmsBrand> recommendList(Integer pageNum, Integer pageSize) {

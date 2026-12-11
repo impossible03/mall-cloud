@@ -5,11 +5,11 @@ import com.macro.mall.model.OmsCompanyAddress;
 import com.macro.mall.admin.service.OmsCompanyAddressService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 收货地址管理Controller
  * Created by macro on 2018/10/18.
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "OmsCompanyAddressController", description = "收货地址管理")
 @RequestMapping("/companyAddress")
+@RequiredArgsConstructor
 public class OmsCompanyAddressController {
-    @Autowired
-    private OmsCompanyAddressService companyAddressService;
+    private final OmsCompanyAddressService companyAddressService;
 
     @Operation(summary = "获取所有收货地址")
     @GetMapping("/list")

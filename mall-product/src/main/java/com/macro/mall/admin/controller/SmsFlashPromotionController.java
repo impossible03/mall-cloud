@@ -6,11 +6,11 @@ import com.macro.mall.model.SmsFlashPromotion;
 import com.macro.mall.admin.service.SmsFlashPromotionService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 限时购活动管理Controller
  * Created by macro on 2018/11/16.
@@ -18,9 +18,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsFlashPromotionController", description = "限时购活动管理")
 @RequestMapping("/flash")
+@RequiredArgsConstructor
 public class SmsFlashPromotionController {
-    @Autowired
-    private SmsFlashPromotionService flashPromotionService;
+    private final SmsFlashPromotionService flashPromotionService;
 
     @Operation(summary = "添加活动")
     @PostMapping("/create")
@@ -71,9 +71,9 @@ public class SmsFlashPromotionController {
 
     @Operation(summary = "根据活动名称分页查询活动")
     @GetMapping("/list")
-    public CommonResult<CommonPage<SmsFlashPromotion>> getItem(@RequestParam(value = "keyword", required = false) String keyword,
-                          @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                          @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<SmsFlashPromotion>> getItem(@RequestParam(required = false) String keyword,
+                          @RequestParam(defaultValue = "5") Integer pageSize,
+                          @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsFlashPromotion> flashPromotionList = flashPromotionService.list(keyword, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(flashPromotionList));
     }

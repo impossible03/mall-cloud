@@ -6,11 +6,11 @@ import com.macro.mall.mapper.SmsCouponHistoryMapper;
 import com.macro.mall.model.SmsCouponHistory;
 import com.macro.mall.model.SmsCouponHistoryExample;
 import com.macro.mall.admin.service.SmsCouponHistoryService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 优惠券领取记录管理Service实现类
  * Created by macro on 2018/11/6.
@@ -20,9 +20,9 @@ import java.util.List;
  * 迁过来之后仍然是纯本地单表查询，不需要任何 Feign 调用。
  */
 @Service
+@RequiredArgsConstructor
 public class SmsCouponHistoryServiceImpl implements SmsCouponHistoryService {
-    @Autowired
-    private SmsCouponHistoryMapper historyMapper;
+    private final SmsCouponHistoryMapper historyMapper;
 
     @Override
     public List<SmsCouponHistory> list(Long couponId, Integer useStatus, String orderSn, Integer pageSize,

@@ -14,7 +14,6 @@ import com.macro.mall.admin.service.UmsAdminService;
 import com.macro.mall.admin.service.UmsRoleService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 后台用户管理Controller
  * Created by macro on 2018/4/26.
@@ -32,18 +32,16 @@ import java.util.stream.Collectors;
 @RestController
 @Tag(name = "UmsAdminController", description = "后台用户管理")
 @RequestMapping("/admin")
+@RequiredArgsConstructor
 public class UmsAdminController {
     @Value("${jwt.tokenHeader}")
     private String tokenHeader;
     @Value("${jwt.tokenHead}")
     private String tokenHead;
-    @Autowired
-    private UmsAdminService adminService;
-    @Autowired
-    private UmsRoleService roleService;
+    private final UmsAdminService adminService;
+    private final UmsRoleService roleService;
     /** 用户-角色关系变了 → 该用户的权限集合要重建 */
-    @Autowired
-    private RbacDataPublisher rbacDataPublisher;
+    private final RbacDataPublisher rbacDataPublisher;
 
     @Operation(summary = "用户注册")
     @PostMapping("/register")

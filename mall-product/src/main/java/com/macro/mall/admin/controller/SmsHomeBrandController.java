@@ -6,11 +6,11 @@ import com.macro.mall.model.SmsHomeBrand;
 import com.macro.mall.admin.service.SmsHomeBrandService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 首页品牌管理Controller
  * Created by macro on 2018/11/6.
@@ -18,9 +18,9 @@ import java.util.List;
 @RestController
 @Tag(name = "SmsHomeBrandController", description = "首页品牌管理")
 @RequestMapping("/home/brand")
+@RequiredArgsConstructor
 public class SmsHomeBrandController {
-    @Autowired
-    private SmsHomeBrandService homeBrandService;
+    private final SmsHomeBrandService homeBrandService;
 
     @Operation(summary = "添加首页推荐品牌")
     @PostMapping("/create")
@@ -44,7 +44,7 @@ public class SmsHomeBrandController {
 
     @Operation(summary = "批量删除推荐品牌")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = homeBrandService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -54,7 +54,7 @@ public class SmsHomeBrandController {
 
     @Operation(summary = "批量修改推荐品牌状态")
     @PostMapping("/update/recommendStatus")
-    public CommonResult updateRecommendStatus(@RequestParam("ids") List<Long> ids, @RequestParam Integer recommendStatus) {
+    public CommonResult updateRecommendStatus(@RequestParam List<Long> ids, @RequestParam Integer recommendStatus) {
         int count = homeBrandService.updateRecommendStatus(ids, recommendStatus);
         if (count > 0) {
             return CommonResult.success(count);
@@ -64,10 +64,10 @@ public class SmsHomeBrandController {
 
     @Operation(summary = "分页查询推荐品牌")
     @GetMapping("/list")
-    public CommonResult<CommonPage<SmsHomeBrand>> list(@RequestParam(value = "brandName", required = false) String brandName,
-                                                       @RequestParam(value = "recommendStatus", required = false) Integer recommendStatus,
-                                                       @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                       @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<SmsHomeBrand>> list(@RequestParam(required = false) String brandName,
+                                                       @RequestParam(required = false) Integer recommendStatus,
+                                                       @RequestParam(defaultValue = "5") Integer pageSize,
+                                                       @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsHomeBrand> homeBrandList = homeBrandService.list(brandName, recommendStatus, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(homeBrandList));
     }

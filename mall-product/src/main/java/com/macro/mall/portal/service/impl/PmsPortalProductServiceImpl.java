@@ -11,37 +11,29 @@ import com.macro.mall.portal.domain.PmsProductCategoryNode;
 import com.macro.mall.portal.service.PmsPortalProductService;
 import com.macro.mall.infrastructure.feign.OrderSkuClient;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 前台订单管理Service实现类
  * Created by macro on 2020/4/6.
  */
 @Service
+@RequiredArgsConstructor
 public class PmsPortalProductServiceImpl implements PmsPortalProductService {
-    @Autowired
-    private PmsProductMapper productMapper;
-    @Autowired
-    private PmsProductCategoryMapper productCategoryMapper;
-    @Autowired
-    private PmsBrandMapper brandMapper;
-    @Autowired
-    private PmsProductAttributeMapper productAttributeMapper;
-    @Autowired
-    private PmsProductAttributeValueMapper productAttributeValueMapper;
+    private final PmsProductMapper productMapper;
+    private final PmsProductCategoryMapper productCategoryMapper;
+    private final PmsBrandMapper brandMapper;
+    private final PmsProductAttributeMapper productAttributeMapper;
+    private final PmsProductAttributeValueMapper productAttributeValueMapper;
     /** ★ sku 库存表在订单库（决策 6）→ 读 sku 也要走 Feign */
-    @Autowired
-    private OrderSkuClient orderSkuClient;
-    @Autowired
-    private PmsProductLadderMapper productLadderMapper;
-    @Autowired
-    private PmsProductFullReductionMapper productFullReductionMapper;
-    @Autowired
-    private PortalProductDao portalProductDao;
+    private final OrderSkuClient orderSkuClient;
+    private final PmsProductLadderMapper productLadderMapper;
+    private final PmsProductFullReductionMapper productFullReductionMapper;
+    private final PortalProductDao portalProductDao;
 
     @Override
     public List<PmsProduct> search(String keyword, Long brandId, Long productCategoryId, Integer pageNum,

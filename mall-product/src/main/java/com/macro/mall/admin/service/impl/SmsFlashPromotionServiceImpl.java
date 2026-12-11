@@ -6,20 +6,20 @@ import com.macro.mall.mapper.SmsFlashPromotionMapper;
 import com.macro.mall.model.SmsFlashPromotion;
 import com.macro.mall.model.SmsFlashPromotionExample;
 import com.macro.mall.admin.service.SmsFlashPromotionService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 限时购活动管理Service实现类
  * Created by macro on 2018/11/16.
  */
 @Service
+@RequiredArgsConstructor
 public class SmsFlashPromotionServiceImpl implements SmsFlashPromotionService {
-    @Autowired
-    private SmsFlashPromotionMapper flashPromotionMapper;
+    private final SmsFlashPromotionMapper flashPromotionMapper;
 
     @Override
     public int create(SmsFlashPromotion flashPromotion) {

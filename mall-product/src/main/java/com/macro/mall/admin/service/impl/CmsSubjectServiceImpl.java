@@ -6,19 +6,19 @@ import com.macro.mall.mapper.CmsSubjectMapper;
 import com.macro.mall.model.CmsSubject;
 import com.macro.mall.model.CmsSubjectExample;
 import com.macro.mall.admin.service.CmsSubjectService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品专题管理Service实现类
  * Created by macro on 2018/6/1.
  */
 @Service
+@RequiredArgsConstructor
 public class CmsSubjectServiceImpl implements CmsSubjectService {
-    @Autowired
-    private CmsSubjectMapper subjectMapper;
+    private final CmsSubjectMapper subjectMapper;
 
     @Override
     public List<CmsSubject> listAll() {

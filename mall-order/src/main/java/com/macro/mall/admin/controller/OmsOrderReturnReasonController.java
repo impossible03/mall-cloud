@@ -6,11 +6,11 @@ import com.macro.mall.model.OmsOrderReturnReason;
 import com.macro.mall.admin.service.OmsOrderReturnReasonService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 退货原因管理Controller
  * Created by macro on 2018/10/17.
@@ -18,9 +18,9 @@ import java.util.List;
 @RestController
 @Tag(name = "OmsOrderReturnReasonController", description = "退货原因管理")
 @RequestMapping("/returnReason")
+@RequiredArgsConstructor
 public class OmsOrderReturnReasonController {
-    @Autowired
-    private OmsOrderReturnReasonService orderReturnReasonService;
+    private final OmsOrderReturnReasonService orderReturnReasonService;
 
     @Operation(summary = "添加退货原因")
     @PostMapping("/create")

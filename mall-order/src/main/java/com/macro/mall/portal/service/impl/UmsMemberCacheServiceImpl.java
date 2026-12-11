@@ -5,22 +5,21 @@ import com.macro.mall.mapper.UmsMemberMapper;
 import com.macro.mall.model.UmsMember;
 import com.macro.mall.portal.service.UmsMemberCacheService;
 import com.macro.mall.infrastructure.security.annotation.CacheException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
 /**
  * UmsMemberCacheService实现类
  * Created by macro on 2020/3/14.
  */
 @Service
+@RequiredArgsConstructor
 public class UmsMemberCacheServiceImpl implements UmsMemberCacheService {
 
-    @Autowired
-    private RedisService redisService;
+    private final RedisService redisService;
 
-    @Autowired
-    private UmsMemberMapper memberMapper;
+    private final UmsMemberMapper memberMapper;
     @Value("${redis.database}")
     private String REDIS_DATABASE;
     @Value("${redis.expire.common}")

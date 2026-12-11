@@ -12,28 +12,24 @@ import com.macro.mall.model.*;
 import com.macro.mall.admin.service.PmsProductCategoryService;
 import org.springframework.util.CollectionUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 商品分类管理Service实现类
  * Created by macro on 2018/4/26.
  */
 @Service
+@RequiredArgsConstructor
 public class PmsProductCategoryServiceImpl implements PmsProductCategoryService {
-    @Autowired
-    private PmsProductCategoryMapper productCategoryMapper;
-    @Autowired
-    private PmsProductMapper productMapper;
-    @Autowired
-    private PmsProductCategoryAttributeRelationDao productCategoryAttributeRelationDao;
-    @Autowired
-    private PmsProductCategoryAttributeRelationMapper productCategoryAttributeRelationMapper;
-    @Autowired
-    private PmsProductCategoryDao productCategoryDao;
+    private final PmsProductCategoryMapper productCategoryMapper;
+    private final PmsProductMapper productMapper;
+    private final PmsProductCategoryAttributeRelationDao productCategoryAttributeRelationDao;
+    private final PmsProductCategoryAttributeRelationMapper productCategoryAttributeRelationMapper;
+    private final PmsProductCategoryDao productCategoryDao;
     @Override
     public int create(PmsProductCategoryParam pmsProductCategoryParam) {
         PmsProductCategory productCategory = new PmsProductCategory();

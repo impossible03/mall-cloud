@@ -16,7 +16,6 @@ import com.macro.mall.portal.service.UmsMemberService;
 import io.jsonwebtoken.Claims;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,26 +25,22 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 会员管理Service实现类
  * Created by macro on 2018/8/3.
  */
 @Service
+@RequiredArgsConstructor
 public class UmsMemberServiceImpl implements UmsMemberService {
     private static final Logger LOGGER = LoggerFactory.getLogger(UmsMemberServiceImpl.class);
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
     /** JWT 签发（mall-common-core，与单体同格式） */
-    @Autowired
-    private JwtUtil jwtUtil;
-    @Autowired
-    private JwtProperties jwtProperties;
-    @Autowired
-    private UmsMemberMapper memberMapper;
-    @Autowired
-    private UmsMemberLevelMapper memberLevelMapper;
-    @Autowired
-    private UmsMemberCacheService memberCacheService;
+    private final JwtUtil jwtUtil;
+    private final JwtProperties jwtProperties;
+    private final UmsMemberMapper memberMapper;
+    private final UmsMemberLevelMapper memberLevelMapper;
+    private final UmsMemberCacheService memberCacheService;
     @Value("${redis.key.authCode}")
     private String REDIS_KEY_PREFIX_AUTH_CODE;
     @Value("${redis.expire.authCode}")

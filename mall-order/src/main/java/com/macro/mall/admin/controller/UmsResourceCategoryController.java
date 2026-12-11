@@ -5,11 +5,11 @@ import com.macro.mall.model.UmsResourceCategory;
 import com.macro.mall.admin.service.UmsResourceCategoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 /**
  * 后台资源分类管理Controller
  * Created by macro on 2020/2/5.
@@ -17,9 +17,9 @@ import java.util.List;
 @RestController
 @Tag(name = "UmsResourceCategoryController", description = "后台资源分类管理")
 @RequestMapping("/resourceCategory")
+@RequiredArgsConstructor
 public class UmsResourceCategoryController {
-    @Autowired
-    private UmsResourceCategoryService resourceCategoryService;
+    private final UmsResourceCategoryService resourceCategoryService;
 
     @Operation(summary = "查询所有后台资源分类")
     @GetMapping("/listAll")
