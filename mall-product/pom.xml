@@ -87,6 +87,11 @@
         </dependency>
         <!-- ⚠️ 故意不引 mall-security：
              鉴权已上移到网关（Spring Security 的 Servlet 过滤器链在微服务里既不需要、也不该有） -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
