@@ -7,8 +7,8 @@ import com.macro.mall.model.PmsProductCategory;
 import com.macro.mall.portal.domain.HomeContentResult;
 import com.macro.mall.portal.service.HomeService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,12 +20,9 @@ import java.util.List;
 @RestController
 @Tag(name = "HomeController", description = "首页内容管理")
 @RequestMapping("/home")
+@RequiredArgsConstructor
 public class HomeController {
     private final HomeService homeService;
-
-    HomeController(HomeService homeService) {
-        this.homeService = homeService;
-    }
 
     @Operation(summary = "首页内容信息展示")
     @GetMapping("/content")
@@ -60,9 +57,9 @@ public class HomeController {
 
     @Operation(summary = "分页获取人气推荐商品")
     @GetMapping("/hotProductList")
-    public CommonResult<List<PmsProduct>> hotProductList(@RequestParam(defaultValue = "6") Integer pageSize,
-            @RequestParam(defaultValue = "1") Integer pageNum) {
-        List<PmsProduct> productList = homeService.hotProductList(pageSize, pageNum);
+    public CommonResult<List<PmsProduct>> hotProductList(@RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "6") Integer pageSize) {
+        List<PmsProduct> productList = homeService.hotProductList(pageNum, pageSize);
         return CommonResult.success(productList);
     }
 
@@ -70,7 +67,7 @@ public class HomeController {
     @GetMapping("/newProductList")
     public CommonResult<List<PmsProduct>> newProductList(@RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "6") Integer pageSize) {
-        List<PmsProduct> productList = homeService.newProductList(pageSize, pageNum);
+        List<PmsProduct> productList = homeService.newProductList(pageNum, pageSize);
         return CommonResult.success(productList);
     }
 }
