@@ -1,6 +1,10 @@
 # ============================================================================
-# mall-cloud 服务器应用编排（4 个服务）
+# 【可选】mall-cloud 应用容器化编排（4 个服务）
 # ----------------------------------------------------------------------------
+# ⚠️ 当前服务器实际部署方式不是本文件，而是：
+#      JDK 17 + systemd + java -jar，见 document/deploy/systemd/
+#    本文件只用于“以后想把四个应用也容器化”时参考。
+#
 # 服务器实际只部署：
 #   mall-gateway  : 8080  统一入口
 #   mall-product  : 8081  商品域
@@ -12,7 +16,7 @@
 #
 # 使用方式（Linux 单机）：
 #   1. 先启动基础设施：docker compose -f docker-compose-env.yml up -d
-#   2. 再启动应用：    docker compose -f docker-compose-app.yml up -d
+#   2. 构建四个镜像后： docker compose -f docker-compose-app.yml up -d
 #   3. 查看日志：      docker compose -f docker-compose-app.yml logs -f mall-order
 #
 # 说明：

@@ -1,5 +1,5 @@
-# mall-cloud 通用运行镜像
-# 构建时把任意服务的 Spring Boot fat jar 传进来：
+# mall-cloud 可选运行镜像（服务器实际使用 JDK 17 + systemd + jar，不依赖本文件）
+# 仅当需要把应用容器化时使用：
 #   docker build --build-arg JAR_FILE=mall-gateway/target/mall-gateway-1.0-SNAPSHOT.jar -t mall/mall-gateway:1.0-SNAPSHOT .
 FROM eclipse-temurin:17-jre
 

@@ -120,18 +120,26 @@ mvn -pl mall-ai      spring-boot:run   # 8084（需先配置 AI/Embedding 环境
 
 ### 服务器部署（4 个应用）
 
-```bash
-cd document/docker
+服务器使用 **JDK 17 + systemd + jar**，不是应用容器。
 
+```bash
 # 1) 基础设施：MySQL / Redis / Nacos / RabbitMQ / MongoDB / MinIO
+cd document/docker
 docker compose -f docker-compose-env.yml up -d
 
-# 2) 四个应用：需要先构建镜像 mall/mall-{gateway,product,order,ai}:1.0-SNAPSHOT
-docker compose -f docker-compose-app.yml up -d
+# 2) 构建 jar 并上传到 /opt/app/jars
+cd ../..
+mvn clean package -DskipTests
+
+# 3) 安装/更新 systemd 单元
+sudo cp document/deploy/systemd/*.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now mall-gateway mall-product mall-order mall-ai
 ```
 
-- `docker-compose-env.yml` 不再包含 Elasticsearch/Logstash/Kibana；
-- `docker-compose-app.yml` 只包含 `gateway/product/order/ai`；
+- 四个 systemd 单元在 `document/deploy/systemd/`；
+- Nginx `server {}` 片段在 `document/deploy/nginx/mall-admin.conf`；
+- `docker-compose-env.yml` 只负责基础设施，不包含 Elasticsearch/Logstash/Kibana；
 - `mall-search` 只在本地需要 ES 检索时启动，不属于服务器 4 服务。
 
 ---

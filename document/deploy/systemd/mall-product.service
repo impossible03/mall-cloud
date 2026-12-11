@@ -1,0 +1,16 @@
+[Unit]
+Description=mall-product
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/app/jars
+ExecStart=/usr/bin/java -Xms256m -Xmx384m -jar /opt/app/jars/mall-product-1.0-SNAPSHOT.jar --spring.profiles.active=dev
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/opt/app/jars/mall-product.log
+StandardError=append:/opt/app/jars/mall-product.log
+
+[Install]
+WantedBy=multi-user.target

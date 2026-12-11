@@ -1,0 +1,16 @@
+[Unit]
+Description=mall-gateway
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/app/jars
+ExecStart=/usr/bin/java -Xms256m -Xmx384m -jar /opt/app/jars/mall-gateway-1.0-SNAPSHOT.jar --spring.profiles.active=dev --spring.config.import=optional:nacos:mall-gateway.yaml
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/opt/app/jars/mall-gateway.log
+StandardError=append:/opt/app/jars/mall-gateway.log
+
+[Install]
+WantedBy=multi-user.target

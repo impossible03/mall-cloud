@@ -1,0 +1,18 @@
+[Unit]
+Description=mall-ai
+After=network.target docker.service
+Wants=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/app/jars
+ExecStart=/usr/bin/java -Xms256m -Xmx384m -jar /opt/app/jars/mall-ai-1.0-SNAPSHOT.jar --spring.profiles.active=dev
+Restart=always
+RestartSec=15
+StandardOutput=append:/opt/app/jars/mall-ai.log
+StandardError=append:/opt/app/jars/mall-ai.log
+
+[Install]
+WantedBy=multi-user.target

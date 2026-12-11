@@ -1,0 +1,16 @@
+[Unit]
+Description=mall-order
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/app/jars
+ExecStart=/usr/bin/java -Xms256m -Xmx384m -jar /opt/app/jars/mall-order-1.0-SNAPSHOT.jar --spring.profiles.active=dev --spring.config.import=optional:nacos:mall-order.yaml
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/opt/app/jars/mall-order.log
+StandardError=append:/opt/app/jars/mall-order.log
+
+[Install]
+WantedBy=multi-user.target
