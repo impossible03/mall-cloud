@@ -33,7 +33,7 @@ public interface OrderSkuClient {
 
     /** 按商品 ID 查 sku 列表 */
     @PostMapping("/listByProductId")
-    List<PmsSkuStock> listByProductId(@RequestParam("productId") Long productId);
+    List<PmsSkuStock> listByProductId(@RequestParam Long productId);
 
     /** 批量新增 */
     @PostMapping("/batchInsert")
@@ -49,5 +49,5 @@ public interface OrderSkuClient {
 
     /** 按商品 ID 删除全部 sku */
     @PostMapping("/deleteByProductId")
-    Integer deleteByProductId(@RequestParam("productId") Long productId);
+    Integer deleteByProductId(@RequestParam Long productId);
 }
