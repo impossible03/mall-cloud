@@ -1,4 +1,4 @@
-package com.macro.mall.component;
+package com.macro.mall.infrastructure.component;
 
 import java.util.HashSet;
 import java.util.List;

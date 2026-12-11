@@ -44,7 +44,7 @@ public class OmsOrderReturnReasonController {
 
     @Operation(summary = "批量删除退货原因")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = orderReturnReasonService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -54,8 +54,8 @@ public class OmsOrderReturnReasonController {
 
     @Operation(summary = "分页查询退货原因")
     @GetMapping("/list")
-    public CommonResult<CommonPage<OmsOrderReturnReason>> list(@RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                               @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<OmsOrderReturnReason>> list(@RequestParam(defaultValue = "5") Integer pageSize,
+                                                               @RequestParam(defaultValue = "1") Integer pageNum) {
         List<OmsOrderReturnReason> reasonList = orderReturnReasonService.list(pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(reasonList));
     }
@@ -69,8 +69,8 @@ public class OmsOrderReturnReasonController {
 
     @Operation(summary = "修改退货原因启用状态")
     @PostMapping("/update/status")
-    public CommonResult updateStatus(@RequestParam(value = "status") Integer status,
-                                     @RequestParam("ids") List<Long> ids) {
+    public CommonResult updateStatus(@RequestParam Integer status,
+                                     @RequestParam List<Long> ids) {
         int count = orderReturnReasonService.updateStatus(ids, status);
         if (count > 0) {
             return CommonResult.success(count);

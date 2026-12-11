@@ -1,6 +1,6 @@
-package com.macro.mall.security.aspect;
+package com.macro.mall.infrastructure.security.aspect;
 
-import com.macro.mall.security.annotation.CacheException;
+import com.macro.mall.infrastructure.security.annotation.CacheException;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.Around;

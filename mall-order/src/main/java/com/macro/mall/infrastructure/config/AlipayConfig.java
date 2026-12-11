@@ -1,4 +1,4 @@
-package com.macro.mall.portal.config;
+package com.macro.mall.infrastructure.config;
 
 import lombok.Getter;
 import lombok.Setter;

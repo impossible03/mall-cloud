@@ -68,8 +68,8 @@ public class UmsMenuController {
     @Operation(summary = "根据上级菜单ID分页查询菜单")
     @GetMapping("/list/{parentId}")
     public CommonResult<CommonPage<UmsMenu>> list(@PathVariable Long parentId,
-                                                  @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                  @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                  @RequestParam(defaultValue = "5") Integer pageSize,
+                                                  @RequestParam(defaultValue = "1") Integer pageNum) {
         List<UmsMenu> menuList = menuService.list(parentId, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(menuList));
     }
@@ -83,7 +83,7 @@ public class UmsMenuController {
 
     @Operation(summary = "根据ID修改菜单显示状态")
     @PostMapping("/updateHidden/{id}")
-    public CommonResult updateHidden(@PathVariable Long id, @RequestParam("hidden") Integer hidden) {
+    public CommonResult updateHidden(@PathVariable Long id, @RequestParam Integer hidden) {
         int count = menuService.updateHidden(id, hidden);
         if (count > 0) {
             return CommonResult.success(count);

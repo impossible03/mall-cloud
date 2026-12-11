@@ -29,11 +29,11 @@ public class SmsCouponHistoryController {
 
     @Operation(summary = "根据优惠券id，使用状态，订单编号分页获取领取记录")
     @GetMapping("/list")
-    public CommonResult<CommonPage<SmsCouponHistory>> list(@RequestParam(value = "couponId", required = false) Long couponId,
-                                                           @RequestParam(value = "useStatus", required = false) Integer useStatus,
-                                                           @RequestParam(value = "orderSn", required = false) String orderSn,
-                                                           @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                           @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<SmsCouponHistory>> list(@RequestParam(required = false) Long couponId,
+                                                           @RequestParam(required = false) Integer useStatus,
+                                                           @RequestParam(required = false) String orderSn,
+                                                           @RequestParam(defaultValue = "5") Integer pageSize,
+                                                           @RequestParam(defaultValue = "1") Integer pageNum) {
         List<SmsCouponHistory> historyList = historyService.list(couponId, useStatus, orderSn, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(historyList));
     }

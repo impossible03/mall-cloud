@@ -23,7 +23,7 @@ public class UmsMemberLevelController {
 
     @Operation(summary = "查询所有会员等级")
     @GetMapping("/list")
-    public CommonResult<List<UmsMemberLevel>> list(@RequestParam("defaultStatus") Integer defaultStatus) {
+    public CommonResult<List<UmsMemberLevel>> list(@RequestParam Integer defaultStatus) {
         List<UmsMemberLevel> memberLevelList = memberLevelService.list(defaultStatus);
         return CommonResult.success(memberLevelList);
     }

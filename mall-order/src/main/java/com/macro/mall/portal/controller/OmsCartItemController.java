@@ -80,7 +80,7 @@ public class OmsCartItemController {
 
     @Operation(summary = "删除购物车中的指定商品")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = cartItemService.delete(memberService.getCurrentMember().getId(), ids);
         if (count > 0) {
             return CommonResult.success(count);

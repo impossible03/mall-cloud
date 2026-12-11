@@ -36,7 +36,7 @@ public class MemberReadHistoryController {
 
     @Operation(summary = "删除浏览记录")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<String> ids) {
+    public CommonResult delete(@RequestParam List<String> ids) {
         int count = memberReadHistoryService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -54,8 +54,8 @@ public class MemberReadHistoryController {
 
     @Operation(summary = "分页获取浏览记录")
     @GetMapping("/list")
-    public CommonResult<CommonPage<MemberReadHistory>> list(@RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum,
-                                                            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize) {
+    public CommonResult<CommonPage<MemberReadHistory>> list(@RequestParam(defaultValue = "1") Integer pageNum,
+                                                            @RequestParam(defaultValue = "5") Integer pageSize) {
         Page<MemberReadHistory> page = memberReadHistoryService.list(pageNum, pageSize);
         return CommonResult.success(CommonPage.restPage(page));
     }

@@ -1,4 +1,4 @@
-package com.macro.mall.portal.config;
+package com.macro.mall.infrastructure.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.ExternalDocumentation;

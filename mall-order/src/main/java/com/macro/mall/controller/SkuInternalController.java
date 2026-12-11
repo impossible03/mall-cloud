@@ -46,7 +46,7 @@ public class SkuInternalController {
 
     /** 按商品 ID 查 sku 列表（商品详情、商品编辑回显都要用） */
     @PostMapping("/listByProductId")
-    public List<PmsSkuStock> listByProductId(@RequestParam("productId") Long productId) {
+    public List<PmsSkuStock> listByProductId(@RequestParam Long productId) {
         PmsSkuStockExample example = new PmsSkuStockExample();
         example.createCriteria().andProductIdEqualTo(productId);
         return skuStockMapper.selectByExample(example);
@@ -95,7 +95,7 @@ public class SkuInternalController {
 
     /** 按商品 ID 删除其全部 sku（商品编辑时前端未传 sku 列表 → 全删） */
     @PostMapping("/deleteByProductId")
-    public int deleteByProductId(@RequestParam("productId") Long productId) {
+    public int deleteByProductId(@RequestParam Long productId) {
         PmsSkuStockExample example = new PmsSkuStockExample();
         example.createCriteria().andProductIdEqualTo(productId);
         return skuStockMapper.deleteByExample(example);

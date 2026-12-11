@@ -50,11 +50,11 @@ public interface CouponInternalClient {
      *                  保证 Outbox 的「至少一次投递」不会变成「重复扣减」。
      */
     @PostMapping("/decreaseCount")
-    Integer decreaseCount(@RequestParam("couponId") Long couponId, @RequestParam("requestId") String requestId);
+    Integer decreaseCount(@RequestParam Long couponId, @RequestParam String requestId);
 
     /**
      * 获取某商品可领取的优惠券（实现整体在商品服务侧）
      */
     @PostMapping("/listByProduct")
-    List<SmsCoupon> listByProduct(@RequestParam("productId") Long productId);
+    List<SmsCoupon> listByProduct(@RequestParam Long productId);
 }

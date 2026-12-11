@@ -1,4 +1,4 @@
-package com.macro.mall.order.config;
+package com.macro.mall.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

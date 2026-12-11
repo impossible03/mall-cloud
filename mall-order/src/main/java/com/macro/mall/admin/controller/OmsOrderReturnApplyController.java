@@ -28,15 +28,15 @@ public class OmsOrderReturnApplyController {
     @Operation(summary = "分页查询退货申请")
     @GetMapping("/list")
     public CommonResult<CommonPage<OmsOrderReturnApply>> list(OmsReturnApplyQueryParam queryParam,
-                                                              @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                              @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                              @RequestParam(defaultValue = "5") Integer pageSize,
+                                                              @RequestParam(defaultValue = "1") Integer pageNum) {
         List<OmsOrderReturnApply> returnApplyList = orderReturnApplyService.list(queryParam, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(returnApplyList));
     }
 
     @Operation(summary = "批量删除退货申请")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = orderReturnApplyService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);

@@ -1,4 +1,4 @@
-package com.macro.mall.order.config;
+package com.macro.mall.infrastructure.config;
 
 import com.alibaba.csp.sentinel.slots.block.RuleConstant;
 import com.alibaba.csp.sentinel.slots.block.degrade.DegradeRule;

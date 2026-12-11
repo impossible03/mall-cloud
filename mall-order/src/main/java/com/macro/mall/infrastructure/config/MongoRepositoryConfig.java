@@ -1,4 +1,4 @@
-package com.macro.mall.order.config;
+package com.macro.mall.infrastructure.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;

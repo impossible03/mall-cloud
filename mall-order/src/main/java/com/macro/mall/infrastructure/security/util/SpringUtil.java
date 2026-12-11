@@ -1,4 +1,4 @@
-package com.macro.mall.security.util;
+package com.macro.mall.infrastructure.security.util;
 
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;

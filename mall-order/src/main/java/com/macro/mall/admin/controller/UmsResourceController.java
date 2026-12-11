@@ -2,7 +2,7 @@ package com.macro.mall.admin.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.component.RbacDataPublisher;
+import com.macro.mall.infrastructure.component.RbacDataPublisher;
 import com.macro.mall.model.UmsResource;
 import com.macro.mall.service.UmsResourceService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -83,8 +83,8 @@ public class UmsResourceController {
     public CommonResult<CommonPage<UmsResource>> list(@RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String nameKeyword,
             @RequestParam(required = false) String urlKeyword,
-            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-            @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
         List<UmsResource> resourceList = resourceService.list(categoryId, nameKeyword, urlKeyword, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(resourceList));
     }

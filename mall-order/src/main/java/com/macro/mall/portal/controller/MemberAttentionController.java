@@ -44,8 +44,8 @@ public class MemberAttentionController {
 
     @Operation(summary = "分页查询当前用户品牌关注列表")
     @GetMapping("/list")
-    public CommonResult<CommonPage<MemberBrandAttention>> list(@RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum,
-                                                               @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize) {
+    public CommonResult<CommonPage<MemberBrandAttention>> list(@RequestParam(defaultValue = "1") Integer pageNum,
+                                                               @RequestParam(defaultValue = "5") Integer pageSize) {
         Page<MemberBrandAttention> page = memberAttentionService.list(pageNum,pageSize);
         return CommonResult.success(CommonPage.restPage(page));
     }

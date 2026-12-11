@@ -1,4 +1,4 @@
-package com.macro.mall.portal.config;
+package com.macro.mall.infrastructure.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;

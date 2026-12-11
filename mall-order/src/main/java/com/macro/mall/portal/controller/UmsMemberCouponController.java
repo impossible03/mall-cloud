@@ -42,7 +42,7 @@ public class UmsMemberCouponController {
     @GetMapping("/listHistory")
     public CommonResult<List<SmsCouponHistory>> listHistory(
             @Parameter(description = "优惠券筛选类型:0->未使用；1->已使用；2->已过期")
-            @RequestParam(value = "useStatus", required = false) Integer useStatus) {
+            @RequestParam(required = false) Integer useStatus) {
         List<SmsCouponHistory> couponHistoryList = memberCouponService.listHistory(useStatus);
         return CommonResult.success(couponHistoryList);
     }
@@ -51,7 +51,7 @@ public class UmsMemberCouponController {
     @GetMapping("/list")
     public CommonResult<List<SmsCoupon>> list(
             @Parameter(description = "优惠券筛选类型:0->未使用；1->已使用；2->已过期")
-            @RequestParam(value = "useStatus", required = false) Integer useStatus) {
+            @RequestParam(required = false) Integer useStatus) {
         List<SmsCoupon> couponList = memberCouponService.list(useStatus);
         return CommonResult.success(couponList);
     }

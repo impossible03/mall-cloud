@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.common.util.UserContext;
-import com.macro.mall.component.RbacDataPublisher;
+import com.macro.mall.infrastructure.component.RbacDataPublisher;
 import com.macro.mall.admin.dto.UmsAdminLoginParam;
 import com.macro.mall.admin.dto.UmsAdminParam;
 import com.macro.mall.admin.dto.UpdateAdminPasswordParam;
@@ -117,9 +117,9 @@ public class UmsAdminController {
 
     @Operation(summary = "根据用户名或姓名分页获取用户列表")
     @GetMapping("/list")
-    public CommonResult<CommonPage<UmsAdmin>> list(@RequestParam(value = "keyword", required = false) String keyword,
-            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-            @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<UmsAdmin>> list(@RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
         List<UmsAdmin> adminList = adminService.list(keyword, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(adminList));
     }
@@ -172,7 +172,7 @@ public class UmsAdminController {
 
     @Operation(summary = "修改帐号状态")
     @PostMapping("/updateStatus/{id}")
-    public CommonResult updateStatus(@PathVariable Long id, @RequestParam(value = "status") Integer status) {
+    public CommonResult updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         UmsAdmin umsAdmin = new UmsAdmin();
         umsAdmin.setStatus(status);
         int count = adminService.update(id, umsAdmin);
@@ -184,8 +184,8 @@ public class UmsAdminController {
 
     @Operation(summary = "给用户分配角色")
     @PostMapping("/role/update")
-    public CommonResult updateRole(@RequestParam("adminId") Long adminId,
-            @RequestParam("roleIds") List<Long> roleIds) {
+    public CommonResult updateRole(@RequestParam Long adminId,
+            @RequestParam List<Long> roleIds) {
         int count = adminService.updateRole(adminId, roleIds);
         // ★ 该用户的角色变了 → 重建他的权限集合（单体是靠 ums:resourceList:{adminId} 缓存失效实现的）
         rbacDataPublisher.refreshUserPerm(adminId);

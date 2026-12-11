@@ -2,7 +2,7 @@ package com.macro.mall.admin.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.component.RbacDataPublisher;
+import com.macro.mall.infrastructure.component.RbacDataPublisher;
 import com.macro.mall.model.*;
 import com.macro.mall.service.UmsRoleService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -48,7 +48,7 @@ public class UmsRoleController {
 
     @Operation(summary = "批量删除角色")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = roleService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -65,16 +65,16 @@ public class UmsRoleController {
 
     @Operation(summary = "根据角色名称分页获取角色列表")
     @GetMapping("/list")
-    public CommonResult<CommonPage<UmsRole>> list(@RequestParam(value = "keyword", required = false) String keyword,
-            @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-            @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+    public CommonResult<CommonPage<UmsRole>> list(@RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @RequestParam(defaultValue = "1") Integer pageNum) {
         List<UmsRole> roleList = roleService.list(keyword, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(roleList));
     }
 
     @Operation(summary = "修改角色状态")
     @PostMapping("/updateStatus/{id}")
-    public CommonResult updateStatus(@PathVariable Long id, @RequestParam(value = "status") Integer status) {
+    public CommonResult updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         UmsRole umsRole = new UmsRole();
         umsRole.setStatus(status);
         int count = roleService.update(id, umsRole);

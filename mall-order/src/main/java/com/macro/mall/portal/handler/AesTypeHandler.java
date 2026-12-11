@@ -1,6 +1,6 @@
 package com.macro.mall.portal.handler;
 
-import com.macro.mall.portal.util.AesUtil;
+import com.macro.mall.infrastructure.util.AesUtil;
 import org.apache.ibatis.type.BaseTypeHandler;
 import org.apache.ibatis.type.JdbcType;
 

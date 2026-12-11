@@ -10,7 +10,7 @@ import com.alipay.api.request.AlipayTradeQueryRequest;
 import com.alipay.api.request.AlipayTradeWapPayRequest;
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.macro.mall.mapper.OmsOrderMapper;
-import com.macro.mall.portal.config.AlipayConfig;
+import com.macro.mall.infrastructure.config.AlipayConfig;
 import com.macro.mall.portal.domain.AliPayParam;
 import com.macro.mall.portal.service.AlipayService;
 import com.macro.mall.portal.service.OmsPortalOrderService;

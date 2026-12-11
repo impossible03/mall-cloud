@@ -1,4 +1,4 @@
-package com.macro.mall.portal.config;
+package com.macro.mall.infrastructure.config;
 
 import com.alipay.api.AlipayClient;
 import com.alipay.api.DefaultAlipayClient;

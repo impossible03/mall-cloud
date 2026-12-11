@@ -26,8 +26,8 @@ public class OmsOrderController {
     @Operation(summary = "查询订单")
     @GetMapping("/list")
     public CommonResult<CommonPage<OmsOrder>> list(OmsOrderQueryParam queryParam,
-                                                   @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
-                                                   @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
+                                                   @RequestParam(defaultValue = "5") Integer pageSize,
+                                                   @RequestParam(defaultValue = "1") Integer pageNum) {
         List<OmsOrder> orderList = orderService.list(queryParam, pageSize, pageNum);
         return CommonResult.success(CommonPage.restPage(orderList));
     }
@@ -44,7 +44,7 @@ public class OmsOrderController {
 
     @Operation(summary = "批量关闭订单")
     @PostMapping("/update/close")
-    public CommonResult close(@RequestParam("ids") List<Long> ids, @RequestParam String note) {
+    public CommonResult close(@RequestParam List<Long> ids, @RequestParam String note) {
         int count = orderService.close(ids, note);
         if (count > 0) {
             return CommonResult.success(count);
@@ -54,7 +54,7 @@ public class OmsOrderController {
 
     @Operation(summary = "批量删除订单")
     @PostMapping("/delete")
-    public CommonResult delete(@RequestParam("ids") List<Long> ids) {
+    public CommonResult delete(@RequestParam List<Long> ids) {
         int count = orderService.delete(ids);
         if (count > 0) {
             return CommonResult.success(count);
@@ -91,9 +91,9 @@ public class OmsOrderController {
 
     @Operation(summary = "备注订单")
     @PostMapping("/update/note")
-    public CommonResult updateNote(@RequestParam("id") Long id,
-                                   @RequestParam("note") String note,
-                                   @RequestParam("status") Integer status) {
+    public CommonResult updateNote(@RequestParam Long id,
+                                   @RequestParam String note,
+                                   @RequestParam Integer status) {
         int count = orderService.updateNote(id, note, status);
         if (count > 0) {
             return CommonResult.success(count);

@@ -2,7 +2,7 @@ package com.macro.mall.portal.controller;
 
 import cn.hutool.core.util.StrUtil;
 import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.portal.config.AlipayConfig;
+import com.macro.mall.infrastructure.config.AlipayConfig;
 import com.macro.mall.portal.domain.AliPayParam;
 import com.macro.mall.portal.service.AlipayService;
 import io.swagger.v3.oas.annotations.tags.Tag;
