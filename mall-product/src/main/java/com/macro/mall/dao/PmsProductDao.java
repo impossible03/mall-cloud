@@ -1,6 +1,6 @@
 package com.macro.mall.dao;
 
-import com.macro.mall.dto.PmsProductResult;
+import com.macro.mall.admin.dto.PmsProductResult;
 import org.apache.ibatis.annotations.Param;
 
 

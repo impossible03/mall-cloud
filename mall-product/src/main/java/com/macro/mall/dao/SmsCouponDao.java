@@ -1,6 +1,6 @@
 package com.macro.mall.dao;
 
-import com.macro.mall.dto.SmsCouponParam;
+import com.macro.mall.admin.dto.SmsCouponParam;
 import org.apache.ibatis.annotations.Param;
 
 /**

@@ -1,6 +1,6 @@
 package com.macro.mall.dao;
 
-import com.macro.mall.dto.ProductAttrInfo;
+import com.macro.mall.admin.dto.ProductAttrInfo;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

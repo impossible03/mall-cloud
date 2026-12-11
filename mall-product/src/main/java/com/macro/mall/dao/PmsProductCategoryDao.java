@@ -1,6 +1,6 @@
 package com.macro.mall.dao;
 
-import com.macro.mall.dto.PmsProductCategoryWithChildrenItem;
+import com.macro.mall.admin.dto.PmsProductCategoryWithChildrenItem;
 
 import java.util.List;
 
