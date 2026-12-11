@@ -1,5 +1,8 @@
 server:
   port: 8082
+  # ★ 默认只监听回环：只被同机网关访问，不接受公网请求。
+  #   多机部署时用环境变量覆盖：SERVER_ADDRESS=0.0.0.0（隔离交给安全组 / 私有子网）
+  address: ${SERVER_ADDRESS:127.0.0.1}
 
 spring:
   application:

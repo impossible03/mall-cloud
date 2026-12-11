@@ -1,5 +1,8 @@
 server:
   port: 8080
+  # ★ 默认只监听回环：8080 只被同机的 Nginx 反代访问，公网入口统一走 Nginx 的 80/443。
+  #   多机部署时用环境变量覆盖：SERVER_ADDRESS=0.0.0.0（隔离交给安全组 / 私有子网）
+  address: ${SERVER_ADDRESS:127.0.0.1}
 
 spring:
   application:
