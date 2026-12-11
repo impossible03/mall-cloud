@@ -1,10 +1,10 @@
-package com.macro.mall.controller;
+package com.macro.mall.admin.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.dto.OmsOrderReturnApplyResult;
-import com.macro.mall.dto.OmsReturnApplyQueryParam;
-import com.macro.mall.dto.OmsUpdateStatusParam;
+import com.macro.mall.admin.dto.OmsOrderReturnApplyResult;
+import com.macro.mall.admin.dto.OmsReturnApplyQueryParam;
+import com.macro.mall.admin.dto.OmsUpdateStatusParam;
 import com.macro.mall.model.OmsOrderReturnApply;
 import com.macro.mall.service.OmsOrderReturnApplyService;
 import io.swagger.v3.oas.annotations.tags.Tag;

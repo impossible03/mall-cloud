@@ -1,8 +1,8 @@
-package com.macro.mall.controller;
+package com.macro.mall.admin.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
-import com.macro.mall.dto.UmsMenuNode;
+import com.macro.mall.admin.dto.UmsMenuNode;
 import com.macro.mall.model.UmsMenu;
 import com.macro.mall.service.UmsMenuService;
 import io.swagger.v3.oas.annotations.tags.Tag;

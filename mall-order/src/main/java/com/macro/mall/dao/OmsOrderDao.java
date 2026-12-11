@@ -1,8 +1,8 @@
 package com.macro.mall.dao;
 
-import com.macro.mall.dto.OmsOrderDeliveryParam;
-import com.macro.mall.dto.OmsOrderDetail;
-import com.macro.mall.dto.OmsOrderQueryParam;
+import com.macro.mall.admin.dto.OmsOrderDeliveryParam;
+import com.macro.mall.admin.dto.OmsOrderDetail;
+import com.macro.mall.admin.dto.OmsOrderQueryParam;
 import com.macro.mall.model.OmsOrder;
 import org.apache.ibatis.annotations.Param;
 

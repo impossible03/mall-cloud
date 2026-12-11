@@ -1,4 +1,4 @@
-package com.macro.mall.dto;
+package com.macro.mall.admin.dto;
 
 import com.macro.mall.model.OmsCompanyAddress;
 import com.macro.mall.model.OmsOrderReturnApply;
