@@ -1,8 +1,8 @@
 package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.dao.OmsOrderDao;
-import com.macro.mall.dao.OmsOrderOperateHistoryDao;
+import com.macro.mall.infrastructure.persistence.mybatis.OmsOrderDao;
+import com.macro.mall.infrastructure.persistence.mybatis.OmsOrderOperateHistoryDao;
 import com.macro.mall.admin.dto.*;
 import com.macro.mall.mapper.OmsOrderMapper;
 import com.macro.mall.mapper.OmsOrderOperateHistoryMapper;

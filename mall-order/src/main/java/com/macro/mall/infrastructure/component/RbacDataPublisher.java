@@ -18,7 +18,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.macro.mall.common.constant.RbacCacheKeys;
-import com.macro.mall.dao.UmsAdminRoleRelationDao;
+import com.macro.mall.infrastructure.persistence.mybatis.UmsAdminRoleRelationDao;
 import com.macro.mall.mapper.UmsAdminMapper;
 import com.macro.mall.mapper.UmsResourceMapper;
 import com.macro.mall.model.UmsAdmin;

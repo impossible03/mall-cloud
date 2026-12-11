@@ -1,4 +1,4 @@
-package com.macro.mall.controller;
+package com.macro.mall.internal.controller;
 
 import com.macro.mall.mapper.PmsSkuStockMapper;
 import com.macro.mall.model.PmsSkuStock;

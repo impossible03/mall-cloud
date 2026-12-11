@@ -1,4 +1,4 @@
-package com.macro.mall.dao;
+package com.macro.mall.infrastructure.persistence.mybatis;
 
 import com.macro.mall.model.UmsAdminRoleRelation;
 import com.macro.mall.model.UmsResource;

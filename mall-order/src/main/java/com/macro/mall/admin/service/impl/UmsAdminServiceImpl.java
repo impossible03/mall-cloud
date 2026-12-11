@@ -9,7 +9,7 @@ import com.macro.mall.common.util.JwtUtil;
 import com.macro.mall.common.service.CacheTemplate;
 import com.macro.mall.common.util.RequestUtil;
 import com.macro.mall.infrastructure.component.RbacDataPublisher;
-import com.macro.mall.dao.UmsAdminRoleRelationDao;
+import com.macro.mall.infrastructure.persistence.mybatis.UmsAdminRoleRelationDao;
 import com.macro.mall.admin.dto.UmsAdminParam;
 import com.macro.mall.admin.dto.UpdateAdminPasswordParam;
 import com.macro.mall.mapper.UmsAdminLoginLogMapper;

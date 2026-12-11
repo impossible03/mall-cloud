@@ -2,7 +2,7 @@ package com.macro.mall.admin.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.dao.UmsRoleDao;
+import com.macro.mall.infrastructure.persistence.mybatis.UmsRoleDao;
 import com.macro.mall.mapper.UmsRoleMapper;
 import com.macro.mall.mapper.UmsRoleMenuRelationMapper;
 import com.macro.mall.mapper.UmsRoleResourceRelationMapper;

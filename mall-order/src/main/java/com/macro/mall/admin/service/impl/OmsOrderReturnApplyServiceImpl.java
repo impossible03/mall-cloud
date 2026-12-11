@@ -1,7 +1,7 @@
 package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.dao.OmsOrderReturnApplyDao;
+import com.macro.mall.infrastructure.persistence.mybatis.OmsOrderReturnApplyDao;
 import com.macro.mall.admin.dto.OmsOrderReturnApplyResult;
 import com.macro.mall.admin.dto.OmsReturnApplyQueryParam;
 import com.macro.mall.admin.dto.OmsUpdateStatusParam;
