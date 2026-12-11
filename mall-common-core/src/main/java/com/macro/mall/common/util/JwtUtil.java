@@ -103,6 +103,7 @@ public class JwtUtil {
      * @param userType {@link #USER_TYPE_ADMIN} 或 {@link #USER_TYPE_MEMBER}
      */
     public String generateToken(String username, String userType) {
+        // key: 声明名称，value: 声明值
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIM_KEY_USERNAME, username);
         claims.put(CLAIM_KEY_CREATED, new Date());

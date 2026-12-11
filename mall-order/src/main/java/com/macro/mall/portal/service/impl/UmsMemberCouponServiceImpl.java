@@ -273,9 +273,11 @@ public class UmsMemberCouponServiceImpl implements UmsMemberCouponService {
                 .collect(Collectors.toList());
         Map<Long, SmsCoupon> couponMap = couponInternalClient.listByIds(couponIds).stream()
                 .collect(Collectors.toMap(SmsCoupon::getId, coupon -> coupon, (a, b) -> a));
+        // 券的商品范围，根据优惠卷id分组，避免 N+1 查询
         Map<Long, List<SmsCouponProductRelation>> productRelationMap = couponInternalClient
                 .listProductRelationByCouponIds(couponIds).stream()
                 .collect(Collectors.groupingBy(SmsCouponProductRelation::getCouponId));
+        // 券的商品分类范围，根据优惠卷id分组，避免 N+1 查询
         Map<Long, List<SmsCouponProductCategoryRelation>> categoryRelationMap = couponInternalClient
                 .listCategoryRelationByCouponIds(couponIds).stream()
                 .collect(Collectors.groupingBy(SmsCouponProductCategoryRelation::getCouponId));
