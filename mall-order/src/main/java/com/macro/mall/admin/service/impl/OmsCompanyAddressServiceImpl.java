@@ -1,9 +1,9 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import com.macro.mall.mapper.OmsCompanyAddressMapper;
 import com.macro.mall.model.OmsCompanyAddress;
 import com.macro.mall.model.OmsCompanyAddressExample;
-import com.macro.mall.service.OmsCompanyAddressService;
+import com.macro.mall.admin.service.OmsCompanyAddressService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

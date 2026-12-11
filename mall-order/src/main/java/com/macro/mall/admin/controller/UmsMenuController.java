@@ -4,7 +4,7 @@ import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.admin.dto.UmsMenuNode;
 import com.macro.mall.model.UmsMenu;
-import com.macro.mall.service.UmsMenuService;
+import com.macro.mall.admin.service.UmsMenuService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;

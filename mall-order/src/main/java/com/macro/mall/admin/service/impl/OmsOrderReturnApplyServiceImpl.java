@@ -1,4 +1,4 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.macro.mall.dao.OmsOrderReturnApplyDao;
@@ -8,7 +8,7 @@ import com.macro.mall.admin.dto.OmsUpdateStatusParam;
 import com.macro.mall.mapper.OmsOrderReturnApplyMapper;
 import com.macro.mall.model.OmsOrderReturnApply;
 import com.macro.mall.model.OmsOrderReturnApplyExample;
-import com.macro.mall.service.OmsOrderReturnApplyService;
+import com.macro.mall.admin.service.OmsOrderReturnApplyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

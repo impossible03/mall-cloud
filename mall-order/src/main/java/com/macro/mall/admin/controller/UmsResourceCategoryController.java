@@ -2,7 +2,7 @@ package com.macro.mall.admin.controller;
 
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.model.UmsResourceCategory;
-import com.macro.mall.service.UmsResourceCategoryService;
+import com.macro.mall.admin.service.UmsResourceCategoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;

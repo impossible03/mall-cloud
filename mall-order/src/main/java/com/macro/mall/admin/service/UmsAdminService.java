@@ -1,4 +1,4 @@
-package com.macro.mall.service;
+package com.macro.mall.admin.service;
 
 import com.macro.mall.admin.dto.UmsAdminParam;
 import com.macro.mall.admin.dto.UpdateAdminPasswordParam;

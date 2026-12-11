@@ -6,7 +6,7 @@ import com.macro.mall.admin.dto.OmsOrderReturnApplyResult;
 import com.macro.mall.admin.dto.OmsReturnApplyQueryParam;
 import com.macro.mall.admin.dto.OmsUpdateStatusParam;
 import com.macro.mall.model.OmsOrderReturnApply;
-import com.macro.mall.service.OmsOrderReturnApplyService;
+import com.macro.mall.admin.service.OmsOrderReturnApplyService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;

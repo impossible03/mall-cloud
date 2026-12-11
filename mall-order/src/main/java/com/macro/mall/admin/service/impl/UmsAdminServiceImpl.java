@@ -1,4 +1,4 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
@@ -17,8 +17,8 @@ import com.macro.mall.mapper.UmsAdminMapper;
 import com.macro.mall.mapper.UmsAdminRoleRelationMapper;
 import com.macro.mall.model.*;
 import com.macro.mall.infrastructure.security.util.SpringUtil;
-import com.macro.mall.service.UmsAdminCacheService;
-import com.macro.mall.service.UmsAdminService;
+import com.macro.mall.admin.service.UmsAdminCacheService;
+import com.macro.mall.admin.service.UmsAdminService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;

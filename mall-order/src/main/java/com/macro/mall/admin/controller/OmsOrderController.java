@@ -4,7 +4,7 @@ import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.admin.dto.*;
 import com.macro.mall.model.OmsOrder;
-import com.macro.mall.service.OmsOrderService;
+import com.macro.mall.admin.service.OmsOrderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;

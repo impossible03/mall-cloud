@@ -1,4 +1,4 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.macro.mall.dao.OmsOrderDao;
@@ -9,7 +9,7 @@ import com.macro.mall.mapper.OmsOrderOperateHistoryMapper;
 import com.macro.mall.model.OmsOrder;
 import com.macro.mall.model.OmsOrderExample;
 import com.macro.mall.model.OmsOrderOperateHistory;
-import com.macro.mall.service.OmsOrderService;
+import com.macro.mall.admin.service.OmsOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

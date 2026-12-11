@@ -1,10 +1,10 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.macro.mall.admin.dto.UmsMenuNode;
 import com.macro.mall.mapper.UmsMenuMapper;
 import com.macro.mall.model.*;
-import com.macro.mall.service.UmsMenuService;
+import com.macro.mall.admin.service.UmsMenuService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

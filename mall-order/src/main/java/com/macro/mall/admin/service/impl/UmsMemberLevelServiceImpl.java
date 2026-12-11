@@ -1,9 +1,9 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import com.macro.mall.mapper.UmsMemberLevelMapper;
 import com.macro.mall.model.UmsMemberLevel;
 import com.macro.mall.model.UmsMemberLevelExample;
-import com.macro.mall.service.UmsMemberLevelService;
+import com.macro.mall.admin.service.UmsMemberLevelService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -1,4 +1,4 @@
-package com.macro.mall.service;
+package com.macro.mall.admin.service;
 
 import com.macro.mall.model.UmsMenu;
 import com.macro.mall.model.UmsResource;

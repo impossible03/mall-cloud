@@ -1,4 +1,4 @@
-package com.macro.mall.service.impl;
+package com.macro.mall.admin.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import com.macro.mall.common.service.RedisService;
@@ -8,8 +8,8 @@ import com.macro.mall.model.UmsAdmin;
 import com.macro.mall.model.UmsAdminRoleRelation;
 import com.macro.mall.model.UmsAdminRoleRelationExample;
 import com.macro.mall.model.UmsResource;
-import com.macro.mall.service.UmsAdminCacheService;
-import com.macro.mall.service.UmsAdminService;
+import com.macro.mall.admin.service.UmsAdminCacheService;
+import com.macro.mall.admin.service.UmsAdminService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

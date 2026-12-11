@@ -4,7 +4,7 @@ import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.infrastructure.component.RbacDataPublisher;
 import com.macro.mall.model.UmsResource;
-import com.macro.mall.service.UmsResourceService;
+import com.macro.mall.admin.service.UmsResourceService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
