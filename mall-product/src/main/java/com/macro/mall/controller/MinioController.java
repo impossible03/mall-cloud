@@ -9,9 +9,8 @@ import com.macro.mall.dto.MinioInitParam;
 import com.macro.mall.dto.MinioUploadDto;
 import com.macro.mall.service.MinioUploadService;
 import io.minio.*;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +25,6 @@ import java.util.Date;
  * MinIO对象存储管理Controller
  * Created by macro on 2019/12/25.
  */
-@Api(tags = "MinioController")
 @Tag(name = "MinioController", description = "MinIO对象存储管理")
 @RequestMapping("/minio")
 @RestController
@@ -43,40 +41,40 @@ public class MinioController {
     @Autowired
     private MinioUploadService minioUploadService;
 
-    @ApiOperation("初始化分片上传任务")
-    @RequestMapping(value = "/upload/init", method = RequestMethod.POST)
+    @Operation(summary = "初始化分片上传任务")
+    @PostMapping("/upload/init")
     public CommonResult initUpload(@RequestBody MinioInitParam param) {
         return CommonResult.success(minioUploadService.init(param));
     }
 
-    @ApiOperation("上传文件分片")
-    @RequestMapping(value = "/upload/chunk", method = RequestMethod.POST)
+    @Operation(summary = "上传文件分片")
+    @PostMapping("/upload/chunk")
     public CommonResult uploadChunk(MinioChunkParam param, @RequestPart("file") MultipartFile file) {
         minioUploadService.uploadChunk(param, file);
         return CommonResult.success(null);
     }
 
-    @ApiOperation("查询上传进度")
-    @RequestMapping(value = "/upload/status", method = RequestMethod.GET)
+    @Operation(summary = "查询上传进度")
+    @GetMapping("/upload/status")
     public CommonResult uploadStatus(@RequestParam("taskId") String taskId) {
         return CommonResult.success(minioUploadService.getStatus(taskId));
     }
 
-    @ApiOperation("合并分片完成上传")
-    @RequestMapping(value = "/upload/complete", method = RequestMethod.POST)
+    @Operation(summary = "合并分片完成上传")
+    @PostMapping("/upload/complete")
     public CommonResult completeUpload(@RequestParam("taskId") String taskId) {
         return CommonResult.success(minioUploadService.complete(taskId));
     }
 
-    @ApiOperation("中止上传任务")
-    @RequestMapping(value = "/upload/abort", method = RequestMethod.POST)
+    @Operation(summary = "中止上传任务")
+    @PostMapping("/upload/abort")
     public CommonResult abortUpload(@RequestParam("taskId") String taskId) {
         minioUploadService.abort(taskId);
         return CommonResult.success(null);
     }
 
-    @ApiOperation("文件上传(单文件全量上传，兼容原接口)")
-    @RequestMapping(value = "/upload", method = RequestMethod.POST)
+    @Operation(summary = "文件上传(单文件全量上传，兼容原接口)")
+    @PostMapping("/upload")
     public CommonResult upload(@RequestPart("file") MultipartFile file) {
         try {
             // 复用Spring容器中的MinioClient单例Bean
@@ -117,8 +115,8 @@ public class MinioController {
         return BucketPolicyConfigDto.builder().Version("2012-10-17").Statement(CollUtil.toList(statement)).build();
     }
 
-    @ApiOperation("文件删除")
-    @RequestMapping(value = "/delete", method = RequestMethod.POST)
+    @Operation(summary = "文件删除")
+    @PostMapping("/delete")
     public CommonResult delete(@RequestParam("objectName") String objectName) {
         try {
             minioClient.removeObject(RemoveObjectArgs.builder().bucket(BUCKET_NAME).object(objectName).build());

@@ -1,9 +1,7 @@
 package com.macro.mall.order.controller;
 
 import com.macro.mall.common.api.CommonResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 连通性探针 —— 第 2 步专门用来验证两件事：

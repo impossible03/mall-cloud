@@ -1,6 +1,6 @@
 package com.macro.mall.model;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
 import lombok.AllArgsConstructor;
@@ -21,27 +21,27 @@ public class PmsComment implements Serializable {
 
     private String productName;
 
-    @ApiModelProperty(value = "评价星数：0->5")
+    @Schema(description = "评价星数：0->5")
     private Integer star;
 
-    @ApiModelProperty(value = "评价的ip")
+    @Schema(description = "评价的ip")
     private String memberIp;
 
     private Date createTime;
 
     private Integer showStatus;
 
-    @ApiModelProperty(value = "购买时的商品属性")
+    @Schema(description = "购买时的商品属性")
     private String productAttribute;
 
     private Integer collectCouont;
 
     private Integer readCount;
 
-    @ApiModelProperty(value = "上传图片地址，以逗号隔开")
+    @Schema(description = "上传图片地址，以逗号隔开")
     private String pics;
 
-    @ApiModelProperty(value = "评论用户头像")
+    @Schema(description = "评论用户头像")
     private String memberIcon;
 
     private Integer replayCount;

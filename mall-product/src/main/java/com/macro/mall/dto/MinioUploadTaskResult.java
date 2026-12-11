@@ -1,6 +1,6 @@
 package com.macro.mall.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -12,18 +12,18 @@ import java.util.List;
 @Data
 public class MinioUploadTaskResult {
 
-    @ApiModelProperty("上传任务ID")
+    @Schema(description = "上传任务ID")
     private String taskId;
-    @ApiModelProperty("MinIO分片上传ID")
+    @Schema(description = "MinIO分片上传ID")
     private String uploadId;
-    @ApiModelProperty("分片大小(字节)")
+    @Schema(description = "分片大小(字节)")
     private Integer chunkSize;
-    @ApiModelProperty("总分片数")
+    @Schema(description = "总分片数")
     private Integer totalChunks;
-    @ApiModelProperty("已上传分片索引(断点续传时仅需重传缺失分片)")
+    @Schema(description = "已上传分片索引(断点续传时仅需重传缺失分片)")
     private List<Integer> uploadedIndexes;
-    @ApiModelProperty("文件访问URL(合并完成后才有值)")
+    @Schema(description = "文件访问URL(合并完成后才有值)")
     private String url;
-    @ApiModelProperty("任务状态:1上传中 2已完成")
+    @Schema(description = "任务状态:1上传中 2已完成")
     private Integer status;
 }

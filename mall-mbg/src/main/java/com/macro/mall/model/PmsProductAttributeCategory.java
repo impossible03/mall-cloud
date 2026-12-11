@@ -1,6 +1,6 @@
 package com.macro.mall.model;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,10 +16,10 @@ public class PmsProductAttributeCategory implements Serializable {
 
     private String name;
 
-    @ApiModelProperty(value = "属性数量")
+    @Schema(description = "属性数量")
     private Integer attributeCount;
 
-    @ApiModelProperty(value = "参数数量")
+    @Schema(description = "参数数量")
     private Integer paramCount;
 
     private static final long serialVersionUID = 1L;

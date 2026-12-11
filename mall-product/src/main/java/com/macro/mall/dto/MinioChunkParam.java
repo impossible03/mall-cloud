@@ -1,6 +1,6 @@
 package com.macro.mall.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -10,10 +10,10 @@ import lombok.Data;
 @Data
 public class MinioChunkParam {
 
-    @ApiModelProperty("上传任务ID")
+    @Schema(description = "上传任务ID")
     private String taskId;
-    @ApiModelProperty("分片序号(从1开始)")
+    @Schema(description = "分片序号(从1开始)")
     private Integer chunkIndex;
-    @ApiModelProperty("分片MD5(服务端校验用)")
+    @Schema(description = "分片MD5(服务端校验用)")
     private String chunkMd5;
 }

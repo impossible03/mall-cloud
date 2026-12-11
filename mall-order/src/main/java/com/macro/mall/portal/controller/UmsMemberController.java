@@ -4,28 +4,22 @@ import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.common.util.UserContext;
 import com.macro.mall.model.UmsMember;
 import com.macro.mall.portal.service.UmsMemberService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 会员管理Controller
  * Created by macro on 2018/8/3.
  */
-@Controller
-@Api(tags = "UmsMemberController")
+@RestController
 @Tag(name = "UmsMemberController", description = "会员登录注册管理")
 @RequestMapping("/sso")
 public class UmsMemberController {
@@ -36,9 +30,8 @@ public class UmsMemberController {
     @Autowired
     private UmsMemberService memberService;
 
-    @ApiOperation("会员注册")
-    @RequestMapping(value = "/register", method = RequestMethod.POST)
-    @ResponseBody
+    @Operation(summary = "会员注册")
+    @PostMapping("/register")
     public CommonResult register(@RequestParam String username,
             @RequestParam String password,
             @RequestParam String telephone,
@@ -47,9 +40,8 @@ public class UmsMemberController {
         return CommonResult.success(null, "注册成功");
     }
 
-    @ApiOperation("会员登录")
-    @RequestMapping(value = "/login", method = RequestMethod.POST)
-    @ResponseBody
+    @Operation(summary = "会员登录")
+    @PostMapping("/login")
     public CommonResult login(@RequestParam String username,
             @RequestParam String password) {
         String token = memberService.login(username, password);
@@ -62,9 +54,8 @@ public class UmsMemberController {
         return CommonResult.success(tokenMap);
     }
 
-    @ApiOperation("获取会员信息")
-    @RequestMapping(value = "/info", method = RequestMethod.GET)
-    @ResponseBody
+    @Operation(summary = "获取会员信息")
+    @GetMapping("/info")
     public CommonResult info() {
         // ★ 微服务版：不用 Principal，改读网关注入的 X-User-Name（未登录时 getCurrentMember 内部会
         // Asserts.fail）
@@ -87,17 +78,15 @@ public class UmsMemberController {
         return CommonResult.success(safeMember);
     }
 
-    @ApiOperation("获取验证码")
-    @RequestMapping(value = "/getAuthCode", method = RequestMethod.GET)
-    @ResponseBody
+    @Operation(summary = "获取验证码")
+    @GetMapping("/getAuthCode")
     public CommonResult getAuthCode(@RequestParam String telephone) {
         String authCode = memberService.generateAuthCode(telephone);
         return CommonResult.success(authCode, "获取验证码成功");
     }
 
-    @ApiOperation("会员修改密码")
-    @RequestMapping(value = "/updatePassword", method = RequestMethod.POST)
-    @ResponseBody
+    @Operation(summary = "会员修改密码")
+    @PostMapping("/updatePassword")
     public CommonResult updatePassword(@RequestParam String telephone,
             @RequestParam String password,
             @RequestParam String authCode) {
@@ -105,9 +94,8 @@ public class UmsMemberController {
         return CommonResult.success(null, "密码修改成功");
     }
 
-    @ApiOperation(value = "刷新token")
-    @RequestMapping(value = "/refreshToken", method = RequestMethod.GET)
-    @ResponseBody
+    @Operation(summary = "刷新token")
+    @GetMapping("/refreshToken")
     public CommonResult refreshToken(HttpServletRequest request) {
         String token = request.getHeader(tokenHeader);
         String refreshToken = memberService.refreshToken(token);

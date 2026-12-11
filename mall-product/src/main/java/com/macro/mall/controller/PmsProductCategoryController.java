@@ -6,9 +6,8 @@ import com.macro.mall.dto.PmsProductCategoryParam;
 import com.macro.mall.dto.PmsProductCategoryWithChildrenItem;
 import com.macro.mall.model.PmsProductCategory;
 import com.macro.mall.service.PmsProductCategoryService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +18,6 @@ import java.util.List;
  * 商品分类管理Controller
  * Created by macro on 2018/4/26.
  */
-@Api(tags = "PmsProductCategoryController")
 @Tag(name = "PmsProductCategoryController", description = "商品分类管理")
 @RestController
 @RequestMapping("/productCategory")
@@ -27,8 +25,8 @@ public class PmsProductCategoryController {
     @Autowired
     private PmsProductCategoryService productCategoryService;
 
-    @ApiOperation("添加商品分类")
-    @RequestMapping(value = "/create", method = RequestMethod.POST)
+    @Operation(summary = "添加商品分类")
+    @PostMapping("/create")
     public CommonResult create(@Validated @RequestBody PmsProductCategoryParam productCategoryParam) {
         int count = productCategoryService.create(productCategoryParam);
         if (count > 0) {
@@ -38,8 +36,8 @@ public class PmsProductCategoryController {
         }
     }
 
-    @ApiOperation("修改商品分类")
-    @RequestMapping(value = "/update/{id}", method = RequestMethod.POST)
+    @Operation(summary = "修改商品分类")
+    @PostMapping("/update/{id}")
     public CommonResult update(@PathVariable Long id,
                          @Validated
                          @RequestBody PmsProductCategoryParam productCategoryParam) {
@@ -51,8 +49,8 @@ public class PmsProductCategoryController {
         }
     }
 
-    @ApiOperation("分页查询商品分类")
-    @RequestMapping(value = "/list/{parentId}", method = RequestMethod.GET)
+    @Operation(summary = "分页查询商品分类")
+    @GetMapping("/list/{parentId}")
     public CommonResult<CommonPage<PmsProductCategory>> getList(@PathVariable Long parentId,
                                                                 @RequestParam(value = "pageSize", defaultValue = "5") Integer pageSize,
                                                                 @RequestParam(value = "pageNum", defaultValue = "1") Integer pageNum) {
@@ -60,15 +58,15 @@ public class PmsProductCategoryController {
         return CommonResult.success(CommonPage.restPage(productCategoryList));
     }
 
-    @ApiOperation("根据ID获取商品分类")
-    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
+    @Operation(summary = "根据ID获取商品分类")
+    @GetMapping("/{id}")
     public CommonResult<PmsProductCategory> getItem(@PathVariable Long id) {
         PmsProductCategory productCategory = productCategoryService.getItem(id);
         return CommonResult.success(productCategory);
     }
 
-    @ApiOperation("根据ID删除商品分类")
-    @RequestMapping(value = "/delete/{id}", method = RequestMethod.POST)
+    @Operation(summary = "根据ID删除商品分类")
+    @PostMapping("/delete/{id}")
     public CommonResult delete(@PathVariable Long id) {
         int count = productCategoryService.delete(id);
         if (count > 0) {
@@ -78,8 +76,8 @@ public class PmsProductCategoryController {
         }
     }
 
-    @ApiOperation("批量修改导航栏显示状态")
-    @RequestMapping(value = "/update/navStatus", method = RequestMethod.POST)
+    @Operation(summary = "批量修改导航栏显示状态")
+    @PostMapping("/update/navStatus")
     public CommonResult updateNavStatus(@RequestParam("ids") List<Long> ids, @RequestParam("navStatus") Integer navStatus) {
         int count = productCategoryService.updateNavStatus(ids, navStatus);
         if (count > 0) {
@@ -89,8 +87,8 @@ public class PmsProductCategoryController {
         }
     }
 
-    @ApiOperation("批量修改显示状态")
-    @RequestMapping(value = "/update/showStatus", method = RequestMethod.POST)
+    @Operation(summary = "批量修改显示状态")
+    @PostMapping("/update/showStatus")
     public CommonResult updateShowStatus(@RequestParam("ids") List<Long> ids, @RequestParam("showStatus") Integer showStatus) {
         int count = productCategoryService.updateShowStatus(ids, showStatus);
         if (count > 0) {
@@ -100,8 +98,8 @@ public class PmsProductCategoryController {
         }
     }
 
-    @ApiOperation("查询所有一级分类及子分类")
-    @RequestMapping(value = "/list/withChildren", method = RequestMethod.GET)
+    @Operation(summary = "查询所有一级分类及子分类")
+    @GetMapping("/list/withChildren")
     public CommonResult<List<PmsProductCategoryWithChildrenItem>> listWithChildren() {
         List<PmsProductCategoryWithChildrenItem> list = productCategoryService.listWithChildren();
         return CommonResult.success(list);

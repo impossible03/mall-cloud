@@ -1,7 +1,7 @@
 package com.macro.mall.dto;
 
 import com.macro.mall.validator.FlagValidator;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -16,28 +16,28 @@ import java.util.List;
 @Data
 @EqualsAndHashCode
 public class PmsProductCategoryParam {
-    @ApiModelProperty("父分类的编号")
+    @Schema(description = "父分类的编号")
     private Long parentId;
     @NotEmpty
-    @ApiModelProperty(value = "商品分类名称", required = true)
+    @Schema(description = "商品分类名称", required = true)
     private String name;
-    @ApiModelProperty("分类单位")
+    @Schema(description = "分类单位")
     private String productUnit;
     @FlagValidator(value = { "0", "1" }, message = "状态只能为0或1")
-    @ApiModelProperty("是否在导航栏显示")
+    @Schema(description = "是否在导航栏显示")
     private Integer navStatus;
     @FlagValidator(value = { "0", "1" }, message = "状态只能为0或1")
-    @ApiModelProperty("是否进行显示")
+    @Schema(description = "是否进行显示")
     private Integer showStatus;
     @Min(value = 0)
-    @ApiModelProperty("排序")
+    @Schema(description = "排序")
     private Integer sort;
-    @ApiModelProperty("图标")
+    @Schema(description = "图标")
     private String icon;
-    @ApiModelProperty("关键字")
+    @Schema(description = "关键字")
     private String keywords;
-    @ApiModelProperty("描述")
+    @Schema(description = "描述")
     private String description;
-    @ApiModelProperty("商品相关筛选属性集合")
+    @Schema(description = "商品相关筛选属性集合")
     private List<Long> productAttributeIdList;
 }

@@ -1,6 +1,6 @@
 package com.macro.mall.dto;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,12 +14,12 @@ import jakarta.validation.constraints.NotEmpty;
 @Setter
 public class UpdateAdminPasswordParam {
     @NotEmpty
-    @ApiModelProperty(value = "用户名", required = true)
+    @Schema(description = "用户名", required = true)
     private String username;
     @NotEmpty
-    @ApiModelProperty(value = "旧密码", required = true)
+    @Schema(description = "旧密码", required = true)
     private String oldPassword;
     @NotEmpty
-    @ApiModelProperty(value = "新密码", required = true)
+    @Schema(description = "新密码", required = true)
     private String newPassword;
 }

@@ -1,6 +1,6 @@
 package com.macro.mall.model;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
@@ -13,26 +13,26 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SmsFlashPromotionProductRelation implements Serializable {
-    @ApiModelProperty(value = "编号")
+    @Schema(description = "编号")
     private Long id;
 
     private Long flashPromotionId;
 
-    @ApiModelProperty(value = "编号")
+    @Schema(description = "编号")
     private Long flashPromotionSessionId;
 
     private Long productId;
 
-    @ApiModelProperty(value = "限时购价格")
+    @Schema(description = "限时购价格")
     private BigDecimal flashPromotionPrice;
 
-    @ApiModelProperty(value = "限时购数量")
+    @Schema(description = "限时购数量")
     private Integer flashPromotionCount;
 
-    @ApiModelProperty(value = "每人限购数量")
+    @Schema(description = "每人限购数量")
     private Integer flashPromotionLimit;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer sort;
 
     private static final long serialVersionUID = 1L;

@@ -1,6 +1,6 @@
 package com.macro.mall.model;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
 import lombok.AllArgsConstructor;
@@ -23,7 +23,7 @@ public class UmsAdminLoginLog implements Serializable {
 
     private String address;
 
-    @ApiModelProperty(value = "浏览器登录类型")
+    @Schema(description = "浏览器登录类型")
     private String userAgent;
 
     private static final long serialVersionUID = 1L;

@@ -1,8 +1,7 @@
 package com.macro.mall.product.controller;
 
 import com.macro.mall.common.api.CommonResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 连通性探针 —— 第 2 步专门用来验证「网关 → mall-product」的路由是否打通。

@@ -18,13 +18,10 @@ import com.macro.mall.model.PmsProductLadderExample;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
 import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 商品域内部接口（仅供服务间 Feign 调用，不对外暴露）。

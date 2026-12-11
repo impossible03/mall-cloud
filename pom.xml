@@ -46,7 +46,6 @@
         <pagehelper.version>6.1.1</pagehelper.version>
         <druid.version>1.2.24</druid.version>
         <hutool.version>5.8.47</hutool.version>
-        <swagger-annotations.version>1.6.0</swagger-annotations.version>
         <mybatis-generator.version>1.4.2</mybatis-generator.version>
         <mybatis.version>3.5.19</mybatis.version>
         <mysql-connector.version>9.3.0</mysql-connector.version>
@@ -62,6 +61,7 @@
         <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
         <mybatis-spring-boot-starter.version>3.0.4</mybatis-spring-boot-starter.version>
         <springdoc-openapi.version>2.8.17</springdoc-openapi.version>
+        <swagger-annotations-jakarta.version>2.2.47</swagger-annotations-jakarta.version>
     </properties>
 
     <dependencies>
@@ -90,11 +90,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>io.swagger</groupId>
-            <artifactId>swagger-annotations</artifactId>
-            <version>${swagger-annotations.version}</version>
         </dependency>
     </dependencies>
 
@@ -165,9 +160,9 @@
                 <version>${springdoc-openapi.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.swagger</groupId>
-                <artifactId>swagger-annotations</artifactId>
-                <version>${swagger-annotations.version}</version>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>${swagger-annotations-jakarta.version}</version>
             </dependency>
             <!-- MyBatis 生成器 -->
             <dependency>

@@ -1,6 +1,6 @@
 package com.macro.mall.model;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,10 +16,10 @@ public class CmsHelpCategory implements Serializable {
 
     private String name;
 
-    @ApiModelProperty(value = "分类图标")
+    @Schema(description = "分类图标")
     private String icon;
 
-    @ApiModelProperty(value = "专题数量")
+    @Schema(description = "专题数量")
     private Integer helpCount;
 
     private Integer showStatus;
