@@ -1,6 +1,6 @@
-package com.macro.mall.order.outbox;
+package com.macro.mall.infrastructure.outbox;
 
-import com.macro.mall.order.outbox.mapper.MqMessageMapper;
+import com.macro.mall.infrastructure.outbox.mapper.MqMessageMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;

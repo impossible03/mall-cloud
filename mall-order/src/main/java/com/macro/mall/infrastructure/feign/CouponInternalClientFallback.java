@@ -1,4 +1,4 @@
-package com.macro.mall.order.feign;
+package com.macro.mall.infrastructure.feign;
 
 import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.model.SmsCoupon;

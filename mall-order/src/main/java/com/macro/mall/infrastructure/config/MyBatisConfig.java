@@ -17,11 +17,11 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  */
 @Configuration
 @EnableTransactionManagement
-// ★ com.macro.mall.order.outbox.mapper：本地消息表（Outbox）的 Mapper 在这个**子包**里。
-// ⚠️ 扫描范围只能到 .mapper 子包，不能写 com.macro.mall.order.outbox —— 那会把包内的
+// ★ com.macro.mall.infrastructure.outbox.mapper：本地消息表（Outbox）的 Mapper 在这个**子包**里。
+// ⚠️ 扫描范围只能到 .mapper 子包，不能写 com.macro.mall.infrastructure.outbox —— 那会把包内的
 // 基础设施接口 OutboxHandler 也注册成 Mapper，注入 List<OutboxHandler> 时拿到代理对象，
 // 启动即报 Invalid bound statement (not found)。约定：Mapper 一律放 .mapper 子包。
 @MapperScan({ "com.macro.mall.mapper", "com.macro.mall.dao", "com.macro.mall.portal.dao",
-                "com.macro.mall.order.outbox.mapper" })
+                "com.macro.mall.infrastructure.outbox.mapper" })
 public class MyBatisConfig {
 }

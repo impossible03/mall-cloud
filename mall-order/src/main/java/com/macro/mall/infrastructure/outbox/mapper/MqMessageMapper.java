@@ -1,6 +1,6 @@
-package com.macro.mall.order.outbox.mapper;
+package com.macro.mall.infrastructure.outbox.mapper;
 
-import com.macro.mall.order.outbox.MqMessage;
+import com.macro.mall.infrastructure.outbox.MqMessage;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;

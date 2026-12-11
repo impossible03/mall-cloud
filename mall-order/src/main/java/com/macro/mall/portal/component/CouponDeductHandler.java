@@ -2,9 +2,9 @@ package com.macro.mall.portal.component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.macro.mall.mapper.SmsCouponHistoryMapper;
-import com.macro.mall.order.feign.CouponInternalClient;
-import com.macro.mall.order.outbox.MqMessage;
-import com.macro.mall.order.outbox.OutboxHandler;
+import com.macro.mall.infrastructure.feign.CouponInternalClient;
+import com.macro.mall.infrastructure.outbox.MqMessage;
+import com.macro.mall.infrastructure.outbox.OutboxHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

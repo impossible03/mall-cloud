@@ -8,7 +8,7 @@ import com.macro.mall.model.OmsCartItemExample;
 import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.PmsSkuStockExample;
 import com.macro.mall.model.UmsMember;
-import com.macro.mall.order.feign.ProductInternalClient;
+import com.macro.mall.infrastructure.feign.ProductInternalClient;
 import com.macro.mall.portal.domain.CartProduct;
 import com.macro.mall.portal.domain.CartPromotionItem;
 import com.macro.mall.portal.service.OmsCartItemService;

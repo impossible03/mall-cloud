@@ -2,7 +2,7 @@ package com.macro.mall.portal.service.impl;
 
 import com.macro.mall.model.PmsBrand;
 import com.macro.mall.model.UmsMember;
-import com.macro.mall.order.feign.ProductInternalClient;
+import com.macro.mall.infrastructure.feign.ProductInternalClient;
 import com.macro.mall.portal.domain.MemberBrandAttention;
 import com.macro.mall.portal.repository.MemberBrandAttentionRepository;
 import com.macro.mall.portal.service.MemberAttentionService;

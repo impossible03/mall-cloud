@@ -1,4 +1,4 @@
-package com.macro.mall.order.outbox;
+package com.macro.mall.infrastructure.outbox;
 
 /**
  * Outbox 消息处理器：**每种 topic 一个实现**，由 Spring 自动收集进 {@link OutboxDispatcher}。

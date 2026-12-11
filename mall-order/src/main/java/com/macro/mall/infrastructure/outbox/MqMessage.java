@@ -1,4 +1,4 @@
-package com.macro.mall.order.outbox;
+package com.macro.mall.infrastructure.outbox;
 
 import lombok.Data;
 
