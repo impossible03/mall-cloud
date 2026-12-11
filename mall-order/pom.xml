@@ -114,6 +114,11 @@
                · 从网关注入的 X-User-Name 头识别当前用户
              RBAC 权限缓存所需的 3 个类（RedisCacheAspect / CacheException / RedisConfig）
              已随代码一起从 mall-security 搬过来。 -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
