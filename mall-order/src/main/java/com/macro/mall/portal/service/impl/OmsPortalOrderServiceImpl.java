@@ -203,12 +203,19 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
         // 获取锁
         String idempotentKey = acquireOrderToken(orderParam, member);
 
-        List<CartPromotionItem> carts = cartItemService.listPromotion(member.getId(), orderParam.getCartIds());
         List<CartPromotionItem> deductedCarts = new ArrayList<>(); // ⭐ 记录已预扣的商品
+
+        // ⭐ 补偿钩子必须在**产生第一个副作用之前**注册，且「要不要回补」只认事务的最终结果
+        // （afterCompletion 的 status），不认「有没有抛异常」—— 详见 registerRollbackCompensation。
+        boolean syncActive = TransactionSynchronizationManager.isSynchronizationActive();
+        if (syncActive) {
+            registerRollbackCompensation(idempotentKey, member.getId(), deductedCarts);
+        }
 
         try {
             // ① 加载 + 幂等
             validateAddress(orderParam);
+            List<CartPromotionItem> carts = cartItemService.listPromotion(member.getId(), orderParam.getCartIds());
 
             // ② 校验购物车商品非空（防止空 items 导致明细 SQL 拼接失败）
             if (CollUtil.isEmpty(carts)) {
@@ -244,10 +251,12 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
 
             return buildResult(order, items);
         } catch (Exception e) {
-            // 释放锁
-            releaseOrderToken(idempotentKey, member.getId());
-            // ⭐ 统一回补：任何失败路径（锁库存失败/落库失败/事务回滚）都回补 Redis
-            deductedCarts.forEach(c -> revertRedisStock(c.getProductSkuId(), c.getQuantity()));
+            // 只在「没有事务同步器」时兜底（理论上走不到：接口与实现类都标了 @Transactional，
+            // 且都是经 Spring 代理调用的公开方法）。有同步器时回补一律交给 afterCompletion，
+            // **绝不能在这里也补一次** —— 两处都补 = 双倍回补 → Redis 库存虚高 → 超卖。
+            if (!syncActive) {
+                compensateRollback(idempotentKey, member.getId(), deductedCarts);
+            }
             throw e;
         }
 
@@ -271,7 +280,9 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     }
 
     private void markOrderTokenUsed(String token, Long orderId) {
-        // ✅ 注册事务回调：提交成功才标记 token + 发延迟消息，回滚则释放（替代原 set USED）
+        // ✅ 注册事务回调：**提交成功**才标记 token + 发延迟消息（替代原 set USED）。
+        // ⚠️ 回滚时释放 token 不在这里做 —— 由 generateOrder 开头注册的
+        //    registerRollbackCompensation 统一负责（同一件事只留一个执行者）。
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
@@ -280,14 +291,67 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
                 // 事务已提交，订单已落库，此时发延迟消息失败不影响下单成功
                 sendDelayMessageCancelOrder(orderId);
             }
+        });
+    }
 
+    /**
+     * 注册「事务回滚后回补 Redis 预扣库存」的钩子。
+     *
+     * <h3>为什么不用 try/catch 就地回补</h3>
+     * catch 里补偿的隐含假设是「抛了异常 = 事务一定会回滚」，这个假设有三个破洞：
+     * <ol>
+     * <li><b>提交阶段失败进不了 catch</b>：方法体全部执行完、正常 return 之后，事务才在 commit 时
+     * 失败（提交时连接断开 / 资源提交失败 / 内层方法标了 rollback-only 而外层仍尝试提交，
+     * 抛 UnexpectedRollbackException…）。此时 DB 回滚了，Redis 却永远不会回补 →
+     * 库存永久偏低（少卖），直到 key 过期才自愈。</li>
+     * <li><b>catch (Exception) 漏掉 Error</b>：OOM / StackOverflowError 同样会让事务回滚，
+     * 但 catch 拦不到。</li>
+     * <li><b>看不到外层事务的最终结果</b>：本方法是 REQUIRED，若将来被外层事务方法调用，
+     * 真正的回滚点在外层，内层 catch 只能看到「自己这段抛没抛异常」。</li>
+     * </ol>
+     * 而 {@code afterCompletion(status)} 拿到的是**事务已经落定的事实**：回滚完成、DB 行锁已释放、
+     * 连接已归还。此时再回补 Redis，才是「以 DB 为准纠正缓存」，而不是「用猜测纠正缓存」。
+     *
+     * <p>⚠️ 还有一层时序收益：catch 执行时事务尚未结束，DB 行锁还捏在手里，而 Redis 已经加回去了 ——
+     * 并发请求会看到「有货」并预扣成功，然后卡在 {@code lockStockBySkuId} 的行锁上，
+     * 等于把用户请求挂到数据库锁上。afterCompletion 之后回补没有这个问题。
+     */
+    private void registerRollbackCompensation(String idempotentKey, Long memberId,
+            List<CartPromotionItem> deductedCarts) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCompletion(int status) {
+                // 用 != COMMITTED 而不是 == ROLLED_BACK：UNKNOWN（多资源部分提交）按回滚处理——
+                // 宁可少卖（TTL 到期后懒加载会以 DB 重建），也不要多卖。
                 if (status != STATUS_COMMITTED) {
-                    redisService.del(token);
+                    compensateRollback(idempotentKey, memberId, deductedCarts);
                 }
             }
         });
+    }
+
+    /**
+     * 事务确认回滚后的补偿：回补 Redis 预扣库存 + 释放下单令牌。
+     *
+     * <p>只在「事务结果已确定是回滚」之后调用（afterCompletion），
+     * 或没有事务同步器时的降级路径。
+     */
+    private void compensateRollback(String idempotentKey, Long memberId,
+            List<CartPromotionItem> deductedCarts) {
+        // ⚠️ 顺序不能反：先恢复可售库存，再放开幂等令牌。
+        // 反过来的话会出现「令牌已释放 → 用户能重试，但 Redis 还是扣减后的值」的窗口，
+        // 重试请求会误报「库存不足，已被抢光」。
+        for (CartPromotionItem c : deductedCarts) {
+            try {
+                revertRedisStock(c.getProductSkuId(), c.getQuantity());
+            } catch (Exception e) {
+                // afterCompletion 里抛出的异常会被 Spring 吞掉（只打日志、不会传回调用方），
+                // 所以这里必须自己兜住：否则回补失败是静默的，库存会一直偏低直到 key 过期。
+                log.error("事务回滚后回补 Redis 库存失败，skuId={}, quantity={}，"
+                        + "该 SKU 库存将偏低直至 key 过期", c.getProductSkuId(), c.getQuantity(), e);
+            }
+        }
+        releaseOrderToken(idempotentKey, memberId);
     }
 
     private void releaseOrderToken(String token, Long memberId) {
