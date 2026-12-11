@@ -1,108 +1,173 @@
 # ============================================================================
-# ⚠️ 这是「服务器部署参考」，不是本地开发环境
-#    - 端口为标准端口（3306 / 6379 / 9200 / 27017），配合 application-prod.yml
-#    - 挂载路径为 Linux 路径（/mydata/...）
-#    - 不含 Nacos；ES 版本为 7.17.3（已落后于客户端 8.x）
+# mall-cloud 服务器基础设施编排
+# ----------------------------------------------------------------------------
+# 四个应用（gateway/product/order/ai）依赖：
+#   MySQL     : mall_product + mall_order
+#   Redis     : gateway/order/ai 共享（database 0）
+#   Nacos     : 注册中心 + 配置中心（mall-*.yaml）
+#   RabbitMQ  : mall-order 订单超时/取消
+#   MongoDB   : mall-order 会员关注/收藏/浏览历史
+#   MinIO     : mall-product 文件上传
+#   Sentinel  : 限流/熔断控制台（可选）
+#   Zipkin    : 链路追踪（可选）
 #
-#    👉 本地开发请用同目录下的 docker-compose-dev.yml
-#       （端口与各服务 application-dev.yml 严格对齐）
+# 服务器不部署 mall-search，因此不包含 Elasticsearch / Logstash / Kibana。
+# 本地需要 ES 时使用 docker-compose-dev.yml。
+#
+# 启动：docker compose -f docker-compose-env.yml up -d
+# 停止：docker compose -f docker-compose-env.yml down
 # ============================================================================
-version: '3'
+
+name: mall-infra
+
 services:
+  # ---------------------------------------------------------------- MySQL
   mysql:
-    image: mysql:5.7
-    container_name: mysql
-    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-    restart: always
+    image: mysql:8.0
+    container_name: mall-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
     environment:
-      MYSQL_ROOT_PASSWORD: root #设置root帐号密码
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-root}
+      MYSQL_DATABASE: mall
+      TZ: Asia/Shanghai
     ports:
-      - 3306:3306
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
-      - /mydata/mysql/data:/var/lib/mysql #数据文件目录挂载
-      - /mydata/mysql/conf:/etc/mysql #配置文件目录挂载
-      - /mydata/mysql/log:/var/log/mysql #日志文件目录挂载
+      - /mydata/mysql/data:/var/lib/mysql
+      - /mydata/mysql/conf:/etc/mysql/conf.d
+      - /mydata/mysql/log:/var/log/mysql
+      # 首次启动（数据目录为空）时依次导入：基础库 -> 拆库
+      - ../sql/mall.sql:/docker-entrypoint-initdb.d/01-mall.sql:ro
+      - ../sql/split-db.sql:/docker-entrypoint-initdb.d/02-split-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # ---------------------------------------------------------------- Redis
   redis:
-    image: redis:7
-    container_name: redis
+    image: redis:7.4-alpine
+    container_name: mall-redis
+    restart: unless-stopped
     command: redis-server --appendonly yes
-    volumes:
-      - /mydata/redis/data:/data #数据文件目录挂载
     ports:
-      - 6379:6379
-  nginx:
-    image: nginx:1.22
-    container_name: nginx
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
-      - /mydata/nginx/conf:/etc/nginx #配置文件目录挂载
-      - /mydata/nginx/html:/usr/share/nginx/html #静态资源根目录挂载
-      - /mydata/nginx/logs:/var/log/nginx #日志文件目录挂载
+      - /mydata/redis/data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------- Nacos
+  nacos:
+    image: nacos/nacos-server:v3.0.3
+    container_name: mall-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      # Nacos 3.x 必填；生产环境请替换为随机 Base64（解码后 >= 32 字节）
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:-bWFsbC1jbG91ZC1kZXYtb25seS1uYWNvcy1pbm5lci1hdXRoLXNlY3JldC0yMDI2}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-mall-cloud}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:-mall-cloud}
+      NACOS_AUTH_ENABLE: ${NACOS_AUTH_ENABLE:-false}
+      NACOS_AUTH_ADMIN_ENABLE: ${NACOS_AUTH_ADMIN_ENABLE:-false}
+      NACOS_AUTH_CONSOLE_ENABLE: ${NACOS_AUTH_CONSOLE_ENABLE:-false}
+      TZ: Asia/Shanghai
     ports:
-      - 80:80
+      - "8848:8848" # 客户端连接端口
+      - "9848:9848" # gRPC
+      - "8849:8080" # Nacos 3.x 控制台
+    volumes:
+      - /mydata/nacos/data:/home/nacos/data
+      - /mydata/nacos/logs:/home/nacos/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8848/nacos/v1/console/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # ---------------------------------------------------------------- RabbitMQ
   rabbitmq:
-    image: rabbitmq:3.9.11-management
-    container_name: rabbitmq
-    volumes:
-      - /mydata/rabbitmq/data:/var/lib/rabbitmq #数据文件目录挂载
-    ports:
-      - 5672:5672
-      - 15672:15672
-  elasticsearch:
-    image: elasticsearch:7.17.3
-    container_name: elasticsearch
+    image: rabbitmq:3.13-management
+    container_name: mall-rabbitmq
+    restart: unless-stopped
     environment:
-      - "cluster.name=elasticsearch" #设置集群名称为elasticsearch
-      - "discovery.type=single-node" #以单一节点模式启动
-      - "ES_JAVA_OPTS=-Xms512m -Xmx1024m" #设置es使用的jvm内存大小
-    volumes:
-      - /mydata/elasticsearch/plugins:/usr/share/elasticsearch/plugins #插件文件目录挂载
-      - /mydata/elasticsearch/data:/usr/share/elasticsearch/data #数据文件目录挂载
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-mall}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-mall}
+      TZ: Asia/Shanghai
     ports:
-      - 9200:9200
-      - 9300:9300
-  logstash:
-    image: logstash:7.17.3
-    container_name: logstash
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "15672:15672" # 管理台
+    volumes:
+      - /mydata/rabbitmq/data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------- MongoDB
+  mongodb:
+    image: mongo:7
+    container_name: mall-mongodb
+    restart: unless-stopped
     environment:
-      - TZ=Asia/Shanghai
+      TZ: Asia/Shanghai
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
     volumes:
-      - /mydata/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf #配置文件挂载
-    depends_on:
-      - elasticsearch #kibana在elasticsearch启动之后再启动
-    links:
-      - elasticsearch:es #可以用es这个域名访问elasticsearch服务
-    ports:
-      - 4560:4560
-      - 4561:4561
-      - 4562:4562
-      - 4563:4563
-  kibana:
-    image: kibana:7.17.3
-    container_name: kibana
-    links:
-      - elasticsearch:es #可以用es这个域名访问elasticsearch服务
-    depends_on:
-      - elasticsearch #kibana在elasticsearch启动之后再启动
-    environment:
-      - "elasticsearch.hosts=http://es:9200" #设置访问elasticsearch的地址
-    ports:
-      - 5601:5601
-  mongo:
-    image: mongo:4
-    container_name: mongo
-    volumes:
-      - /mydata/mongo/db:/data/db #数据文件目录挂载
-    ports:
-      - 27017:27017
+      - /mydata/mongo/db:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------- MinIO
   minio:
-    image: minio/minio
-    container_name: minio
-    command: server /data --console-address ":9001" #指定数据目录及console运行端口启动
-    volumes:
-      - /mydata/minio/data:/data #数据目录挂载
+    image: minio/minio:latest
+    container_name: mall-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
     environment:
-      - "MINIO_ROOT_USER=minioadmin"
-      - "MINIO_ROOT_PASSWORD=minioadmin"
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+      TZ: Asia/Shanghai
     ports:
-      - 9090:9000
-      - 9001:9001
+      - "9000:9000" # S3 API（mall-product 使用）
+      - "9001:9001" # 控制台
+    volumes:
+      - /mydata/minio/data:/data
+
+  # ---------------------------------------------------------------- Sentinel
+  # 可选：不需要限流/熔断控制台时删掉本服务
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.8
+    container_name: mall-sentinel
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+      TZ: Asia/Shanghai
+    ports:
+      - "8858:8858"
+
+  # ---------------------------------------------------------------- Zipkin
+  # 可选：不需要链路追踪时删掉本服务
+  zipkin:
+    image: openzipkin/zipkin:3
+    container_name: mall-zipkin
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+      TZ: Asia/Shanghai
+    ports:
+      - "9411:9411"

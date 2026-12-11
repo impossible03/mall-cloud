@@ -49,8 +49,11 @@ mall-cloud
 | `mall-gateway` | 8080 | 统一入口：路由、鉴权、限流、跨域             | —                      |
 | `mall-product` | 8081 | 商品域（Pms / Sms / Cms + 首页聚合）         | `mall_product`         |
 | `mall-order`   | 8082 | 订单域（订单 / 购物车 / 库存 / 会员 / 支付） | `mall_order`           |
-| `mall-search`  | 8083 | Elasticsearch 商品检索                       | `mall_product`（只读） |
+| `mall-search`  | 8083 | Elasticsearch 商品检索（本地可选）           | `mall_product`（只读） |
 | `mall-ai`      | 8084 | AI 售后助手：RAG / 多轮记忆 / SSE            | Redis（会话）           |
+
+> **服务器实际只部署 4 个应用**：`mall-gateway`、`mall-product`、`mall-order`、`mall-ai`。  
+> `mall-search` 保留用于本地 ES 检索，不进入服务器 compose；对应地，服务器也不需要 Elasticsearch。
 
 **调用关系**：前端 → 网关（8080）→ 各服务；`mall-order` → `mall-product` 走 **Feign 内部接口**
 （`/internal/**`，网关不暴露该前缀，外部访问天然 404）；`mall-ai` → DeepSeek / BGE-M3 走外网 API。
@@ -114,6 +117,22 @@ mvn -pl mall-ai      spring-boot:run   # 8084（需先配置 AI/Embedding 环境
 ```
 
 **接口文档**：直连各服务查看，如 `http://localhost:8081/swagger-ui/index.html`。
+
+### 服务器部署（4 个应用）
+
+```bash
+cd document/docker
+
+# 1) 基础设施：MySQL / Redis / Nacos / RabbitMQ / MongoDB / MinIO
+docker compose -f docker-compose-env.yml up -d
+
+# 2) 四个应用：需要先构建镜像 mall/mall-{gateway,product,order,ai}:1.0-SNAPSHOT
+docker compose -f docker-compose-app.yml up -d
+```
+
+- `docker-compose-env.yml` 不再包含 Elasticsearch/Logstash/Kibana；
+- `docker-compose-app.yml` 只包含 `gateway/product/order/ai`；
+- `mall-search` 只在本地需要 ES 检索时启动，不属于服务器 4 服务。
 
 ---
 

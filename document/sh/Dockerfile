@@ -1,10 +1,12 @@
-# 该镜像需要依赖的基础镜像
-FROM openjdk:8
-# 将当前目录下的jar包复制到docker容器的/目录下
-ADD mall-admin-1.0-SNAPSHOT.jar /mall-admin-1.0-SNAPSHOT.jar
-# 声明服务运行在8080端口
+# mall-cloud 通用运行镜像
+# 构建时把任意服务的 Spring Boot fat jar 传进来：
+#   docker build --build-arg JAR_FILE=mall-gateway/target/mall-gateway-1.0-SNAPSHOT.jar -t mall/mall-gateway:1.0-SNAPSHOT .
+FROM eclipse-temurin:17-jre
+
+ARG JAR_FILE
+WORKDIR /app
+COPY ${JAR_FILE} app.jar
+
+# 具体端口由各服务 application.yml 决定：gateway 8080 / product 8081 / order 8082 / ai 8084
 EXPOSE 8080
-# 指定docker容器启动时运行jar包
-ENTRYPOINT ["java", "-jar","/mall-admin-1.0-SNAPSHOT.jar"]
-# 指定维护者的名字
-MAINTAINER macro
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

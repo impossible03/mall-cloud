@@ -1,42 +1,113 @@
-version: '3'
+# ============================================================================
+# mall-cloud 服务器应用编排（4 个服务）
+# ----------------------------------------------------------------------------
+# 服务器实际只部署：
+#   mall-gateway  : 8080  统一入口
+#   mall-product  : 8081  商品域
+#   mall-order    : 8082  订单域
+#   mall-ai       : 8084  AI 售后助手
+#
+# 不包含 mall-search：服务器不部署 ES 检索；本地需要时用
+# docker-compose-dev.yml + mall-search 单独启动。
+#
+# 使用方式（Linux 单机）：
+#   1. 先启动基础设施：docker compose -f docker-compose-env.yml up -d
+#   2. 再启动应用：    docker compose -f docker-compose-app.yml up -d
+#   3. 查看日志：      docker compose -f docker-compose-app.yml logs -f mall-order
+#
+# 说明：
+#   - 使用 host 网络，四个服务直接监听宿主机端口；
+#     因此不再写 ports，且只适用于 Linux 服务器。
+#   - 服务默认仍读 application-dev.yml；数据库/Redis/MQ 地址通过环境变量覆盖，
+#     避免容器里访问 localhost 时连到容器自己。
+#   - Nacos 中的 mall-gateway.yaml / mall-order.yaml / mall-product.yaml
+#     必须存在；否则 Spring Boot 3 的 spring.config.import 会启动失败。
+# ============================================================================
+
+name: mall-app
+
+x-app-env: &app-env
+  TZ: Asia/Shanghai
+  SERVER_ADDRESS: 0.0.0.0
+  SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: ${NACOS_SERVER_ADDR:-127.0.0.1:8848}
+  SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: ${NACOS_SERVER_ADDR:-127.0.0.1:8848}
+  SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
+  SPRING_DATA_REDIS_PORT: "${REDIS_PORT:-6379}"
+  MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: ${ZIPKIN_ENDPOINT:-http://127.0.0.1:9411/api/v2/spans}
+
+x-app: &app
+  restart: unless-stopped
+  network_mode: host
+  volumes:
+    - /etc/localtime:/etc/localtime:ro
+
 services:
-  mall-admin:
-    image: mall/mall-admin:1.0-SNAPSHOT
-    container_name: mall-admin
-    ports:
-      - 8080:8080
-    volumes:
-      - /mydata/app/mall-admin/logs:/var/logs
-      - /etc/localtime:/etc/localtime
+  # ---------------------------------------------------------------- 网关
+  mall-gateway:
+    <<: *app
+    image: mall/mall-gateway:1.0-SNAPSHOT
+    container_name: mall-gateway
     environment:
-      - 'TZ="Asia/Shanghai"'
-    external_links:
-      - mysql:db #可以用db这个域名访问mysql服务
-  mall-search:
-    image: mall/mall-search:1.0-SNAPSHOT
-    container_name: mall-search
-    ports:
-      - 8081:8081
+      <<: *app-env
     volumes:
-      - /mydata/app/mall-search/logs:/var/logs
-      - /etc/localtime:/etc/localtime
+      - /mydata/app/mall-gateway/logs:/var/logs
+      - /etc/localtime:/etc/localtime:ro
+
+  # ---------------------------------------------------------------- 商品
+  mall-product:
+    <<: *app
+    image: mall/mall-product:1.0-SNAPSHOT
+    container_name: mall-product
     environment:
-      - 'TZ="Asia/Shanghai"'
-    external_links:
-      - elasticsearch:es #可以用es这个域名访问elasticsearch服务
-      - mysql:db #可以用db这个域名访问mysql服务
-  mall-portal:
-    image: mall/mall-portal:1.0-SNAPSHOT
-    container_name: mall-portal
-    ports:
-      - 8085:8085
+      <<: *app-env
+      SPRING_DATASOURCE_URL: "jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/mall_product?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USERNAME:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-root}
+      # MinIO 配置使用 @Value("${minio.*}")，用 SPRING_APPLICATION_JSON 覆盖最稳
+      SPRING_APPLICATION_JSON: "{\"minio\":{\"endpoint\":\"http://${MINIO_HOST:-127.0.0.1}:${MINIO_PORT:-9000}\",\"accessKey\":\"${MINIO_ACCESS_KEY:-minioadmin}\",\"secretKey\":\"${MINIO_SECRET_KEY:-minioadmin}\"}}"
     volumes:
-      - /mydata/app/mall-portal/logs:/var/logs
-      - /etc/localtime:/etc/localtime
+      - /mydata/app/mall-product/logs:/var/logs
+      - /etc/localtime:/etc/localtime:ro
+
+  # ---------------------------------------------------------------- 订单
+  mall-order:
+    <<: *app
+    image: mall/mall-order:1.0-SNAPSHOT
+    container_name: mall-order
     environment:
-      - 'TZ="Asia/Shanghai"'
-    external_links:
-      - redis:redis #可以用redis这个域名访问redis服务
-      - mongo:mongo #可以用mongo这个域名访问mongo服务
-      - mysql:db #可以用db这个域名访问mysql服务
-      - rabbitmq:rabbit #可以用rabbit这个域名访问rabbitmq服务
+      <<: *app-env
+      SPRING_DATASOURCE_URL: "jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/mall_order?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USERNAME:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-root}
+      SPRING_DATA_MONGODB_HOST: ${MONGO_HOST:-127.0.0.1}
+      SPRING_DATA_MONGODB_PORT: "${MONGO_PORT:-27017}"
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-127.0.0.1}
+      SPRING_RABBITMQ_PORT: "${RABBITMQ_PORT:-5672}"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-mall}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-mall}
+    volumes:
+      - /mydata/app/mall-order/logs:/var/logs
+      - /etc/localtime:/etc/localtime:ro
+
+  # ---------------------------------------------------------------- AI
+  mall-ai:
+    <<: *app
+    image: mall/mall-ai:1.0-SNAPSHOT
+    container_name: mall-ai
+    environment:
+      <<: *app-env
+      # AI 的 application.yml 直接读 REDIS_HOST/REDIS_PORT
+      REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
+      REDIS_PORT: "${REDIS_PORT:-6379}"
+      AI_MOCK: ${AI_MOCK:-true}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_MODEL: ${AI_MODEL:-deepseek-flash}
+      EMBEDDING_MOCK: ${EMBEDDING_MOCK:-true}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.siliconflow.cn/v1}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+    volumes:
+      - /mydata/app/mall-ai/logs:/var/logs
+      - /etc/localtime:/etc/localtime:ro
