@@ -1,4 +1,4 @@
-package com.macro.mall.order.controller;
+package com.macro.mall.internal.controller;
 
 import com.macro.mall.common.api.CommonResult;
 import org.springframework.web.bind.annotation.*;

@@ -8,7 +8,7 @@ import com.macro.mall.common.exception.Asserts;
 import com.macro.mall.common.service.RedisService;
 import com.macro.mall.mapper.*;
 import com.macro.mall.model.*;
-import com.macro.mall.portal.component.CancelOrderSender;
+import com.macro.mall.infrastructure.mq.CancelOrderSender;
 import com.macro.mall.infrastructure.persistence.mybatis.PortalOrderDao;
 import com.macro.mall.infrastructure.persistence.mybatis.PortalOrderItemDao;
 import com.macro.mall.portal.domain.*;

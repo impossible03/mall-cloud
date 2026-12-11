@@ -1,4 +1,4 @@
-package com.macro.mall.portal.component;
+package com.macro.mall.infrastructure.mq;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.macro.mall.mapper.SmsCouponHistoryMapper;

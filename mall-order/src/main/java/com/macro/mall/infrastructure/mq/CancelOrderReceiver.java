@@ -1,4 +1,4 @@
-package com.macro.mall.portal.component;
+package com.macro.mall.infrastructure.mq;
 
 import com.macro.mall.portal.domain.QueueEnum;
 import com.macro.mall.portal.service.OmsPortalOrderService;

@@ -11,7 +11,7 @@ import com.macro.mall.model.SmsCouponProductRelation;
 import com.macro.mall.model.UmsMember;
 import com.macro.mall.infrastructure.feign.CouponInternalClient;
 import com.macro.mall.infrastructure.outbox.OutboxService;
-import com.macro.mall.portal.component.CouponDeductHandler;
+import com.macro.mall.infrastructure.mq.CouponDeductHandler;
 import com.macro.mall.portal.domain.CartPromotionItem;
 import com.macro.mall.portal.domain.SmsCouponHistoryDetail;
 import com.macro.mall.portal.service.UmsMemberCouponService;
