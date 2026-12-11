@@ -1,4 +1,4 @@
-package com.macro.mall.portal.handler;
+package com.macro.mall.infrastructure.persistence.mybatis;
 
 import com.macro.mall.infrastructure.util.AesUtil;
 import org.apache.ibatis.type.BaseTypeHandler;
@@ -17,9 +17,9 @@ import java.sql.SQLException;
  * <p>
  * 使用方式（XML 局部指定，推荐，避免影响全项目 String 字段）：
  * <pre>
- * &lt;insert&gt; values (#{phone, typeHandler=com.macro.mall.portal.handler.AesTypeHandler}) &lt;/insert&gt;
+ * &lt;insert&gt; values (#{phone, typeHandler=com.macro.mall.infrastructure.persistence.mybatis.AesTypeHandler}) &lt;/insert&gt;
  * &lt;resultMap&gt; &lt;result column="phone" property="phone"
- *              typeHandler="com.macro.mall.portal.handler.AesTypeHandler"/&gt; &lt;/resultMap&gt;
+ *              typeHandler="com.macro.mall.infrastructure.persistence.mybatis.AesTypeHandler"/&gt; &lt;/resultMap&gt;
  * </pre>
  */
 public class AesTypeHandler extends BaseTypeHandler<String> {

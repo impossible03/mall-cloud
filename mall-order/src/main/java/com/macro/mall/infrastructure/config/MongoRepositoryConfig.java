@@ -14,7 +14,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
  * <p>⚠️ 关键点：{@code @SpringBootApplication(scanBasePackages = "com.macro.mall")}
  * **管不到它** —— {@code scanBasePackages} 只影响 {@code @ComponentScan}（Bean 扫描），
  * 不影响 Spring Data 的仓储扫描。所以搬过来的
- * {@code com.macro.mall.portal.repository} 下的 3 个仓储接口不会被注册，
+ * {@code com.macro.mall.infrastructure.persistence.mongo} 下的 3 个仓储接口不会被注册，
  * 启动时报 {@code required a bean of type '...MemberBrandAttentionRepository' that could not be found}。
  *
  * <p>单体时代没问题，是因为 {@code MallPortalApplication} 恰好就在 {@code com.macro.mall.portal} 包下，
@@ -24,6 +24,6 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
  * 都要显式合并两边的包名**（MyBatis 用 {@code @MapperScan}，Spring Data 用 {@code @EnableXxxRepositories}）。
  */
 @Configuration
-@EnableMongoRepositories(basePackages = "com.macro.mall.portal.repository")
+@EnableMongoRepositories(basePackages = "com.macro.mall.infrastructure.persistence.mongo")
 public class MongoRepositoryConfig {
 }

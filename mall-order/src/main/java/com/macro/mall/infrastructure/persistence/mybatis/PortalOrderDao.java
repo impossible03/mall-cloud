@@ -1,4 +1,4 @@
-package com.macro.mall.portal.dao;
+package com.macro.mall.infrastructure.persistence.mybatis;
 
 import com.macro.mall.model.OmsOrderItem;
 import com.macro.mall.portal.domain.OmsOrderDetail;

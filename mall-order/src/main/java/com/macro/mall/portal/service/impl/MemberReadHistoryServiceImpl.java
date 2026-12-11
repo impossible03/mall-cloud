@@ -4,7 +4,7 @@ import com.macro.mall.model.PmsProduct;
 import com.macro.mall.model.UmsMember;
 import com.macro.mall.infrastructure.feign.ProductInternalClient;
 import com.macro.mall.portal.domain.MemberReadHistory;
-import com.macro.mall.portal.repository.MemberReadHistoryRepository;
+import com.macro.mall.infrastructure.persistence.mongo.MemberReadHistoryRepository;
 import com.macro.mall.portal.service.MemberReadHistoryService;
 import com.macro.mall.portal.service.UmsMemberService;
 import org.springframework.beans.factory.annotation.Autowired;
