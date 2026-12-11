@@ -1,8 +1,8 @@
 package com.macro.mall.internal.controller;
 
 import cn.hutool.core.collection.CollUtil;
-import com.macro.mall.dao.CouponReceiveLogDao;
-import com.macro.mall.dao.SmsCouponReceiveDao;
+import com.macro.mall.infrastructure.persistence.mybatis.CouponReceiveLogDao;
+import com.macro.mall.infrastructure.persistence.mybatis.SmsCouponReceiveDao;
 import com.macro.mall.mapper.PmsProductMapper;
 import com.macro.mall.mapper.SmsCouponMapper;
 import com.macro.mall.mapper.SmsCouponProductCategoryRelationMapper;

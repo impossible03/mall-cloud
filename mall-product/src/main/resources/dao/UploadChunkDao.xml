@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.macro.mall.dao.UploadChunkDao">
+<mapper namespace="com.macro.mall.infrastructure.persistence.mybatis.UploadChunkDao">
 
-    <resultMap id="BaseResultMap" type="com.macro.mall.model.UploadChunk">
+    <resultMap id="BaseResultMap" type="com.macro.mall.infrastructure.persistence.model.UploadChunk">
         <id column="id" property="id" jdbcType="BIGINT"/>
         <result column="task_id" property="taskId" jdbcType="VARCHAR"/>
         <result column="chunk_index" property="chunkIndex" jdbcType="INTEGER"/>

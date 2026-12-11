@@ -1,7 +1,7 @@
 package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.dao.SmsFlashPromotionProductRelationDao;
+import com.macro.mall.infrastructure.persistence.mybatis.SmsFlashPromotionProductRelationDao;
 import com.macro.mall.admin.dto.SmsFlashPromotionProduct;
 import com.macro.mall.mapper.SmsFlashPromotionProductRelationMapper;
 import com.macro.mall.model.SmsFlashPromotionProductRelation;

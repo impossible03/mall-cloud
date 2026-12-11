@@ -2,9 +2,9 @@ package com.macro.mall.admin.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.dao.SmsCouponDao;
-import com.macro.mall.dao.SmsCouponProductCategoryRelationDao;
-import com.macro.mall.dao.SmsCouponProductRelationDao;
+import com.macro.mall.infrastructure.persistence.mybatis.SmsCouponDao;
+import com.macro.mall.infrastructure.persistence.mybatis.SmsCouponProductCategoryRelationDao;
+import com.macro.mall.infrastructure.persistence.mybatis.SmsCouponProductRelationDao;
 import com.macro.mall.admin.dto.SmsCouponParam;
 import com.macro.mall.mapper.SmsCouponMapper;
 import com.macro.mall.mapper.SmsCouponProductCategoryRelationMapper;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.macro.mall.dao.PmsProductAttributeCategoryDao">
+<mapper namespace="com.macro.mall.infrastructure.persistence.mybatis.PmsProductAttributeCategoryDao">
     <resultMap id="getListWithAttrMap"
                type="com.macro.mall.dto.PmsProductAttributeCategoryItem"
                extends="com.macro.mall.mapper.PmsProductAttributeCategoryMapper.BaseResultMap">

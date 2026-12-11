@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.macro.mall.portal.dao.PortalProductDao">
+<mapper namespace="com.macro.mall.infrastructure.persistence.mybatis.PortalProductDao">
     <!-- ★ 拆库后只保留这一条：只用到商品库的 sms_coupon 系列表。
          getCartProduct / getPromotionProductList 因为 JOIN 了 pms_sku_stock（订单库）已随功能迁到 mall-order。 -->
     <select id="getAvailableCouponList" resultMap="com.macro.mall.mapper.SmsCouponMapper.BaseResultMap">

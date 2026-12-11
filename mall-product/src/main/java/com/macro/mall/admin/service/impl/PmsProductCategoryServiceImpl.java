@@ -1,8 +1,8 @@
 package com.macro.mall.admin.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.dao.PmsProductCategoryAttributeRelationDao;
-import com.macro.mall.dao.PmsProductCategoryDao;
+import com.macro.mall.infrastructure.persistence.mybatis.PmsProductCategoryAttributeRelationDao;
+import com.macro.mall.infrastructure.persistence.mybatis.PmsProductCategoryDao;
 import com.macro.mall.admin.dto.PmsProductCategoryParam;
 import com.macro.mall.admin.dto.PmsProductCategoryWithChildrenItem;
 import com.macro.mall.mapper.PmsProductCategoryAttributeRelationMapper;
