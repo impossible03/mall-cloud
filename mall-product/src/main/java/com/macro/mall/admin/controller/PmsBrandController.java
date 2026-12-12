@@ -2,6 +2,7 @@ package com.macro.mall.admin.controller;
 
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
+import com.macro.mall.common.log.OperationLog;
 import com.macro.mall.admin.dto.PmsBrandParam;
 import com.macro.mall.model.PmsBrand;
 import com.macro.mall.admin.service.PmsBrandService;
@@ -31,6 +32,7 @@ public class PmsBrandController {
     }
 
     @Operation(summary = "添加品牌")
+    @OperationLog("添加品牌")
     @PostMapping("/create")
     public CommonResult create(@Validated @RequestBody PmsBrandParam pmsBrand) {
         int count = brandService.createBrand(pmsBrand);
@@ -38,6 +40,7 @@ public class PmsBrandController {
     }
 
     @Operation(summary = "更新品牌")
+    @OperationLog("更新品牌")
     @PostMapping("/update/{id}")
     public CommonResult update(@PathVariable Long id,
                                @Validated @RequestBody PmsBrandParam pmsBrandParam) {
@@ -46,6 +49,7 @@ public class PmsBrandController {
     }
 
     @Operation(summary = "删除品牌")
+    @OperationLog("删除品牌")
     @GetMapping("/delete/{id}")
     public CommonResult delete(@PathVariable Long id) {
         int count = brandService.deleteBrand(id);
@@ -69,6 +73,7 @@ public class PmsBrandController {
     }
 
     @Operation(summary = "批量删除品牌")
+    @OperationLog("批量删除品牌")
     @PostMapping("/delete/batch")
     public CommonResult deleteBatch(@RequestParam List<Long> ids) {
         int count = brandService.deleteBrand(ids);
@@ -80,6 +85,7 @@ public class PmsBrandController {
     }
 
     @Operation(summary = "批量更新显示状态")
+    @OperationLog("批量更新品牌显示状态")
     @PostMapping("/update/showStatus")
     public CommonResult updateShowStatus(@RequestParam List<Long> ids,
                                    @RequestParam Integer showStatus) {
@@ -92,6 +98,7 @@ public class PmsBrandController {
     }
 
     @Operation(summary = "批量更新厂家制造商状态")
+    @OperationLog("批量更新品牌厂家状态")
     @PostMapping("/update/factoryStatus")
     public CommonResult updateFactoryStatus(@RequestParam List<Long> ids,
                                       @RequestParam Integer factoryStatus) {

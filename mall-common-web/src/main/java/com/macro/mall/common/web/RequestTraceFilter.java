@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -37,6 +38,12 @@ public class RequestTraceFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestTraceFilter.class);
 
+    /**
+     * 正常请求只打 DEBUG；超过该耗时才打 WARN。
+     */
+    @Value("${web.trace.slow-threshold-ms:500}")
+    private long slowThresholdMs = 500;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
@@ -52,8 +59,17 @@ public class RequestTraceFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             long cost = System.currentTimeMillis() - startTime;
-            LOGGER.info("request completed: method={} uri={} status={} cost={}ms requestId={}",
-                    request.getMethod(), request.getRequestURI(), response.getStatus(), cost, requestId);
+            int status = response.getStatus();
+            if (status >= 500) {
+                LOGGER.error("http error: method={} uri={} status={} cost={}ms requestId={}",
+                        request.getMethod(), request.getRequestURI(), status, cost, requestId);
+            } else if (status >= 400 || cost >= slowThresholdMs) {
+                LOGGER.warn("http slow/error: method={} uri={} status={} cost={}ms requestId={}",
+                        request.getMethod(), request.getRequestURI(), status, cost, requestId);
+            } else if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug("http access: method={} uri={} status={} cost={}ms requestId={}",
+                        request.getMethod(), request.getRequestURI(), status, cost, requestId);
+            }
             MDC.remove(RequestIdConstants.MDC_KEY);
         }
     }
