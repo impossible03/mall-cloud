@@ -65,4 +65,9 @@ public class WebLog {
      */
     private Object result;
 
+    /**
+     * 异常信息（成功请求为 null）
+     */
+    private String exception;
+
 }

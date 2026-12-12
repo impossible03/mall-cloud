@@ -54,12 +54,44 @@ public class WebLogAspect {
     @Around("webLog()")
     public Object doAround(ProceedingJoinPoint joinPoint) throws Throwable {
         long startTime = System.currentTimeMillis();
-        // 获取当前请求对象
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        HttpServletRequest request = attributes.getRequest();
+        Object result = null;
+        Throwable error = null;
+        try {
+            result = joinPoint.proceed();
+            return result;
+        } catch (Throwable ex) {
+            error = ex;
+            throw ex;
+        } finally {
+            // 日志记录失败不能覆盖业务异常
+            try {
+                writeLog(joinPoint, startTime, System.currentTimeMillis(), result, error);
+            } catch (Exception logError) {
+                LOGGER.warn("记录 Web 请求日志失败", logError);
+            }
+        }
+    }
+
+    private void writeLog(ProceedingJoinPoint joinPoint, long startTime, long endTime,
+            Object result, Throwable error) {
         // 记录请求信息(通过Logstash传入Elasticsearch)
         WebLog webLog = new WebLog();
-        Object result = joinPoint.proceed();
+        webLog.setStartTime(startTime);
+        webLog.setSpendTime((int) (endTime - startTime));
+
+        ServletRequestAttributes attributes =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = attributes == null ? null : attributes.getRequest();
+        if (request != null) {
+            String urlStr = request.getRequestURL().toString();
+            webLog.setBasePath(StrUtil.removeSuffix(urlStr, URLUtil.url(urlStr).getPath()));
+            webLog.setUsername(request.getRemoteUser());
+            webLog.setIp(RequestUtil.getRequestIp(request));
+            webLog.setMethod(request.getMethod());
+            webLog.setUri(request.getRequestURI());
+            webLog.setUrl(request.getRequestURL().toString());
+        }
+
         Signature signature = joinPoint.getSignature();
         MethodSignature methodSignature = (MethodSignature) signature;
         Method method = methodSignature.getMethod();
@@ -67,18 +99,15 @@ public class WebLogAspect {
             Operation operation = method.getAnnotation(Operation.class);
             webLog.setDescription(operation.summary());
         }
-        long endTime = System.currentTimeMillis();
-        String urlStr = request.getRequestURL().toString();
-        webLog.setBasePath(StrUtil.removeSuffix(urlStr, URLUtil.url(urlStr).getPath()));
-        webLog.setUsername(request.getRemoteUser());
-        webLog.setIp(RequestUtil.getRequestIp(request));
-        webLog.setMethod(request.getMethod());
         webLog.setParameter(getParameter(method, joinPoint.getArgs()));
-        webLog.setResult(result);
-        webLog.setSpendTime((int) (endTime - startTime));
-        webLog.setStartTime(startTime);
-        webLog.setUri(request.getRequestURI());
-        webLog.setUrl(request.getRequestURL().toString());
+
+        if (error != null) {
+            webLog.setException(error.getClass().getSimpleName()
+                    + (error.getMessage() == null ? "" : ": " + error.getMessage()));
+        } else {
+            webLog.setResult(result);
+        }
+
         // 记录日志
         Map<String, Object> logMap = new HashMap<>();
         logMap.put("url", webLog.getUrl());
@@ -86,9 +115,10 @@ public class WebLogAspect {
         logMap.put("parameter", webLog.getParameter());
         logMap.put("spendTime", webLog.getSpendTime());
         logMap.put("description", webLog.getDescription());
-        // LOGGER.info("{}", JSONUtil.parse(webLog));
+        if (webLog.getException() != null) {
+            logMap.put("exception", webLog.getException());
+        }
         LOGGER.info(Markers.appendEntries(logMap), JSONUtil.parse(webLog).toString());
-        return result;
     }
 
     /**
