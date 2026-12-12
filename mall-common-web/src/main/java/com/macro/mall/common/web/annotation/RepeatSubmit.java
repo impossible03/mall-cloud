@@ -9,12 +9,10 @@ import java.lang.annotation.Target;
 /**
  * 防重复提交注解。
  *
- * <p>用于后台写操作；拦截器会以“用户 + 方法 + URI + 请求参数摘要”为 key，
- * 在 Redis 中通过 setIfAbsent 抢占，重复请求直接返回 409。
- *
- * <p>请求体是 JSON 的接口，拦截器在 preHandle 阶段拿不到 body，
- * 建议前端额外传 {@code X-Idempotency-Key} 请求头；不传时退化为
- * “用户 + 方法 + URI + query 参数”维度。
+ * <p>用于后台写操作；前端必须为每次业务提交传 {@code X-Idempotency-Key}：
+ * 同一次提交的重试复用同一个 key，新的业务操作生成新的 key。
+ * 拦截器以“用户 + 方法 + URI + key”为 Redis key，通过 setIfAbsent 抢占，
+ * 重复请求直接返回 409；缺少 key 返回 400。
  */
 @Documented
 @Target(ElementType.METHOD)

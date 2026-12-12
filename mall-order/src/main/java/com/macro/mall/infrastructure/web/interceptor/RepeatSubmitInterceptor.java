@@ -14,24 +14,25 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.TreeMap;
 
 /**
  * 后台写操作防重复提交拦截器。
  *
+ * <p>前端必须为带 {@link RepeatSubmit} 的接口生成并传入
+ * {@code X-Idempotency-Key}：同一次业务提交重试时复用同一个 key，
+ * 新的业务操作必须生成新的 key。
+ *
  * <p>三个钩子的职责：
  * <ul>
- *   <li>{@link #preHandle}：抢 Redis key，抢不到直接 409；</li>
+ *   <li>{@link #preHandle}：校验 key、抢 Redis 锁，重复直接 409；</li>
  *   <li>{@link #postHandle}：Controller 正常返回后标记成功；</li>
  *   <li>{@link #afterCompletion}：失败/异常/4xx/5xx 释放 key，成功保留 TTL。</li>
  * </ul>
@@ -46,6 +47,7 @@ public class RepeatSubmitInterceptor implements HandlerInterceptor {
     private static final String SUCCESS_ATTR = RepeatSubmitInterceptor.class.getName() + ".SUCCESS";
     private static final String IDEMPOTENCY_HEADER = "X-Idempotency-Key";
     private static final String KEY_PREFIX = "repeat:submit:";
+    private static final int MAX_KEY_LENGTH = 128;
 
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
@@ -61,7 +63,19 @@ public class RepeatSubmitInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String key = buildKey(request);
+        String idempotencyKey = request.getHeader(IDEMPOTENCY_HEADER);
+        if (!StringUtils.hasText(idempotencyKey)) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    ResultCode.BAD_REQUEST, "缺少 X-Idempotency-Key");
+            return false;
+        }
+        if (idempotencyKey.length() > MAX_KEY_LENGTH) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    ResultCode.BAD_REQUEST, "X-Idempotency-Key 过长");
+            return false;
+        }
+
+        String key = buildKey(request, idempotencyKey);
         Boolean first;
         try {
             first = stringRedisTemplate.opsForValue()
@@ -73,11 +87,8 @@ public class RepeatSubmitInterceptor implements HandlerInterceptor {
         }
 
         if (!Boolean.TRUE.equals(first)) {
-            response.setStatus(HttpServletResponse.SC_CONFLICT);
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            objectMapper.writeValue(response.getWriter(),
-                    CommonResult.failed(ResultCode.REPEAT_SUBMIT, annotation.message()));
+            writeError(response, HttpServletResponse.SC_CONFLICT,
+                    ResultCode.REPEAT_SUBMIT, annotation.message());
             return false;
         }
 
@@ -111,31 +122,18 @@ public class RepeatSubmitInterceptor implements HandlerInterceptor {
         }
     }
 
-    private String buildKey(HttpServletRequest request) {
+    private String buildKey(HttpServletRequest request, String idempotencyKey) {
         String user = UserContext.getUserName();
         String userKey = StringUtils.hasText(user) ? user : "anonymous";
-        String base = KEY_PREFIX + userKey + ":" + request.getMethod() + ":" + request.getRequestURI();
-
-        String idempotencyKey = request.getHeader(IDEMPOTENCY_HEADER);
-        if (StringUtils.hasText(idempotencyKey)) {
-            return base + ":key:" + idempotencyKey;
-        }
-
-        String params = sortedParams(request.getParameterMap());
-        if (!params.isEmpty()) {
-            String digest = DigestUtils.md5DigestAsHex(params.getBytes(StandardCharsets.UTF_8));
-            return base + ":" + digest;
-        }
-        return base;
+        return KEY_PREFIX + userKey + ":" + request.getMethod() + ":"
+                + request.getRequestURI() + ":key:" + idempotencyKey;
     }
 
-    private String sortedParams(Map<String, String[]> parameterMap) {
-        Map<String, String> sorted = new TreeMap<>();
-        parameterMap.forEach((key, values) -> {
-            String[] copy = values == null ? new String[0] : values.clone();
-            Arrays.sort(copy);
-            sorted.put(key, String.join(",", copy));
-        });
-        return sorted.toString();
+    private void writeError(HttpServletResponse response, int httpStatus,
+            ResultCode resultCode, String message) throws IOException {
+        response.setStatus(httpStatus);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        objectMapper.writeValue(response.getWriter(), CommonResult.failed(resultCode, message));
     }
 }

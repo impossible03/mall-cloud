@@ -47,6 +47,20 @@ class RepeatSubmitInterceptorTest {
     }
 
     @Test
+    void shouldRejectMissingIdempotencyKey() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/order/delete");
+        request.addHeader(UserContext.HEADER_USER_NAME, "admin");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        boolean allowed = interceptor.preHandle(request, response, handlerMethod());
+
+        assertFalse(allowed);
+        assertEquals(400, response.getStatus());
+        assertTrue(response.getContentAsString().contains("X-Idempotency-Key"));
+        verify(redisTemplate, never()).opsForValue();
+    }
+
+    @Test
     void shouldRejectDuplicateSubmit() throws Exception {
         when(valueOperations.setIfAbsent(anyString(), eq("1"), any(Duration.class)))
                 .thenReturn(false);
@@ -92,6 +106,7 @@ class RepeatSubmitInterceptorTest {
     private MockHttpServletRequest request() {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/order/delete");
         request.addHeader(UserContext.HEADER_USER_NAME, "admin");
+        request.addHeader("X-Idempotency-Key", "idem-123");
         return request;
     }
 
