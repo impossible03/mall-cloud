@@ -124,7 +124,7 @@ management:
 #   `:-` 是默认值语法：取不到就留空（非请求线程，如启动日志，本来就没有 traceId）。
 logging:
   pattern:
-    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"
 
 jwt:
   # 密钥列表在 application-dev.yml（jwt.secrets）

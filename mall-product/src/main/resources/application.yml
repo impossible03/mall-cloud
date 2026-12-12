@@ -86,4 +86,4 @@ management:
 # 日志格式带 traceId/spanId —— 原因见 mall-gateway 的同名注释
 logging:
   pattern:
-    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"

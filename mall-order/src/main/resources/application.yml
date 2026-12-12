@@ -125,4 +125,4 @@ management:
 #   `:-` 是默认值语法，表示取不到就留空（非请求线程如启动日志就没有 traceId）。
 logging:
   pattern:
-    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"

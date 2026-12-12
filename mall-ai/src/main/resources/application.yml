@@ -63,3 +63,7 @@ ai:
       mock: ${EMBEDDING_MOCK:true}
       batch-size: 16
       dimensions: 1024
+
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"
