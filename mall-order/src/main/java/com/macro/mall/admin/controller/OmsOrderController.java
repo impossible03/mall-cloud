@@ -3,6 +3,7 @@ package com.macro.mall.admin.controller;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.common.log.OperationLog;
+import com.macro.mall.common.web.annotation.RepeatSubmit;
 import com.macro.mall.admin.dto.*;
 import com.macro.mall.model.OmsOrder;
 import com.macro.mall.admin.service.OmsOrderService;
@@ -35,6 +36,7 @@ public class OmsOrderController {
 
     @Operation(summary = "批量发货")
     @OperationLog("批量发货")
+    @RepeatSubmit(interval = 3)
     @PostMapping("/update/delivery")
     public CommonResult delivery(@RequestBody List<OmsOrderDeliveryParam> deliveryParamList) {
         int count = orderService.delivery(deliveryParamList);
@@ -46,6 +48,7 @@ public class OmsOrderController {
 
     @Operation(summary = "批量关闭订单")
     @OperationLog("批量关闭订单")
+    @RepeatSubmit(interval = 3)
     @PostMapping("/update/close")
     public CommonResult close(@RequestParam List<Long> ids, @RequestParam String note) {
         int count = orderService.close(ids, note);
@@ -57,6 +60,7 @@ public class OmsOrderController {
 
     @Operation(summary = "批量删除订单")
     @OperationLog("批量删除订单")
+    @RepeatSubmit(interval = 3)
     @PostMapping("/delete")
     public CommonResult delete(@RequestParam List<Long> ids) {
         int count = orderService.delete(ids);
@@ -75,6 +79,7 @@ public class OmsOrderController {
 
     @Operation(summary = "修改收货人信息")
     @OperationLog("修改收货人信息")
+    @RepeatSubmit(interval = 3)
     @PostMapping("/update/receiverInfo")
     public CommonResult updateReceiverInfo(@RequestBody OmsReceiverInfoParam receiverInfoParam) {
         int count = orderService.updateReceiverInfo(receiverInfoParam);
@@ -86,6 +91,7 @@ public class OmsOrderController {
 
     @Operation(summary = "修改订单费用信息")
     @OperationLog("修改订单费用信息")
+    @RepeatSubmit(interval = 3)
     @PostMapping("/update/moneyInfo")
     public CommonResult updateReceiverInfo(@RequestBody OmsMoneyInfoParam moneyInfoParam) {
         int count = orderService.updateMoneyInfo(moneyInfoParam);
@@ -97,6 +103,7 @@ public class OmsOrderController {
 
     @Operation(summary = "备注订单")
     @OperationLog("备注订单")
+    @RepeatSubmit(interval = 3)
     @PostMapping("/update/note")
     public CommonResult updateNote(@RequestParam Long id,
                                    @RequestParam String note,
