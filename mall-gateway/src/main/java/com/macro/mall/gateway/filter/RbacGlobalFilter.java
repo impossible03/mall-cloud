@@ -155,13 +155,20 @@ public class RbacGlobalFilter implements GlobalFilter, Ordered {
         // （为什么不直接放行：会员 token 也能过网关验签，直接放行就能读 /product/list、
         // /order/list 这类后台接口；详见类注释）
         if (!JwtUtil.USER_TYPE_ADMIN.equals(userType)) {
+            if (!JwtUtil.USER_TYPE_MEMBER.equals(userType)) {
+                log.warn("[rbac] 拒绝（未知用户类型）user={} type={} path={}", username, userType, path);
+                return forbidden(exchange, "登录状态异常，请重新登录");
+            }
             for (String pattern : rbacProperties.getMemberAllowedUrls()) {
                 if (pathMatcher.match(pattern, path)) {
                     return chain.filter(exchange);
                 }
             }
-            log.warn("[rbac] 拒绝（会员访问非前台接口）user={} type={} path={}", username, userType, path);
-            return forbidden(exchange, "该接口仅后台管理员可访问");
+            // 能走到这里：该 path 不在 adminOnlyUrls（否则上面已拒绝），
+            // 也不在 memberAllowedUrls —— 当前配置下属于“未归类接口”
+            log.warn("[rbac] 拒绝（非管理员访问未归类接口）user={} type={} path={}",
+                    username, userType, path);
+            return forbidden(exchange, "该接口未对当前用户开放");
         }
 
         try {

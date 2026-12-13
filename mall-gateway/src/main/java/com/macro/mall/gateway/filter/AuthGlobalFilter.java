@@ -112,17 +112,18 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         // ⑤ 校验通过：把用户信息放进请求头透传给下游（★ set 覆盖，防客户端伪造）
         String username = claims.getSubject();
         String userType = claims.get(JwtUtil.CLAIM_KEY_USER_TYPE, String.class);
+        // ★ 类型必须在 Auth 层收口：旧 token / 伪造类型不能进入 RBAC 后再被当成“会员”
+        if (!JwtUtil.USER_TYPE_ADMIN.equals(userType)
+                && !JwtUtil.USER_TYPE_MEMBER.equals(userType)) {
+            log.warn("[auth] 拒绝访问 path={} 原因=非法用户类型 type={}", path, userType);
+            return unauthorized(exchange, "token 用户类型无效，请重新登录");
+        }
         log.debug("[auth] 放行 user={} type={} path={}", username, userType, path);
         ServerHttpRequest newRequest = request.mutate()
                 .headers(headers -> {
                     headers.set(HEADER_USER_NAME, username);
-                    // ★ 透传用户类型：RbacGlobalFilter 与下游服务都靠它区分前后台
-                    if (userType != null) {
-                        headers.set(HEADER_USER_TYPE, userType);
-                    } else {
-                        // 兼容改造前签发的旧 token（没有 userType）—— 移除伪造的头
-                        headers.remove(HEADER_USER_TYPE);
-                    }
+                    // ★ Auth 已保证类型合法，这里直接透传给 RbacGlobalFilter 与下游服务
+                    headers.set(HEADER_USER_TYPE, userType);
                 })
                 .build();
         return chain.filter(exchange.mutate().request(newRequest).build());
