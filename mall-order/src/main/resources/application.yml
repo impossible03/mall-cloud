@@ -126,3 +126,10 @@ management:
 logging:
   pattern:
     correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{requestId:-}]"
+
+# 内部接口签名（order/product 必须使用同一个 secret）
+internal:
+  sign:
+    enabled: ${INTERNAL_SIGN_ENABLED:false}
+    secret: ${INTERNAL_SIGN_SECRET:}
+    allowed-skew-ms: ${INTERNAL_SIGN_ALLOWED_SKEW_MS:300000}

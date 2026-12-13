@@ -98,6 +98,31 @@ systemd 单元使用：
 - Nacos：`mall-gateway.yaml`、`mall-order.yaml` 等；
 - 需要额外环境变量时，在 systemd unit 中加 `EnvironmentFile=`，不要把密码写进仓库。
 
+### 内部接口签名
+
+`mall-order` 和 `mall-product` 必须配置**同一个** secret：
+
+```bash
+INTERNAL_SIGN_ENABLED=true
+INTERNAL_SIGN_SECRET=<random-long-secret>
+INTERNAL_SIGN_ALLOWED_SKEW_MS=300000
+```
+
+可以放在 `/etc/mall/mall-common.env`，两个 unit 都加：
+
+```ini
+EnvironmentFile=/etc/mall/mall-common.env
+```
+
+启用后，所有 `/internal/**` 请求必须带：
+
+```text
+X-Internal-Timestamp
+X-Internal-Signature
+```
+
+Feign 调用会自动加签名；外部绕过网关直连内部端口时会被 401 拒绝。
+
 ## 6. 注意
 
 1. 四个服务默认只监听 `127.0.0.1`，由本机 Nginx / gateway 访问；
